@@ -3,13 +3,19 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
+import passport from 'passport';
 import dotenv from 'dotenv';
 import swaggerUi from 'swagger-ui-express';
 
 import { swaggerSpec } from './swagger';
 import routes from './Presentation/routes';
+import { apiRateLimiter } from './Presentation/middlewares/rateLimiters';
+import { configureGoogleStrategy } from './Infrastructure/oauth/GoogleStrategy';
 
 dotenv.config();
+
+// Passport strategies are registered before any route is mounted.
+configureGoogleStrategy();
 
 const app = express();
 
@@ -26,8 +32,11 @@ app.use(
 );
 app.use(express.json());
 app.use(cookieParser());
+app.use(passport.initialize()); // stateless: no session
 
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
-app.use('/api', routes);
+// The limiter sits in front of every route, including ones added later.
+// Stricter per-endpoint limits live in the route files.
+app.use('/api', apiRateLimiter, routes);
 
 export default app;

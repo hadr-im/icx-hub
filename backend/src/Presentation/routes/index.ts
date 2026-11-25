@@ -1,7 +1,14 @@
 import { Router } from 'express';
+import authRoutes from './auth.routes';
+import usersRoutes from './users.routes';
+import departmentsRoutes from './departments.routes';
 
 const router = Router();
 
 router.get('/health', (_req, res) => res.json({ status: 'ok', app: 'icx-hub' }));
+
+router.use('/auth', authRoutes);
+router.use('/users', usersRoutes);
+router.use('/departments', departmentsRoutes);
 
 export default router;
