@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+  // "native" covers local development; rhel is the engine Vercel's Lambda
+  // runtime needs, and is not inferred from the build machine.
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────────
+
+/// The three departments of ICX Hub (spec §3). Stable codes rather than
+/// free-text names, because permissions and the sidebar branch on them.
+enum DepartmentCode {
+  /// Incoming Global Volunteer — one product, GV.
+  IGV
+  /// Incoming Global Talent & Teaching — two products, GTa and GTe.
+  IGT
+  /// Business Development — owns no CRM; validates the other two.
+  BD
+}
+
+enum UserRole {
+  MEMBER
+  /// In IGV and IGT, leads a team of members. In BD the same role is
+  /// labelled "Manager" and has no members under it (spec §4).
+  TEAM_LEADER
+  VP
+  /// LC-wide. No department of their own and no CRM of their own;
+  /// departmentId holds whichever department they are currently viewing.
+  LCP
+  /// Owner of the installation: what an LCP can see, plus the admin
+  /// dashboard — but unlike the LCP, cannot validate leads (spec §6).
+  ADMIN
+}
+
+enum AuthProvider {
+  LOCAL
+  GOOGLE
+}
+
+enum AccountStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+}
+
+// ─── Models ─────────────────────────────────────────────────────────────────
+
+model Department {
+  id    String         @id @default(uuid())
+  code  DepartmentCode @unique
+  name  String         @unique
+  users User[]
+}
+
+model User {
+  id           String       @id @default(uuid())
+  email        String       @unique
+  /// Null for OAuth-only accounts (no password set).
+  passwordHash String?
+  fullName     String
+  role         UserRole     @default(MEMBER)
+  provider     AuthProvider @default(LOCAL)
+  /// Null for LOCAL accounts.
+  googleId     String?      @unique
+  departmentId String?
+  department   Department?  @relation(fields: [departmentId], references: [id])
+  /// The Team Leader this member belongs to. Always null in BD.
+  teamLeaderId   String?
+  teamLeader     User?    @relation("MemberTL", fields: [teamLeaderId], references: [id])
+  managedMembers User[]   @relation("MemberTL")
+  /// Set when someone leaves. Their leads become reassignable (spec §7.6).
+  isDisabled   Boolean      @default(false)
+  avatarUrl    String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  /// Accounts start PENDING and hold no privileges until approved. role,
+  /// departmentId and teamLeaderId are the GRANTED values, written only on
+  /// approval — never at sign-up.
+  status       AccountStatus @default(PENDING)
+
+  /// What the user asked for at sign-up, kept as an audit trail of what was
+  /// requested against what was granted.
+  requestedRole         UserRole?
+  requestedDepartmentId String?
+  requestedTeamLeaderId String?
+
+  reviewedById    String?
+  reviewedBy      User?     @relation("UserReviews", fields: [reviewedById], references: [id])
+  reviewedUsers   User[]    @relation("UserReviews")
+  reviewedAt      DateTime?
+  rejectionReason String?
+
+  refreshTokens     RefreshToken[]
+  passwordResetOtps PasswordResetOtp[]
+
+  @@index([status])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// bcrypt hash of the raw JWT string; the raw value is never stored.
+  tokenHash String
+  isRevoked Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model PasswordResetOtp {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// bcrypt hash of the 6-digit OTP; the raw value is never stored.
+  otpHash   String
+  isUsed    Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
