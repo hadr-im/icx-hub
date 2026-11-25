@@ -1,1 +1,305 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource/poppins/300.css";
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+/* Wordmark font, used only for the "ICX Hub" brand text */
+@import "@fontsource/pacifico/400.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Poppins', sans-serif;
+    --font-brand: 'Pacifico', cursive;
+
+    /* AIESEC product palette — one colour per exchange programme */
+    --color-gte: var(--gte);
+    --color-gta: var(--gta);
+    --color-gv: var(--gv);
+    --color-aiesec-blue: var(--aiesec-blue);
+    --color-bd: var(--bd);
+
+    /* Chart palette exposed as Tailwind colour classes */
+    --color-chart-blue: var(--chart-blue);
+    --color-chart-amber: var(--chart-amber);
+    --color-chart-emerald: var(--chart-emerald);
+    --color-chart-teal: var(--chart-teal);
+    --color-chart-violet: var(--chart-violet);
+    --color-chart-rose: var(--chart-rose);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --ring: oklch(0.708 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --radius: 0.625rem;
+    --sidebar: #FFFFFF;
+    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.96 0 0);
+    --sidebar-accent-foreground: oklch(0.205 0 0);
+    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-ring: oklch(0.708 0 0);
+
+    /* AIESEC brand colours, one per product */
+    --gte: #F48924;         /* Global Teacher  */
+    --gta: #0CB9C1;         /* Global Talent   */
+    --gv: #F85A40;          /* Global Volunteer */
+    --aiesec-blue: #037EF3;
+    --brand-gray: #f5f5f5;
+
+    /*
+      Business Development (spec §3). AIESEC purple: deliberately outside the
+      product palette, because BD runs no programme and must not read as
+      belonging to GV, GTa or GTe.
+    */
+    --bd: #7552CC;
+    --violet: #7C3AED;
+
+    /*
+      Chart palette. Reuses the brand + soft-badge accents so charts, badges
+      and buttons agree on what each concept looks like. Every series and pill
+      in the dashboard pulls from here, so a single change updates all of them.
+    */
+    --chart-blue: var(--aiesec-blue);
+    --chart-amber: #F59E0B;
+    --chart-emerald: #10B981;
+    --chart-teal: #0CB9C1;      /* == GTA */
+    --chart-violet: var(--violet);
+    --chart-rose: #F43F5E;
+
+    /*
+      Cursor / active fill used by Recharts. Very light neutral grey rather
+      than a tinted colour, so hovering a bar or point never suggests a
+      "selected" state that the chart doesn't actually support.
+    */
+    --chart-hover: rgba(15, 23, 42, 0.04);
+
+    /*
+      Table group bands. Filled, with a gradient so the header has some depth
+      instead of reading as a flat slab.
+    */
+    /*
+      Group bands.
+
+      Muted tints in five hues that harmonise with the AIESEC blue accent —
+      cool blue, teal, indigo, amber and rose. Same low saturation across the
+      set so no single band shouts louder than the others, with the label in a
+      matching deep tone of the same hue. Same shape as the softer palette we
+      use for status pills, so the tables read as part of one system.
+    */
+    --band-1: #DBEAFE;   --band-1-ink: #1E40AF;   /* blue    */
+    --band-2: #CCFBF1;   --band-2-ink: #0F766E;   /* teal    */
+    --band-3: #E0E7FF;   --band-3-ink: #3730A3;   /* indigo  */
+    --band-4: #FEF3C7;   --band-4-ink: #92400E;   /* amber   */
+    --band-5: #FFE4E6;   --band-5-ink: #9F1239;   /* rose    */
+}
+
+.dark {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+
+  /*
+    Scrollbars.
+
+    The native Windows bar is a thick grey slab that cuts across the table
+    frame. This slims it down and keeps it inside the rounded corners: a
+    transparent track so the card shows through, and a thumb that only gains
+    contrast on hover.
+  */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--color-foreground) 18%, transparent);
+    border-radius: 9999px;
+    /* Inset the thumb so it reads as a floating pill, not a full-width bar */
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--color-foreground) 32%, transparent);
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+@layer utilities {
+  /*
+    Scrollable, but with no visible bar. Used on table frames where the bar
+    cut across the rounded card edge; the content still scrolls by wheel,
+    trackpad, touch and keyboard.
+  */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+}
+/*
+  Sparks drifting up the champion banner.
+
+  Rising rather than blinking. A field of sparkles pulsing in place reads as
+  a loading state — the same visual grammar as a skeleton — whereas motion
+  with a direction reads as something being alight. They travel bottom to
+  top, fading in off the floor and out before the ceiling so nothing ever
+  visibly pops out of existence, and each drifts sideways a little so the
+  column does not look like a strip of LEDs.
+
+  Every spark carries its own delay, duration and drift inline; shared
+  timing is what makes this sort of effect look cheap.
+*/
+@keyframes spark-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.35) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift, 6px), -110px, 0) scale(1) rotate(130deg);
+  }
+}
+
+@layer utilities {
+  .animate-spark-rise {
+    animation: spark-rise 4s ease-out infinite;
+    /* Its own layer: eight of these repainting the banner behind them is
+       work the compositor can do instead. */
+    will-change: transform, opacity;
+  }
+
+  /*
+    Ambient drift is exactly the motion that makes some people queasy. The
+    banner is complete without it, so it simply stops — the sparks stay put
+    at a low opacity rather than disappearing and leaving a bare corner.
+  */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-spark-rise {
+      animation: none;
+      opacity: 0.4;
+    }
+  }
+}
