@@ -94,8 +94,10 @@ interface NavItemProps {
 
 function NavItem({ to, icon: Icon, label, collapsed, onClick }: NavItemProps) {
   const location = useLocation();
-  // /crm must not stay lit while /crm/igv is open: match whole segments.
-  const isActive = location.pathname === to || location.pathname.startsWith(`${to}/`);
+  // Whole segments, and /crm (My CRM) only exactly: /crm/igv is the
+  // department's CRM, a different page with its own entry.
+  const isActive =
+    location.pathname === to || (to !== '/crm' && location.pathname.startsWith(`${to}/`));
 
   const link = (
     <NavLink

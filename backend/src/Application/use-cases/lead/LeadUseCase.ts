@@ -2,9 +2,11 @@ import {
   ContactInput,
   ILeadRepository,
   LeadChanges,
+  LeadOwnerSummary,
 } from '../../../Domain/abstracts/ILeadRepository';
 import { IAuthRepository } from '../../../Domain/abstracts/IAuthRepository';
-import { DepartmentCode, Product } from '../../../Domain/enums/Department';
+import { CRM_DEPARTMENTS, DepartmentCode, Product } from '../../../Domain/enums/Department';
+import { AccountStatus } from '../../../Domain/enums/AccountStatus';
 import { ClosingStatus } from '../../../Domain/enums/Lead';
 import { UserRole } from '../../../Domain/enums/UserRole';
 import {
@@ -21,6 +23,7 @@ import {
   AddCommentDto,
   CreateLeadDto,
   DuplicateCheckDto,
+  ReassignLeadDto,
   UpdateLeadDto,
 } from '../../dtos/lead/LeadDtos';
 import { LeadMapper, LeadResponse, LeadCommentResponse } from '../../mappers/LeadMapper';
@@ -165,6 +168,48 @@ export class LeadUseCase {
     };
   }
 
+  /*
+    A department's whole CRM (spec §6, §9): its TLs and VP, BD for IGV and
+    IGT, the LCP and the Admin. Everyone sees every column; what each may
+    change is in each lead's permissions.
+  */
+  async listDepartment(
+    caller: LeadCaller,
+    code: string,
+    options: LeadListOptions & { ownerId?: string; ownerLeft?: boolean },
+  ): Promise<LeadPageResponse> {
+    const viewer = await this.viewer(caller);
+    const { departmentId } = await this.visibleDepartment(viewer, code);
+
+    const page = Math.max(1, options.page ?? 1);
+    const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, options.pageSize ?? DEFAULT_PAGE_SIZE));
+    const result = await this.leads.list({
+      departmentId,
+      ownerId: options.ownerId,
+      ownerLeft: options.ownerLeft,
+      search: options.search?.trim() || undefined,
+      status: options.status as never,
+      field: options.field as never,
+      validated: options.validated,
+      page,
+      pageSize,
+    });
+
+    return {
+      data: result.data.map((r) => LeadMapper.toResponse(r, viewer)),
+      total: result.total,
+      page,
+      pageSize,
+    };
+  }
+
+  /** Who owns leads in a department, leavers included, for the member filter. */
+  async listOwners(caller: LeadCaller, code: string): Promise<LeadOwnerSummary[]> {
+    const viewer = await this.viewer(caller);
+    const { departmentId } = await this.visibleDepartment(viewer, code);
+    return this.leads.listOwners(departmentId);
+  }
+
   async get(caller: LeadCaller, id: string): Promise<LeadResponse> {
     const viewer = await this.viewer(caller);
     const lead = await this.loadVisible(viewer, id);
@@ -219,6 +264,71 @@ export class LeadUseCase {
 
     const updated = await this.leads.setValidation(id, validated, viewer.id);
     return LeadMapper.toResponse(updated, viewer);
+  }
+
+  // ─── Ownership ────────────────────────────────────────────────────────────
+
+  /*
+    Hands a leaver's lead to someone still in the department (spec §7.6).
+    With `allOfOwner`, every lead the leaver had in this department moves in
+    one go — someone leaving rarely leaves one lead behind.
+
+    The new owner must be active, in the lead's own department, and someone
+    who keeps a CRM (member, TL or VP). Validation and tracking stay as they
+    are: the lead's history moves with it.
+  */
+  async reassign(
+    caller: LeadCaller,
+    id: string,
+    dto: ReassignLeadDto,
+  ): Promise<{ moved: number; lead: LeadResponse }> {
+    const viewer = await this.viewer(caller);
+    const lead = await this.loadVisible(viewer, id);
+
+    if (!LeadAccessPolicy.canReassign(viewer, lead)) {
+      throw new AppError(
+        lead.owner.isDisabled
+          ? "Only this department's team leaders and VP can reassign its leads"
+          : 'A lead can only be reassigned once its owner has left',
+        403,
+      );
+    }
+
+    const target = await this.auth.findById(dto.toOwnerId);
+    const keepsCrm = (r: UserRole) => r === UserRole.MEMBER || r === UserRole.TEAM_LEADER || r === UserRole.VP;
+    if (
+      !target ||
+      target.isDisabled ||
+      target.status !== AccountStatus.ACTIVE ||
+      target.departmentId !== lead.departmentId ||
+      !keepsCrm(target.role)
+    ) {
+      throw new AppError(`Choose an active member of ${lead.departmentCode}`, 400);
+    }
+
+    const ids = dto.allOfOwner ? await this.leads.findIdsByOwner(lead.owner.id, lead.departmentId) : [lead.id];
+    const moved = await this.leads.reassign(ids, target.id);
+    const updated = (await this.leads.findById(lead.id))!;
+    return { moved, lead: LeadMapper.toResponse(updated, viewer) };
+  }
+
+  /*
+    For a lead added in the wrong department: deleted here, added again in
+    the right one (spec §7.6). Owner only, and only while unvalidated.
+  */
+  async delete(caller: LeadCaller, id: string): Promise<void> {
+    const viewer = await this.viewer(caller);
+    const lead = await this.loadVisible(viewer, id);
+
+    if (!LeadAccessPolicy.canDelete(viewer, lead)) {
+      throw new AppError(
+        lead.owner.id !== viewer.id
+          ? 'Only the person who added this lead can delete it'
+          : 'A validated lead can’t be deleted. Ask a validator to un-validate it first.',
+        403,
+      );
+    }
+    await this.leads.delete(id);
   }
 
   // ─── Comments ─────────────────────────────────────────────────────────────
@@ -349,6 +459,20 @@ export class LeadUseCase {
       ? await this.auth.findDepartmentCode(caller.departmentId)
       : null;
     return { id: caller.id, role: caller.role, departmentCode };
+  }
+
+  private async visibleDepartment(
+    viewer: LeadViewer,
+    code: string,
+  ): Promise<{ departmentId: string; code: DepartmentCode }> {
+    const upper = code.toUpperCase() as DepartmentCode;
+    if (!CRM_DEPARTMENTS.includes(upper)) throw new AppError('Only IGV and IGT keep a CRM', 404);
+    if (!LeadAccessPolicy.canViewDepartment(viewer, upper)) {
+      throw new AppError(`You can't view the ${upper} CRM`, 403);
+    }
+    const departmentId = await this.auth.findDepartmentIdByCode(upper);
+    if (!departmentId) throw new AppError('That department does not exist', 404);
+    return { departmentId, code: upper };
   }
 
   /*

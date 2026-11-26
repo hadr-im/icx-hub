@@ -7,6 +7,7 @@ import type {
   Lead,
   LeadComment,
   LeadFilters,
+  LeadOwner,
   LeadPage,
   UpdateLeadPayload,
 } from '@/types/lead';
@@ -19,6 +20,27 @@ export const leadService = {
       params: { ...filters, page, pageSize: PAGE_SIZE },
     });
     return data;
+  },
+
+  async listDepartment(code: string, filters: LeadFilters, page: number): Promise<LeadPage> {
+    const { data } = await apiClient.get<LeadPage>(`/leads/department/${code}`, {
+      params: { ...filters, page, pageSize: PAGE_SIZE },
+    });
+    return data;
+  },
+
+  async listOwners(code: string): Promise<LeadOwner[]> {
+    const { data } = await apiClient.get<{ data: LeadOwner[] }>(`/leads/department/${code}/owners`);
+    return data.data;
+  },
+
+  async reassign(id: string, toOwnerId: string, allOfOwner: boolean): Promise<{ moved: number; lead: Lead }> {
+    const { data } = await apiClient.put<{ moved: number; lead: Lead }>(`/leads/${id}/owner`, { toOwnerId, allOfOwner });
+    return data;
+  },
+
+  async remove(id: string): Promise<void> {
+    await apiClient.delete(`/leads/${id}`);
   },
 
   async create(payload: CreateLeadPayload): Promise<Lead> {

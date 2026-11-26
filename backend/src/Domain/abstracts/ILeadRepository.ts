@@ -57,8 +57,18 @@ export interface LeadListQuery {
   status?: LeadStatus;
   field?: LeadField;
   validated?: boolean;
+  /** Only leads whose owner has left (account disabled), for reassignment. */
+  ownerLeft?: boolean;
   page: number;
   pageSize: number;
+}
+
+/** Someone who owns leads in a department, for the member filter. */
+export interface LeadOwnerSummary {
+  id: string;
+  fullName: string;
+  isDisabled: boolean;
+  leadCount: number;
 }
 
 export interface LeadPage {
@@ -85,6 +95,18 @@ export interface ILeadRepository {
 
   /** Leads whose name is identical or close to this one (spec §7.5). */
   findSimilarNames(nameKey: string, excludeLeadId?: string): Promise<SimilarLead[]>;
+
+  /** Everyone owning at least one lead in the department, leavers included. */
+  listOwners(departmentId: string): Promise<LeadOwnerSummary[]>;
+
+  /** Ids of a person's leads in a department. */
+  findIdsByOwner(ownerId: string, departmentId: string): Promise<string[]>;
+
+  /** Hands leads to a new owner. Returns how many moved. */
+  reassign(leadIds: string[], toOwnerId: string): Promise<number>;
+
+  /** Removes a lead with its contacts and comments, freeing its phones and emails. */
+  delete(id: string): Promise<void>;
 
   listComments(leadId: string): Promise<LeadComment[]>;
   addComment(leadId: string, authorId: string, body: string): Promise<LeadComment>;

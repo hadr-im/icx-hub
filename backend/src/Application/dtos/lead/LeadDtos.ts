@@ -172,6 +172,17 @@ export class SetValidationDto {
   validated!: boolean;
 }
 
+export class ReassignLeadDto {
+  @IsString()
+  @MinLength(1, { message: 'Choose who takes the lead over' })
+  toOwnerId!: string;
+
+  // Move every lead the leaver had in the department, not just this one.
+  @IsOptional()
+  @IsBoolean()
+  allOfOwner?: boolean;
+}
+
 export class AddCommentDto {
   @IsString()
   @MinLength(1, { message: 'Write something first' })

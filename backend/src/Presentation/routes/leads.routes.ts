@@ -6,6 +6,7 @@ import {
   AddCommentDto,
   CreateLeadDto,
   DuplicateCheckDto,
+  ReassignLeadDto,
   SetValidationDto,
   UpdateLeadDto,
 } from '../../Application/dtos/lead/LeadDtos';
@@ -41,6 +42,31 @@ const router = Router();
  *       - { in: query, name: pageSize, schema: { type: integer } }
  */
 router.get('/mine', authMiddleware, LeadController.listMine);
+
+/**
+ * @openapi
+ * /leads/department/{code}:
+ *   get:
+ *     tags: [Leads]
+ *     summary: A department's CRM (igv | igt)
+ *     description: Its team leaders and VP, BD, the LCP and the Admin.
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - { in: path, name: code, required: true, schema: { type: string, enum: [igv, igt] } }
+ *       - { in: query, name: ownerId, schema: { type: string } }
+ *       - { in: query, name: ownerLeft, schema: { type: string, enum: ['true'] } }
+ *       - { in: query, name: search, schema: { type: string } }
+ *       - { in: query, name: status, schema: { type: string } }
+ *       - { in: query, name: field, schema: { type: string } }
+ *       - { in: query, name: validated, schema: { type: string, enum: ['true', 'false'] } }
+ * /leads/department/{code}/owners:
+ *   get:
+ *     tags: [Leads]
+ *     summary: Everyone owning leads in the department, leavers included
+ *     security: [{ bearerAuth: [] }]
+ */
+router.get('/department/:code', authMiddleware, LeadController.listDepartment);
+router.get('/department/:code/owners', authMiddleware, LeadController.listOwners);
 
 /**
  * @openapi
@@ -82,6 +108,23 @@ router.post('/', authMiddleware, validateDto(CreateLeadDto), LeadController.crea
  */
 router.get('/:id', authMiddleware, LeadController.get);
 router.patch('/:id', authMiddleware, validateDto(UpdateLeadDto), LeadController.update);
+
+/**
+ * @openapi
+ * /leads/{id}:
+ *   delete:
+ *     tags: [Leads]
+ *     summary: Delete a lead (owner only, only while unvalidated)
+ *     security: [{ bearerAuth: [] }]
+ * /leads/{id}/owner:
+ *   put:
+ *     tags: [Leads]
+ *     summary: Reassign a lead whose owner has left (department TL or VP)
+ *     description: "`allOfOwner: true` moves every lead the leaver had in the department."
+ *     security: [{ bearerAuth: [] }]
+ */
+router.delete('/:id', authMiddleware, LeadController.delete);
+router.put('/:id/owner', authMiddleware, validateDto(ReassignLeadDto), LeadController.reassign);
 
 /**
  * @openapi

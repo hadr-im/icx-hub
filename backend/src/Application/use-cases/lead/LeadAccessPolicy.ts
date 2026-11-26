@@ -14,6 +14,11 @@ import { LeadRecord } from '../../../Domain/types/Lead';
   | edit         | own    | own  | own  | —   | —     | —         |
   | comment      | own    | dept | dept | all | all   | IGV + IGT |
   | validate     | —      | —    | dept | all | ✗     | IGV + IGT |
+  | reassign*    | —      | dept | dept | —   | —     | —         |
+  | delete**     | own    | own  | own  | —   | —     | —         |
+
+  *  only when the owner has left (account disabled)
+  ** only while unvalidated (spec §7.6)
 
   Two rules worth stating because they are easy to "fix" by accident:
 
@@ -55,6 +60,35 @@ export const LeadAccessPolicy = {
 
   canEdit(v: LeadViewer, lead: LeadRecord): boolean {
     return isOwner(v, lead);
+  },
+
+  /** A whole department's CRM: its TLs and VP, BD for IGV and IGT, the LCP and Admin. */
+  canViewDepartment(v: LeadViewer, department: DepartmentCode): boolean {
+    if (!CRM_DEPARTMENTS.includes(department)) return false;
+    if (canSwitchDepartment(v.role)) return true;
+    if (isBd(v)) return true;
+    return (
+      v.departmentCode === department && (v.role === UserRole.TEAM_LEADER || v.role === UserRole.VP)
+    );
+  },
+
+  /*
+    Only a lead whose owner has left, and only by that department's TL or VP
+    (spec §7.6). A lead with an active owner stays theirs: reassignment is
+    for continuity, not for moving work around.
+  */
+  canReassign(v: LeadViewer, lead: LeadRecord): boolean {
+    if (!lead.owner.isDisabled) return false;
+    return sameDepartment(v, lead) && (v.role === UserRole.TEAM_LEADER || v.role === UserRole.VP);
+  },
+
+  /*
+    The owner, while nobody has validated it. Deleting exists for one case —
+    a lead added in the wrong department (spec §7.6) — and a validated lead
+    has to be un-validated first, so a validator has agreed to let it go.
+  */
+  canDelete(v: LeadViewer, lead: LeadRecord): boolean {
+    return isOwner(v, lead) && !lead.validated;
   },
 
   canComment(v: LeadViewer, lead: LeadRecord): boolean {

@@ -65,10 +65,8 @@ Run it: API with `npm run dev` in `backend/`, web with `npm run dev` in
 Sign in as an **IGV** member and, separately, an **IGT** member.
 
 > Validating needs someone else's eyes: BD, the department VP or the LCP.
-> Their screens (the IGV/IGT CRMs) arrive with **step 3**. Until then, to
-> unlock a lead, validate it from the API docs at
-> http://localhost:4000/api/docs → `PUT /leads/{id}/validation` while signed
-> in as a BD manager or the VP (paste their access token in *Authorize*).
+> Since step 3 they do it from the **IGV CRM / IGT CRM** pages (the
+> *Suspect validation* checkbox).
 
 ### Adding a lead
 - [ ] **Add lead** opens the dialog; Customer name, Field and at least one phone
@@ -118,8 +116,8 @@ Sign in as an **IGV** member and, separately, an **IGT** member.
       as it was; a number saves both
 - [ ] Clearing the openings on a Closed won lead is refused
 - [ ] Editing the name or a phone keeps the lead validated
-- [ ] Un-validating (from the API docs for now) keeps every value but greys and
-      locks the tracking cells again
+- [ ] Un-validating keeps every value but greys and locks the tracking cells
+      again
 
 ### Comments
 - [ ] **View comments** opens the side panel; you can post as the owner
@@ -138,3 +136,60 @@ Sign in as an **IGV** member and, separately, an **IGT** member.
       dimmed tracking fields
 - [ ] Every edit that works in the table works in the card
 - [ ] Validation badge and **Comments** sit at the bottom of each card
+
+---
+
+## Step 3: department CRMs, reassigning, deleting
+
+You'll want: an IGV member with a few leads, an IGV team leader, the IGV VP,
+a BD manager, and the LCP. To test reassignment, disable a member from
+**Members** (VP) once they have leads.
+
+### Who sees which CRM
+- [ ] **TL / VP of IGV:** sidebar *Department CRM* opens **/crm/igv**, every
+      IGV lead, with a **Member Name** for each
+- [ ] Only **My CRM** *or* **Department CRM** is highlighted in the sidebar,
+      never both
+- [ ] They can edit **only their own** leads there; other members' leads are
+      read-only, but **View comments** works and they can post
+- [ ] Typing **/crm/igt** as an IGV TL sends you back to your home page
+- [ ] **A member** typing /crm/igv is sent back to My CRM
+- [ ] **BD manager:** IGV CRM and IGT CRM both open; every lead has a
+      **validation checkbox**; nothing else is editable
+- [ ] **VP IGV:** validation checkbox on IGV leads (not on their own)
+- [ ] **LCP:** switching department in the sidebar opens that department's CRM
+      (IGV → /crm/igv, IGT → /crm/igt, BD → BD dashboard); validation checkbox
+      everywhere
+- [ ] **Admin:** sees both CRMs, but **no** validation checkbox
+
+### Validating from the department CRM
+- [ ] BD / VP / LCP see a **Waiting for validation** card with the number;
+      clicking it shows only those leads, clicking again shows all
+- [ ] Ticking the checkbox validates: the row turns normal and the count drops
+- [ ] Unticking un-validates: the row greys again, nothing is lost
+- [ ] The owner's My CRM shows the change after a refresh
+
+### Filters
+- [ ] **All members** lists everyone with leads in the department, with their
+      lead count; picking one shows only their leads
+- [ ] Once someone has left, **Left the team (N)** appears at the top of that
+      list and shows only leavers' leads
+
+### Reassigning (someone left)
+- [ ] Disable a member who has leads (Members page). In the department CRM
+      their rows say **Left · Reassign** (TL / VP) or just **Left** (BD, LCP)
+- [ ] **Reassign** opens a dialog: pick an active member of the department
+- [ ] **Move all N of …'s leads** is ticked by default and moves every one of
+      them; unticked moves just this lead
+- [ ] After moving, the leads show the new owner, keep their validation,
+      tracking and comments, and appear in the new owner's **My CRM**, editable
+- [ ] People from the other department are not offered
+
+### Deleting (wrong department)
+- [ ] In **My CRM**, hovering an **unvalidated** lead shows a bin icon next to
+      the customer name; validated leads have none
+- [ ] Deleting asks for confirmation, then the lead disappears
+- [ ] Its phone/email can then be used to add the lead again (e.g. in the other
+      department) without the "already exists" block
+- [ ] Nobody else (TL, VP, BD) gets a bin icon on someone else's lead
+- [ ] Mobile: **Delete** sits in the card's bottom bar for the same leads

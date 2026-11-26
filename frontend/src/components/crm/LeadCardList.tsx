@@ -2,7 +2,7 @@
 // expandable cards, with the same cells the table uses so every rule holds
 // on both.
 
-import { Briefcase, CalendarDays, Lock, MessageSquare, PhoneCall, Target } from 'lucide-react';
+import { Briefcase, CalendarDays, Lock, MessageSquare, PhoneCall, Target, Trash2, UserRound } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SoftBadge } from '@/components/ui/soft-badge';
 import { MobileCard, CardBlockRow, CardInfoRow, CardSection } from './MobileCard';
@@ -27,7 +27,7 @@ import {
   labelOf,
   toneOf,
 } from '@/lib/leadOptions';
-import type { LeadTableHandlers } from './LeadTable';
+import { OwnerCell, type LeadTableHandlers } from './LeadTable';
 import type { Lead } from '@/types/lead';
 
 interface LeadCardListProps extends LeadTableHandlers {
@@ -76,6 +76,8 @@ function LeadCard({
   onValidate,
   onCommentClick,
   onCloseWon,
+  onReassign,
+  onDelete,
 }: { lead: Lead; showProduct: boolean } & LeadTableHandlers) {
   const canEdit = lead.permissions.canEdit;
   const canTrack = canEdit && lead.validated;
@@ -105,6 +107,16 @@ function LeadCard({
             canValidate={lead.permissions.canValidate}
             onChange={(v) => onValidate(lead, v)}
           />
+          {lead.owner.isDisabled && <OwnerCell lead={lead} onReassign={onReassign} />}
+          {lead.permissions.canDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(lead)}
+              className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-destructive"
+            >
+              <Trash2 size={13} /> Delete
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onCommentClick(lead)}
@@ -120,6 +132,11 @@ function LeadCard({
         </div>
       }
     >
+      {!canEdit && (
+        <CardSection label="Member" icon={UserRound}>
+          <CardInfoRow label="Owner" value={lead.owner.fullName} />
+        </CardSection>
+      )}
       <CardSection label="Customer data" icon={Briefcase}>
         {canEdit && (
           <CardInfoRow

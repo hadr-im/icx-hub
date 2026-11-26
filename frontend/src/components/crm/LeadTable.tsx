@@ -5,6 +5,8 @@
 //   only once it is validated, and show dimmed with a lock until then
 
 import { useMemo } from 'react';
+import { Trash2, UserRoundCog } from 'lucide-react';
+import { SoftBadge } from '@/components/ui/soft-badge';
 import {
   createColumnHelper,
   flexRender,
@@ -47,6 +49,10 @@ export interface LeadTableHandlers {
   onCommentClick: (lead: Lead) => void;
   // Closed won needs the number of openings before it can be saved (spec §7.2).
   onCloseWon: (lead: Lead) => void;
+  // Owner has left: hand the lead to someone else (spec §7.6).
+  onReassign: (lead: Lead) => void;
+  // Wrong department: the owner deletes it while unvalidated (spec §7.6).
+  onDelete: (lead: Lead) => void;
 }
 
 interface LeadTableProps extends LeadTableHandlers {
@@ -93,18 +99,14 @@ function tracking(lead: Lead, node: (editable: boolean) => React.ReactNode) {
 }
 
 function buildColumns(h: LeadTableHandlers, showProduct: boolean): ColumnDef<Lead, any>[] {
-  const { onUpdate, onRename, onValidate, onCommentClick, onCloseWon } = h;
+  const { onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete } = h;
 
   return [
     // ── Frozen ──
     col.display({
       id: 'member',
       header: 'Member Name',
-      cell: ({ row }) => (
-        <span className="text-xs font-medium whitespace-nowrap truncate max-w-34 block" title={row.original.owner.fullName}>
-          {row.original.owner.fullName}
-        </span>
-      ),
+      cell: ({ row }) => <OwnerCell lead={row.original} onReassign={onReassign} />,
       meta: { sticky: 'left', minWidth: MEMBER_WIDTH },
     }),
     col.accessor('customerName', {
@@ -112,7 +114,7 @@ function buildColumns(h: LeadTableHandlers, showProduct: boolean): ColumnDef<Lea
       header: 'Customer Name',
       cell: ({ row }) => {
         const lead = row.original;
-        return lead.permissions.canEdit ? (
+        const name = lead.permissions.canEdit ? (
           <EditableTextCell
             id={lead.id}
             field="customerName"
@@ -123,6 +125,21 @@ function buildColumns(h: LeadTableHandlers, showProduct: boolean): ColumnDef<Lea
           />
         ) : (
           <TruncatedText value={lead.customerName} className="text-sm font-semibold truncate max-w-44 block" />
+        );
+        if (!lead.permissions.canDelete) return name;
+        return (
+          <div className="flex w-full min-w-0 items-center gap-1">
+            <div className="min-w-0 flex-1">{name}</div>
+            <button
+              type="button"
+              onClick={() => onDelete(lead)}
+              className="shrink-0 rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 focus-visible:opacity-100"
+              title="Delete (only while unvalidated)"
+              aria-label={`Delete ${lead.customerName}`}
+            >
+              <Trash2 size={13} />
+            </button>
+          </div>
         );
       },
       meta: { sticky: 'left', minWidth: CUSTOMER_WIDTH },
@@ -447,6 +464,32 @@ function buildColumns(h: LeadTableHandlers, showProduct: boolean): ColumnDef<Lea
   ];
 }
 
+/*
+  Who owns the lead. A leaver is marked, and for the department's TL or VP
+  the cell offers to hand the lead on (spec §7.6).
+*/
+export function OwnerCell({ lead, onReassign }: { lead: Lead; onReassign: (lead: Lead) => void }) {
+  return (
+    <div className="flex min-w-0 flex-col items-center gap-0.5">
+      <span className="text-xs font-medium whitespace-nowrap truncate max-w-34 block" title={lead.owner.fullName}>
+        {lead.owner.fullName}
+      </span>
+      {lead.owner.isDisabled &&
+        (lead.permissions.canReassign ? (
+          <button
+            type="button"
+            onClick={() => onReassign(lead)}
+            className="inline-flex items-center gap-1 rounded-sm bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 hover:bg-amber-500/20"
+          >
+            <UserRoundCog size={11} /> Left · Reassign
+          </button>
+        ) : (
+          <SoftBadge tone="amber" className="text-[10px] px-1.5">Left</SoftBadge>
+        ))}
+    </div>
+  );
+}
+
 // ─── Component ─────────────────────────────────────────────────────────────
 
 export function LeadTable({
@@ -459,10 +502,13 @@ export function LeadTable({
   onValidate,
   onCommentClick,
   onCloseWon,
+  onReassign,
+  onDelete,
 }: LeadTableProps) {
   const columns = useMemo(
-    () => buildColumns({ onUpdate, onRename, onValidate, onCommentClick, onCloseWon }, showProduct),
-    [onUpdate, onRename, onValidate, onCommentClick, onCloseWon, showProduct],
+    () =>
+      buildColumns({ onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete }, showProduct),
+    [onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete, showProduct],
   );
 
   const table = useReactTable({ data: leads, columns, getCoreRowModel: getCoreRowModel() });

@@ -10,7 +10,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { FilterSelect } from '@/components/filters/FilterSelect';
 import { LEAD_FIELDS, LEAD_STATUSES } from '@/lib/leadOptions';
-import type { LeadField, LeadFilters as Filters, LeadStatus } from '@/types/lead';
+import type { LeadField, LeadFilters as Filters, LeadOwner, LeadStatus } from '@/types/lead';
 import { cn } from '@/lib/utils';
 
 const VALIDATION = [
@@ -18,7 +18,15 @@ const VALIDATION = [
   { value: 'false', label: 'Waiting for validation' },
 ];
 
-export function LeadFilters({ onFiltersChange }: { onFiltersChange: (filters: Filters) => void }) {
+const LEFT = '__left__';
+
+interface LeadFiltersProps {
+  onFiltersChange: (filters: Filters) => void;
+  // Department views: filter by whose lead it is, or by owners who left.
+  owners?: LeadOwner[];
+}
+
+export function LeadFilters({ onFiltersChange, owners }: LeadFiltersProps) {
   const [params, setParams] = useSearchParams();
   const [searchInput, setSearchInput] = useState(params.get('search') ?? '');
 
@@ -26,6 +34,8 @@ export function LeadFilters({ onFiltersChange }: { onFiltersChange: (filters: Fi
   const field = (params.get('field') as LeadField | null) ?? undefined;
   const validated = (params.get('validated') as 'true' | 'false' | null) ?? undefined;
   const search = params.get('search') ?? undefined;
+  const ownerId = params.get('ownerId') ?? undefined;
+  const ownerLeft = params.get('ownerLeft') === 'true' ? ('true' as const) : undefined;
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -40,7 +50,7 @@ export function LeadFilters({ onFiltersChange }: { onFiltersChange: (filters: Fi
   }, [searchInput, setParams]);
 
   useEffect(() => {
-    onFiltersChange({ search, status, field, validated });
+    onFiltersChange({ search, status, field, validated, ownerId, ownerLeft });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.toString()]);
 
@@ -53,10 +63,38 @@ export function LeadFilters({ onFiltersChange }: { onFiltersChange: (filters: Fi
     });
   }
 
-  const hasActive = !!(search || status || field || validated);
+  const hasActive = !!(search || status || field || validated || ownerId || ownerLeft);
+
+  const leavers = owners?.filter((o) => o.isDisabled) ?? [];
+  const ownerOptions = owners
+    ? [
+        ...(leavers.length ? [{ value: LEFT, label: `Left the team (${leavers.reduce((n, o) => n + o.leadCount, 0)})` }] : []),
+        ...owners.map((o) => ({ value: o.id, label: `${o.fullName}${o.isDisabled ? ' (left)' : ''} · ${o.leadCount}` })),
+      ]
+    : [];
+
+  function setOwner(value: string | undefined) {
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('ownerId');
+      next.delete('ownerLeft');
+      if (value === LEFT) next.set('ownerLeft', 'true');
+      else if (value) next.set('ownerId', value);
+      return next;
+    });
+  }
 
   const filtersList = (
     <>
+      {owners && (
+        <FilterSelect
+          value={ownerLeft ? LEFT : ownerId}
+          onChange={setOwner}
+          options={ownerOptions}
+          allLabel="All members"
+          className="w-auto min-w-36 border-0"
+        />
+      )}
       <FilterSelect value={status} onChange={(v) => setParam('status', v)} options={LEAD_STATUSES} allLabel="All statuses" className="w-auto min-w-36 border-0" />
       <FilterSelect value={field} onChange={(v) => setParam('field', v)} options={LEAD_FIELDS} allLabel="All fields" className="w-auto min-w-32 border-0" />
       <FilterSelect value={validated} onChange={(v) => setParam('validated', v)} options={VALIDATION} allLabel="Any validation" className="w-auto min-w-36 border-0" />

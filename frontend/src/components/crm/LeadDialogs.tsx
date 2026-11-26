@@ -12,7 +12,10 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import type { SimilarLead } from '@/types/lead';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useDepartmentMembers } from '@/hooks/useDepartmentMembers';
+import type { Lead, SimilarLead } from '@/types/lead';
 
 /*
   Renaming a lead to a name another lead already has, or one close to it
@@ -54,6 +57,116 @@ export function SimilarNameDialog({
         <DialogFooter>
           <Button variant="ghost" onClick={onCancel}>Cancel</Button>
           <Button onClick={onContinue}>Continue anyway</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/*
+  Deleting is for a lead added in the wrong department (spec §7.6), and frees
+  its phones and emails so it can be added again in the right one.
+*/
+export function DeleteLeadDialog({
+  lead,
+  isPending,
+  onConfirm,
+  onCancel,
+}: {
+  lead: Lead | null;
+  isPending: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <Dialog open={!!lead} onOpenChange={(o) => { if (!o) onCancel(); }}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Delete “{lead?.customerName}”?</DialogTitle>
+          <DialogDescription>
+            Use this for a lead added in the wrong department: delete it here, then add it in the
+            right one. Its comments go with it, and its phones and emails become free to use again.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onCancel} disabled={isPending}>Cancel</Button>
+          <Button variant="destructive" onClick={onConfirm} disabled={isPending}>
+            {isPending && <Loader2 className="animate-spin" />}
+            Delete lead
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/*
+  Handing a leaver's lead to someone still in the department (spec §7.6).
+  Offers to move all of the leaver's leads at once, since someone leaving
+  rarely leaves just one behind.
+*/
+export function ReassignDialog({
+  lead,
+  otherLeadCount,
+  isPending,
+  onConfirm,
+  onCancel,
+}: {
+  lead: Lead | null;
+  // How many leads the leaver has in this department, this one included.
+  otherLeadCount: number;
+  isPending: boolean;
+  onConfirm: (toOwnerId: string, allOfOwner: boolean) => void;
+  onCancel: () => void;
+}) {
+  const [to, setTo] = useState('');
+  const [all, setAll] = useState(true);
+  const { data: members = [], isLoading } = useDepartmentMembers(
+    lead ? `dpt-${lead.departmentCode.toLowerCase()}` : null,
+  );
+  const candidates = members.filter(
+    (m) => m.id !== lead?.owner.id && ['MEMBER', 'TEAM_LEADER', 'VP'].includes(m.role),
+  );
+
+  return (
+    <Dialog open={!!lead} onOpenChange={(o) => { if (!o) onCancel(); }}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Reassign “{lead?.customerName}”</DialogTitle>
+          <DialogDescription>
+            {lead?.owner.fullName} has left. The lead moves with its validation, tracking and
+            comments.
+          </DialogDescription>
+        </DialogHeader>
+
+        <Select value={to} onValueChange={(v) => setTo(String(v ?? ''))}>
+          <SelectTrigger className="w-full" aria-label="New owner">
+            <SelectValue placeholder={isLoading ? 'Loading…' : 'Choose who takes it over'}>
+              {(v) => candidates.find((m) => m.id === v)?.fullName ?? 'Choose who takes it over'}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent className="max-h-72">
+            {candidates.map((m) => (
+              <SelectItem key={m.id} value={m.id} label={m.fullName}>
+                {m.fullName}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        {otherLeadCount > 1 && (
+          <label className="flex items-center gap-2 text-sm">
+            <Checkbox checked={all} onCheckedChange={(c) => setAll(Boolean(c))} />
+            Move all {otherLeadCount} of {lead?.owner.fullName}’s leads
+          </label>
+        )}
+
+        <DialogFooter>
+          <Button variant="ghost" onClick={onCancel} disabled={isPending}>Cancel</Button>
+          <Button onClick={() => onConfirm(to, all && otherLeadCount > 1)} disabled={!to || isPending}>
+            {isPending && <Loader2 className="animate-spin" />}
+            Reassign
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

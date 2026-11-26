@@ -29,6 +29,7 @@ const ProfilePage            = lazy(() => import('./pages/ProfilePage.tsx'))
 const ApprovalsPage          = lazy(() => import('./pages/ApprovalsPage.tsx'))
 const MembersPage            = lazy(() => import('./pages/MembersPage.tsx'))
 const MyCrmPage              = lazy(() => import('./pages/MyCrmPage.tsx'))
+const DepartmentCrmPage      = lazy(() => import('./pages/DepartmentCrmPage.tsx'))
 // Delivered by later build steps (spec §14); the routes are real already.
 const ComingSoonPage         = lazy(() => import('./pages/ComingSoonPage.tsx'))
 
@@ -125,8 +126,7 @@ createRoot(document.getElementById('root')!).render(
                   VP, BD (which reviews both), the LCP and the Admin — so who
                   may see which department is decided by the server, not here.
                 */}
-                <Route path="/crm/igv" element={<ComingSoonPage title="IGV CRM" subtitle="Incoming Global Volunteer" step="step 3" />} />
-                <Route path="/crm/igt" element={<ComingSoonPage title="IGT CRM" subtitle="Incoming Global Talent & Teaching" step="step 3" />} />
+                <Route path="/crm/:code" element={<DepartmentCrmPage />} />
                 <Route path="/bd/dashboard" element={<ComingSoonPage title="BD Dashboard" subtitle="Leads awaiting validation, and how they move" step="step 4" />} />
 
                 <Route element={<RoleRoute allowed={['TEAM_LEADER', 'VP', 'LCP', 'ADMIN']} />}>

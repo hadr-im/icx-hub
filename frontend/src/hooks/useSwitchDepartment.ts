@@ -21,7 +21,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import axios from 'axios';
 import { apiClient } from '../services/apiClient';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from './useAuth';
+import { homeRoute } from '@/lib/homeRoute';
 import type { AuthUser } from '../types/auth';
 
 interface SwitchResponse {
@@ -32,6 +34,7 @@ interface SwitchResponse {
 export function useSwitchDepartment() {
   const { login } = useAuth();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   return useMutation({
     mutationFn: async (departmentId: string) => {
@@ -45,6 +48,8 @@ export function useSwitchDepartment() {
       queryClient.removeQueries({
         predicate: (query) => query.queryKey[0] !== 'signup-options',
       });
+      // The page on screen belongs to the old department: go to the new one's.
+      navigate(homeRoute(data.user), { replace: true });
     },
     onError: (err) => {
       const message =

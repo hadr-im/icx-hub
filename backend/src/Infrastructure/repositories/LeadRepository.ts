@@ -5,6 +5,7 @@ import {
   ILeadRepository,
   LeadChanges,
   LeadListQuery,
+  LeadOwnerSummary,
   LeadPage,
   NewLead,
 } from '../../Domain/abstracts/ILeadRepository';
@@ -60,6 +61,7 @@ export class LeadRepository implements ILeadRepository {
       ...(query.status ? { status: query.status } : {}),
       ...(query.field ? { field: query.field } : {}),
       ...(query.validated !== undefined ? { validated: query.validated } : {}),
+      ...(query.ownerLeft ? { owner: { isDisabled: true } } : {}),
     };
 
     if (query.search) {
@@ -190,6 +192,41 @@ export class LeadRepository implements ILeadRepository {
       ownerName: r.ownerName,
       identical: r.identical,
     }));
+  }
+
+  async listOwners(departmentId: string): Promise<LeadOwnerSummary[]> {
+    const groups = await this.db.lead.groupBy({
+      by: ['ownerId'],
+      where: { departmentId },
+      _count: { _all: true },
+    });
+    if (!groups.length) return [];
+    const users = await this.db.user.findMany({
+      where: { id: { in: groups.map((g) => g.ownerId) } },
+      select: { id: true, fullName: true, isDisabled: true },
+      orderBy: { fullName: 'asc' },
+    });
+    const counts = new Map(groups.map((g) => [g.ownerId, g._count._all]));
+    return users.map((u) => ({ ...u, leadCount: counts.get(u.id) ?? 0 }));
+  }
+
+  async findIdsByOwner(ownerId: string, departmentId: string): Promise<string[]> {
+    const rows = await this.db.lead.findMany({ where: { ownerId, departmentId }, select: { id: true } });
+    return rows.map((r) => r.id);
+  }
+
+  async reassign(leadIds: string[], toOwnerId: string): Promise<number> {
+    if (!leadIds.length) return 0;
+    const { count } = await this.db.lead.updateMany({
+      where: { id: { in: leadIds } },
+      data: { ownerId: toOwnerId },
+    });
+    return count;
+  }
+
+  async delete(id: string): Promise<void> {
+    // Contacts and comments go with it (onDelete: Cascade).
+    await this.db.lead.delete({ where: { id } });
   }
 
   async listComments(leadId: string): Promise<LeadComment[]> {

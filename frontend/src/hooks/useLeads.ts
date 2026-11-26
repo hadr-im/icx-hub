@@ -14,6 +14,57 @@ export function useMyLeads(filters: LeadFilters, page: number) {
   });
 }
 
+export function useDepartmentLeads(code: string, filters: LeadFilters, page: number) {
+  return useQuery({
+    queryKey: ['leads', 'department', code, filters, page],
+    queryFn: () => leadService.listDepartment(code, filters, page),
+    placeholderData: keepPreviousData,
+  });
+}
+
+// One number for the header: how many of this department's leads wait.
+export function useWaitingCount(code: string | null) {
+  return useQuery({
+    queryKey: ['leads', 'department', code, 'waiting'],
+    queryFn: () => leadService.listDepartment(code!, { validated: 'false' }, 1).then((p) => p.total),
+    enabled: !!code,
+  });
+}
+
+export function useLeadOwners(code: string | null) {
+  return useQuery({
+    queryKey: ['lead-owners', code],
+    queryFn: () => leadService.listOwners(code!),
+    enabled: !!code,
+  });
+}
+
+export function useReassignLead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, toOwnerId, allOfOwner }: { id: string; toOwnerId: string; allOfOwner: boolean }) =>
+      leadService.reassign(id, toOwnerId, allOfOwner),
+    onSuccess: ({ moved, lead }) => {
+      void queryClient.invalidateQueries({ queryKey: ['leads'] });
+      void queryClient.invalidateQueries({ queryKey: ['lead-owners'] });
+      toast.success(moved > 1 ? `${moved} leads moved to ${lead.owner.fullName}` : `Lead moved to ${lead.owner.fullName}`);
+    },
+    onError: (err) => toast.error(apiMessage(err, "We couldn't reassign the lead.")),
+  });
+}
+
+export function useDeleteLead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => leadService.remove(id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['leads'] });
+      toast.success('Lead deleted. Its phones and emails are free to use again.');
+    },
+    onError: (err) => toast.error(apiMessage(err, "We couldn't delete the lead.")),
+  });
+}
+
 // Puts the server's copy of a lead into every cached page that holds it.
 function replaceInCache(queryClient: ReturnType<typeof useQueryClient>, lead: Lead) {
   queryClient.setQueriesData<LeadPage>({ queryKey: ['leads'] }, (old) =>

@@ -46,6 +46,56 @@ export class LeadController {
     }
   }
 
+  // GET /leads/department/:code
+  static async listDepartment(req: Request, res: Response): Promise<void> {
+    try {
+      const q = req.query;
+      const validated = q['validated'] === 'true' ? true : q['validated'] === 'false' ? false : undefined;
+      const result = await leadUseCase.listDepartment(req.user!, String(req.params['code']), {
+        search: str(q['search']),
+        status: oneOf(LeadStatus, q['status']),
+        field: oneOf(LeadField, q['field']),
+        validated,
+        ownerId: str(q['ownerId']),
+        ownerLeft: q['ownerLeft'] === 'true' || undefined,
+        page: int(q['page']),
+        pageSize: int(q['pageSize']),
+      });
+      res.status(200).json(result);
+    } catch (err) {
+      handleError(res, err);
+    }
+  }
+
+  // GET /leads/department/:code/owners
+  static async listOwners(req: Request, res: Response): Promise<void> {
+    try {
+      const owners = await leadUseCase.listOwners(req.user!, String(req.params['code']));
+      res.status(200).json({ data: owners });
+    } catch (err) {
+      handleError(res, err);
+    }
+  }
+
+  // PUT /leads/:id/owner
+  static async reassign(req: Request, res: Response): Promise<void> {
+    try {
+      res.status(200).json(await leadUseCase.reassign(req.user!, String(req.params['id']), req.body));
+    } catch (err) {
+      handleError(res, err);
+    }
+  }
+
+  // DELETE /leads/:id
+  static async delete(req: Request, res: Response): Promise<void> {
+    try {
+      await leadUseCase.delete(req.user!, String(req.params['id']));
+      res.status(204).end();
+    } catch (err) {
+      handleError(res, err);
+    }
+  }
+
   // POST /leads
   static async create(req: Request, res: Response): Promise<void> {
     try {

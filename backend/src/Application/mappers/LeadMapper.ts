@@ -44,6 +44,8 @@ export interface LeadResponse {
     canEdit: boolean;
     canValidate: boolean;
     canComment: boolean;
+    canReassign: boolean;
+    canDelete: boolean;
   };
 }
 
@@ -98,6 +100,8 @@ export const LeadMapper = {
         canEdit: LeadAccessPolicy.canEdit(viewer, lead),
         canValidate: LeadAccessPolicy.canValidate(viewer, lead),
         canComment: LeadAccessPolicy.canComment(viewer, lead),
+        canReassign: LeadAccessPolicy.canReassign(viewer, lead),
+        canDelete: LeadAccessPolicy.canDelete(viewer, lead),
       },
     };
   },

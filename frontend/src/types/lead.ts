@@ -50,7 +50,15 @@ export interface Lead {
   createdAt: string;
   updatedAt: string;
 
-  permissions: { canEdit: boolean; canValidate: boolean; canComment: boolean };
+  permissions: {
+    canEdit: boolean;
+    canValidate: boolean;
+    canComment: boolean;
+    // Only once the owner has left, for the department's TL or VP.
+    canReassign: boolean;
+    // The owner, while unvalidated.
+    canDelete: boolean;
+  };
 }
 
 export interface LeadPage {
@@ -65,6 +73,16 @@ export interface LeadFilters {
   status?: LeadStatus;
   field?: LeadField;
   validated?: 'true' | 'false';
+  // Department views only
+  ownerId?: string;
+  ownerLeft?: 'true';
+}
+
+export interface LeadOwner {
+  id: string;
+  fullName: string;
+  isDisabled: boolean;
+  leadCount: number;
 }
 
 export interface CreateLeadPayload {
