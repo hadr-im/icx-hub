@@ -1,4 +1,5 @@
 import { DepartmentCode, Product } from '../enums/Department';
+import { UserRole } from '../enums/UserRole';
 import { ClosingStatus, ImportantNote, LeadField, LeadStatus } from '../enums/Lead';
 
 export interface PersonRef {
@@ -15,7 +16,7 @@ export interface LeadRecord {
   id: string;
   departmentId: string;
   departmentCode: DepartmentCode;
-  owner: PersonRef & { isDisabled: boolean };
+  owner: PersonRef & { isDisabled: boolean; role: UserRole };
 
   customerName: string;
   nameKey: string;

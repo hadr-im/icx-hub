@@ -81,7 +81,7 @@ function LeadCard({
   onCheckContacts,
 }: { lead: Lead; showProduct: boolean } & LeadTableHandlers) {
   const canEdit = lead.permissions.canEdit;
-  const canTrack = canEdit && lead.validated;
+  const canTrack = canEdit && lead.trackingOpen;
 
   return (
     <MobileCard
@@ -204,13 +204,13 @@ function LeadCard({
         />
       </CardSection>
 
-      {!lead.validated && (
+      {!lead.trackingOpen && (
         <p className="my-1 flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1.5 text-[11px] text-muted-foreground">
           <Lock size={11} /> Tracking unlocks once BD, your VP or the LCP validates this lead.
         </p>
       )}
 
-      <div className={lead.validated ? '' : 'opacity-45 pointer-events-none select-none'}>
+      <div className={lead.trackingOpen ? '' : 'opacity-45 pointer-events-none select-none'}>
         <CardSection label="Sales" icon={PhoneCall}>
           <CardInfoRow
             label="Status"

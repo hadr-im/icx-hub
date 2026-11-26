@@ -12,12 +12,13 @@ import {
 import { DepartmentCode, Product } from '../../Domain/enums/Department';
 import { ClosingStatus, ContactKind, ImportantNote, LeadField, LeadStatus } from '../../Domain/enums/Lead';
 import { ContactConflict, LeadComment, LeadRecord, SimilarLead } from '../../Domain/types/Lead';
+import { UserRole } from '../../Domain/enums/UserRole';
 import { prisma } from '../Database/PrismaService';
 
 // Everything a LeadRecord needs, in one query.
 const LEAD_INCLUDE = {
   department: { select: { code: true } },
-  owner: { select: { id: true, fullName: true, isDisabled: true } },
+  owner: { select: { id: true, fullName: true, isDisabled: true, role: true } },
   validatedBy: { select: { id: true, fullName: true } },
   contacts: { orderBy: [{ kind: 'asc' }, { position: 'asc' }] },
   _count: { select: { comments: true } },
@@ -263,7 +264,7 @@ export class LeadRepository implements ILeadRepository {
       id: row.id,
       departmentId: row.departmentId,
       departmentCode: row.department.code as DepartmentCode,
-      owner: row.owner,
+      owner: { ...row.owner, role: row.owner.role as UserRole },
 
       customerName: row.customerName,
       nameKey: row.nameKey,

@@ -9,14 +9,7 @@ import { CRM_DEPARTMENTS, DepartmentCode, Product } from '../../../Domain/enums/
 import { AccountStatus } from '../../../Domain/enums/AccountStatus';
 import { ClosingStatus } from '../../../Domain/enums/Lead';
 import { UserRole } from '../../../Domain/enums/UserRole';
-import {
-  isValidEmail,
-  isValidPhone,
-  nameKey,
-  normalizeEmail,
-  normalizePhone,
-  TRACKING_FIELDS,
-} from '../../../Domain/services/LeadRules';
+import { isValidEmail, isValidPhone, nameKey, normalizeEmail, normalizePhone, TRACKING_FIELDS, isTrackingOpen } from '../../../Domain/services/LeadRules';
 import { ContactConflict, LeadRecord, SimilarLead } from '../../../Domain/types/Lead';
 import { AppError } from '../../errors/AppError';
 import {
@@ -393,7 +386,7 @@ export class LeadUseCase {
     const touched = TRACKING_FIELDS.filter((f) => dto[f] !== undefined);
     if (touched.length === 0) return;
 
-    if (!lead.validated) {
+    if (!isTrackingOpen(lead)) {
       throw new AppError(
         "This lead hasn't been validated yet. Tracking opens once BD, your VP or the LCP validates it.",
         409,

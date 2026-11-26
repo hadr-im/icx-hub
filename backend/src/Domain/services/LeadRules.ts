@@ -70,6 +70,15 @@ export function nameKey(name: string): string {
 // ─── Which fields can be edited when ────────────────────────────────────────
 
 /*
+  Whether a lead's tracking fields can be filled in. Validated leads, and
+  any lead a VP owns: the VP runs the department, so their own leads don't
+  wait for BD (they still show up for BD to validate).
+*/
+export function isTrackingOpen(lead: { validated: boolean; owner: { role: string } }): boolean {
+  return lead.validated || lead.owner.role === 'VP';
+}
+
+/*
   Spec §7.1. Identity fields can be edited by the owner at any time. Tracking
   fields stay locked until the lead is validated, because tracking a
   customer nobody has vetted is work that may have to be thrown away.

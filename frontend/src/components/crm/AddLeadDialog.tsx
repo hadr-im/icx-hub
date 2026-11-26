@@ -121,8 +121,10 @@ export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps)
         <DialogHeader>
           <DialogTitle>Add a lead</DialogTitle>
           <DialogDescription>
-            Added to your {DEPARTMENT_BRAND[department].label} CRM. Tracking unlocks once BD, your VP or the
-            LCP validates it.
+            Added to your {DEPARTMENT_BRAND[department].label} CRM.
+            {user?.role === 'VP'
+              ? ' You can track it straight away.'
+              : ' Tracking unlocks once BD, your VP or the LCP validates it.'}
           </DialogDescription>
         </DialogHeader>
 

@@ -164,6 +164,8 @@ Form Sent · Form Filled
 
 - A new lead is **unvalidated**. Its identity fields can be edited; its tracking fields are locked
   and the row is greyed out.
+- **Exception: a VP's own leads** are trackable straight away. The VP runs the department and
+  can't validate their own lead, so they don't wait; BD still sees the lead and validates it.
 - **Who can validate:** BD (IGV + IGT), the VP of that department, the LCP. **Not** the Admin,
   **not** Team Leaders, **not** the owner.
 - **Un-validating** is allowed, by the same people. The tracking data is **kept**; it just locks again.

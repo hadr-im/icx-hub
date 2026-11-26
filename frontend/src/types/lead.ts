@@ -29,6 +29,8 @@ export interface Lead {
   emails: string[];
 
   validated: boolean;
+  // Validated, or owned by a VP: tracking can be filled in.
+  trackingOpen: boolean;
   validatedAt: string | null;
   validatedBy: { id: string; fullName: string } | null;
 

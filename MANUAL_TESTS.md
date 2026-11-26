@@ -454,3 +454,9 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 - [ ] Name close to an existing lead → one plain line "A similar lead, “…”, belongs to … in … Department." (no box) → Add anyway
 - [ ] Editing any field after a warning clears it and the button goes back to "Add lead"
 - [ ] Table / phone card: add another lead's number in the phone editor → amber line + "Save anyway"; Save anyway saves it
+
+## VP leads: tracking open without validation
+
+- [ ] As ines (VP IGV), Add lead → dialog says "You can track it straight away"; the new lead is not greyed and its tracking cells work
+- [ ] It still shows "Waiting" for validation; youssef (BD) can validate it
+- [ ] As yasmine (member), a new lead stays greyed and locked until validated

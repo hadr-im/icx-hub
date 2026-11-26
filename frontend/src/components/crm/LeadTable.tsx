@@ -102,7 +102,7 @@ const col = createColumnHelper<Lead>();
 
 // A tracking cell: live once validated and owned, locked before validation.
 function tracking(lead: Lead, node: (editable: boolean) => React.ReactNode) {
-  if (!lead.validated) return <Locked>{node(false)}</Locked>;
+  if (!lead.trackingOpen) return <Locked>{node(false)}</Locked>;
   return node(lead.permissions.canEdit);
 }
 
@@ -600,11 +600,12 @@ export function LeadTable({
 
         {!isLoading &&
           table.getRowModel().rows.map((row) => {
-            const unvalidated = !row.original.validated;
+            // Greyed while tracking is locked (a VP's own leads never are).
+            const locked = !row.original.trackingOpen;
             return (
               <TableRow
                 key={row.id}
-                className={`hover:bg-muted/60 transition-colors group ${unvalidated ? 'bg-muted/35' : ''}`}
+                className={`hover:bg-muted/60 transition-colors group ${locked ? 'bg-muted/35' : ''}`}
               >
                 {row.getVisibleCells().map((cell) => {
                   const meta = cell.column.columnDef.meta ?? {};
