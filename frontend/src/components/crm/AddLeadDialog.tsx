@@ -201,11 +201,11 @@ export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps)
             errors={emailErrors}
             onChange={(emails) => patch({ emails })}
           />
-          {showErrors && errors.contacts && <p className="-mt-1 text-xs text-destructive">{errors.contacts}</p>}
+          {showErrors && errors.contacts && <p className="-mt-1 text-[13px] text-destructive">{errors.contacts}</p>}
 
           {/* Plain lines; "Add anyway" below goes ahead. */}
           {warnings?.map((w) => (
-            <p key={w} className="-mt-1 text-xs text-amber-700">{w}</p>
+            <p key={w} className="-mt-1 text-[13px] text-destructive">{w}</p>
           ))}
         </div>
 
@@ -248,7 +248,7 @@ function Field({
         {required && <span className="text-destructive"> *</span>}
       </Label>
       {children}
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && <p className="text-[13px] text-destructive">{error}</p>}
     </div>
   );
 }
@@ -289,7 +289,7 @@ function ContactList({
               </button>
             )}
           </div>
-          {errors[i] && <p className="text-xs text-destructive">{errors[i]}</p>}
+          {errors[i] && <p className="text-[13px] text-destructive">{errors[i]}</p>}
         </div>
       ))}
       {values.length < 10 && (

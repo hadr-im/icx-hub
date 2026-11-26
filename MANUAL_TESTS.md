@@ -495,3 +495,8 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 ## Profile phone number
 
 - [ ] Profile shows "Phone number" with your current number; only digits, max 8; fewer than 8 → "Phone number must be exactly 8 digits"; Save changes keeps it after reload
+
+## Error and warning text
+
+- [ ] Form errors (sign-up, login, OTP, profile, add lead, manual applicant) are red and a bit larger than before
+- [ ] Duplicate warnings in Add lead and the phone/email editor are red too (still with Add anyway / Save anyway)

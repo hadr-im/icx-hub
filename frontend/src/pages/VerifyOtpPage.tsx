@@ -143,7 +143,7 @@ export default function VerifyOtpPage() {
             )}
           />
           {errors.otp && (
-            <p id="otp-error" className="text-xs text-destructive text-center">
+            <p id="otp-error" className="text-[13px] text-destructive text-center">
               {errors.otp.message}
             </p>
           )}

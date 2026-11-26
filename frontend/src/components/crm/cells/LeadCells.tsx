@@ -306,11 +306,11 @@ export function MultiValueCell({ values, kind, onChange, disabled, only, checkSh
                 <X size={14} />
               </button>
             </div>
-            {errors[i] && <p className="text-[11px] text-destructive">{errors[i]}</p>}
+            {errors[i] && <p className="text-xs text-destructive">{errors[i]}</p>}
           </div>
         ))}
         {warnings?.map((w) => (
-          <p key={w} className="text-[11px] text-amber-700">{w}</p>
+          <p key={w} className="text-xs text-destructive">{w}</p>
         ))}
         <div className="flex items-center justify-between pt-1">
           <Button

@@ -208,7 +208,7 @@ export function PlacementFields({ value, onChange, errors = {} }: PlacementField
             // Never strand the form on a dead lookup: the whole sign-up
             // depends on this list, so offer a way out.
             <div className="flex items-center justify-between gap-2 rounded-lg border border-destructive/40 px-3 py-2">
-              <p className="text-xs text-destructive">Couldn't load departments.</p>
+              <p className="text-[13px] text-destructive">Couldn't load departments.</p>
               <Button type="button" variant="outline" size="sm" onClick={() => void refetchDepartments()}>
                 Retry
               </Button>
