@@ -21,7 +21,15 @@ import { useQueryClient } from '@tanstack/react-query';
 
 
 // Constants
-const TOKEN_KEY = 'eps_access_token';
+const TOKEN_KEY = 'icx_access_token';
+
+// Keys from before the rename, left behind in browsers that used them.
+try {
+  localStorage.removeItem('eps_access_token');
+  localStorage.removeItem('eps_access_token_user');
+} catch {
+  // Storage blocked (private mode): nothing to clean.
+}
 
 // The one session-restore request of this page load (see tryRestoreSession).
 let restoreRequest: Promise<AxiosResponse<{ accessToken: string }>> | null = null;
