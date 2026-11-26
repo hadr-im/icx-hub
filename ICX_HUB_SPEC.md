@@ -257,6 +257,9 @@ After saving, the lead appears in the owner's CRM as unvalidated.
 
 Rebuilt on the new CRM. Same components and layout as today.
 
+- **Tiles** (as built): Leads · Cold calls · Meetings · Signed · Waiting validation. *Closed won*
+  and *Virtual sales* were dropped at review (2026-11-26); closings and openings stay in the
+  Closings ring.
 - **My / Team / Global:** status breakdown (Stranger → Contacted → Interested → Signed), virtual-sales
   activity (cold calls, emails, LinkedIn), meetings held, closings (won / lost / …), openings
   secured, leads waiting for validation. Same period filter as today.
@@ -335,6 +338,7 @@ The EXPA client and request log are kept for this. Lead sync and sheet enrichmen
 | Approved page design (§11) | Its own design session |
 | Applicants page design (§11) | Its own design session |
 | Importing the old Google Sheet | Only if you ask for it |
+| Dashboards, more to add (asked 2026-11-26): **approvals**, **applicants** and **entity / LC breakdown** (from EXPA), and a **background for GTa / GTe** | With step 5 (EXPA) |
 
 ## 14. Build order
 

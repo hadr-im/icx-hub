@@ -222,9 +222,9 @@ meetings, a Closed won with openings, a Rejected one).
 - [ ] **Period** dropdown top right: All time, Today, Yesterday, This week,
       This month, Last month, Last 3 months; a small spinner shows while
       figures refresh
-- [ ] Six tiles: Leads (*Leads added* in a period), Cold calls, Meetings,
-      Signed, Closed won (with the number of openings under it), Waiting
-      validation (marked *now*: it never changes with the period)
+- [ ] Five tiles: Leads (*Leads added* in a period), Cold calls, Meetings,
+      Signed, Waiting validation (marked *now*: it never changes with the
+      period). No Closed won tile
 - [ ] **Sales Funnel** All time: All leads ≥ Contacted ≥ Interested ≥ Signed
 - [ ] In a period it becomes **Activity in this period** (Added, First contact,
       Interested, Signed) and bars may go up as well as down
@@ -257,8 +257,7 @@ meetings, a Closed won with openings, a Rejected one).
 
 ### BD Dashboard (BD, LCP, Admin)
 - [ ] **Both / IGV / IGT** switch narrows everything
-- [ ] Tiles: Waiting · IGV and Waiting · IGT (now), Validated, Signed,
-      Closed won
+- [ ] Tiles: Waiting · IGV and Waiting · IGT (now), Validated, Signed
 - [ ] **Validated per department** and **Validated per member** (who
       validated: BD managers, VPs, LCP)
 - [ ] In a period, "Validated" counts validations made in it

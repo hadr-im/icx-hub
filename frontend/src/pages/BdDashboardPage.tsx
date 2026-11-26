@@ -5,7 +5,7 @@
 
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { AlertCircle, Building2, CheckCheck, Hourglass, PenLine, Trophy, UserCheck } from 'lucide-react';
+import { AlertCircle, Building2, CheckCheck, Hourglass, PenLine, UserCheck } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -42,7 +42,6 @@ function BdDashboard() {
     ...(scope !== 'igv' ? [{ label: 'Waiting · IGT', value: waiting('IGT'), icon: Hourglass, tint: 'text-gta bg-gta/10', note: 'now' }] : []),
     { label: isPeriod ? 'Validated in period' : 'Validated', value: v?.validated ?? 0, icon: CheckCheck, tint: 'text-bd bg-bd/10' },
     { label: 'Signed', value: s?.signed ?? 0, icon: PenLine, tint: 'text-chart-emerald bg-chart-emerald/10' },
-    { label: 'Closed won', value: s?.closedWon ?? 0, icon: Trophy, tint: 'text-chart-amber bg-chart-amber/10', note: `${s?.openings ?? 0} openings` },
   ];
 
   return (
@@ -87,7 +86,7 @@ function BdDashboard() {
           </div>
         )}
 
-        <div className={cn('grid grid-cols-1 sm:grid-cols-2 gap-4', tiles.length === 5 ? 'xl:grid-cols-5' : 'xl:grid-cols-4')}>
+        <div className={cn('grid grid-cols-1 sm:grid-cols-2 gap-4', tiles.length === 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3')}>
           {tiles.map((t) => {
             const Icon = t.icon;
             return (

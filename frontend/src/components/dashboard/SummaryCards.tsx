@@ -1,4 +1,4 @@
-import { Briefcase, CalendarDays, Hourglass, PhoneCall, Trophy, PenLine } from 'lucide-react';
+import { Briefcase, CalendarDays, Hourglass, PhoneCall, PenLine } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { DashboardSummary } from '@/types/dashboard';
@@ -21,13 +21,6 @@ function buildStats(s: DashboardSummary, isPeriod: boolean): Stat[] {
     { label: 'Cold calls', value: s.coldCalls, icon: PhoneCall, tint: 'text-chart-blue bg-chart-blue/10' },
     { label: 'Meetings', value: s.meetings, icon: CalendarDays, tint: 'text-chart-violet bg-chart-violet/10' },
     { label: 'Signed', value: s.signed, icon: PenLine, tint: 'text-chart-emerald bg-chart-emerald/10' },
-    {
-      label: 'Closed won',
-      value: s.closedWon,
-      icon: Trophy,
-      tint: 'text-chart-amber bg-chart-amber/10',
-      note: `${s.openings} opening${s.openings === 1 ? '' : 's'}`,
-    },
     // A queue: always "now", whatever the period.
     { label: 'Waiting validation', value: s.waiting, icon: Hourglass, tint: 'text-chart-rose bg-chart-rose/10', note: 'now' },
   ];
@@ -40,12 +33,12 @@ interface SummaryCardsProps {
 }
 
 export function SummaryCards({ summary, isLoading, isPeriod = false }: SummaryCardsProps) {
-  const cols = 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6';
+  const cols = 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5';
 
   if (isLoading || !summary) {
     return (
       <div className={`grid ${cols} gap-4`}>
-        {Array.from({ length: 6 }).map((_, i) => (
+        {Array.from({ length: 5 }).map((_, i) => (
           <Card key={i} className="border">
             <CardContent className="p-5 flex items-center gap-4">
               <Skeleton className="h-11 w-11 rounded-xl shrink-0" />
