@@ -338,7 +338,7 @@ Experience start date · Date Approved · Status.
 **Approved** (approved / realized / finished / completed): Full Name · Member (assigned on) ·
 Status · EP ID · Approval date · Home LC · Home MC (with the country's flag) · Opportunity ·
 Product · Opportunity provider · Start date · REA date · Finish date · Comp date · Comments.
-The member is assigned by the department's TLs and VP; comments as on leads.
+The member is assigned by the department's TLs and VP, and by the LCP and Admin; comments as on leads.
 
 **Dashboards.** Applicants and approvals figures, Home LC / Home MC breakdowns, and the
 opportunity **backgrounds** (for GTa/GTe) on the department dashboards.

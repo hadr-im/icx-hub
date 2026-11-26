@@ -298,7 +298,8 @@ meetings, a Closed won with openings, a Rejected one).
 - [ ] Member is the chip with initials; **TL / VP** of the department get a
       dropdown (their department's members) with "Unassign"; "on <date>"
       shows under it
-- [ ] LCP / Admin see the chip but cannot change it
+- [ ] **LCP / Admin** get the same dropdown, listing the selected
+      department's members
 - [ ] **View comments** opens the side panel; comment count updates
 - [ ] Members typing /approved are sent home
 

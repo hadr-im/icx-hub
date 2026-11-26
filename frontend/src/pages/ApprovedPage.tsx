@@ -1,6 +1,6 @@
 // ApprovedPage: approved, realised, finished and completed EPs from EXPA
-// (spec §11), for team leaders, VPs, the LCP and the Admin. The department's
-// TLs and VP assign the member who follows each EP; everyone here comments.
+// (spec §11), for team leaders, VPs, the LCP and the Admin — all of whom
+// assign the member who follows each EP and comment.
 
 import { useCallback, useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
@@ -182,8 +182,8 @@ function Approved({ code }: { code: 'IGV' | 'IGT' }) {
   const rows = useMemo(() => data?.data ?? [], [data]);
   const total = data?.total ?? 0;
 
-  // The department's own TLs and VP assign; the LCP and Admin look on.
-  const canAssign = !canSwitchDepartment(user?.role) && (user?.role === 'TEAM_LEADER' || user?.role === 'VP');
+  // TLs and VPs of the department assign, and the LCP and Admin for the one selected.
+  const canAssign = canSwitchDepartment(user?.role) || user?.role === 'TEAM_LEADER' || user?.role === 'VP';
   const { data: dept = [] } = useDepartmentMembers(canAssign ? `dpt-${lower}` : null);
   const members = useMemo(
     () => dept.filter((m) => ['MEMBER', 'TEAM_LEADER', 'VP'].includes(m.role)),

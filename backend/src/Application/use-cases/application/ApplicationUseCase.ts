@@ -36,7 +36,7 @@ export interface ApplicationPage {
   |-------------|--------|------|------|-----|-------|----|
   | Applicants  | view   | view | view | any | any   | —  |   (until approved)
   | Approved    | —      | dept | dept | any | any   | —  |
-  | assign      | —      | dept | dept | —   | —     | —  |
+  | assign      | —      | dept | dept | any | any   | —  |
 */
 export class ApplicationUseCase {
   constructor(
@@ -59,15 +59,18 @@ export class ApplicationUseCase {
   }
 
   /*
-    Who follows an approved EP. The department's TLs and VP choose; it must
-    be an active member, TL or VP of that same department. null clears it.
+    Who follows an approved EP. The department's TLs and VP choose, and the
+    LCP and Admin for the department they have selected; it must be an
+    active member, TL or VP of the EP's department. null clears it.
   */
   async assignMember(caller: ApplicationCaller, id: string, memberId: string | null): Promise<ApplicationRecord> {
     const app = await this.loadApproved(caller, id);
     const own = caller.departmentId ? await this.auth.findDepartmentCode(caller.departmentId) : null;
     const manages =
-      (caller.role === UserRole.TEAM_LEADER || caller.role === UserRole.VP) && own === app.departmentCode;
-    if (!manages) throw new AppError("Only this department's team leaders and VP assign members", 403);
+      canSwitchDepartment(caller.role) ||
+      ((caller.role === UserRole.TEAM_LEADER || caller.role === UserRole.VP) && own === app.departmentCode);
+    if (!manages) throw new AppError('Only team leaders, VPs, the LCP and the Admin assign members', 403);
+    const departmentId = await this.auth.findDepartmentIdByCode(app.departmentCode);
 
     if (memberId) {
       const m = await this.auth.findById(memberId);
@@ -75,7 +78,7 @@ export class ApplicationUseCase {
         !!m &&
         !m.isDisabled &&
         m.status === AccountStatus.ACTIVE &&
-        m.departmentId === caller.departmentId &&
+        m.departmentId === departmentId &&
         [UserRole.MEMBER, UserRole.TEAM_LEADER, UserRole.VP].includes(m.role);
       if (!ok) throw new AppError(`Choose an active member of ${app.departmentCode}`, 400);
     }
