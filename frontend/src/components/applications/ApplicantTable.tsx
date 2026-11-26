@@ -20,7 +20,7 @@ import { ToggleCell } from '@/components/crm/cells/LeadCells';
 import { MobileCard, CardBlockRow, CardInfoRow, CardSection } from '@/components/crm/MobileCard';
 import { CvLink, ExpaLink, MemberCommittee, ProductBadge, StatusPill } from './ApplicationBits';
 import { MemberCell, type Member } from './MemberCell';
-import { CommentCorner, CommentsLink } from './CommentMarks';
+import { CommentCorner, CommentsLink } from '@/components/comments/CommentMarks';
 import type { Application, ApplicationTracking } from '@/types/application';
 
 type Flag = Exclude<keyof ApplicationTracking, 'notes'>;

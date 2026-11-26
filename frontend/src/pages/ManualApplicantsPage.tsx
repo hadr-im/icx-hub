@@ -30,7 +30,7 @@ import { ToggleCell } from '@/components/crm/cells/LeadCells';
 import { MobileCard, CardBlockRow, CardInfoRow, CardSection } from '@/components/crm/MobileCard';
 import { CvLink, ProductBadge } from '@/components/applications/ApplicationBits';
 import { MemberCell } from '@/components/applications/MemberCell';
-import { CommentCorner, CommentsLink } from '@/components/applications/CommentMarks';
+import { CommentCorner, CommentsLink } from '@/components/comments/CommentMarks';
 import { ApplicationComments } from '@/components/applications/ApplicationComments';
 import { ManualApplicantDialog } from '@/components/applications/ManualApplicantDialog';
 import {

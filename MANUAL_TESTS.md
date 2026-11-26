@@ -485,3 +485,9 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 ## Closing status options
 
 - [ ] Closing status dropdown shows only Closed won, Closed lost, Closing without continuing the process
+
+## Lead comments look like applicant comments
+
+- [ ] CRM table: a lead with comments has the amber corner with the count on its name; Comments column shows "Comments (n)" (underlined), opens the thread
+- [ ] Phone card: footer shows "Comments (n)"
+- [ ] Applicants / Approved / Manual still show their corners and links

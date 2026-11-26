@@ -4,6 +4,7 @@
 // - Identity cells edit whenever the viewer owns the lead; tracking cells
 //   only once it is validated, and show dimmed with a lock until then
 
+import { CommentCorner, CommentsLink } from '@/components/comments/CommentMarks';
 import { useMemo } from 'react';
 import { Trash2, UserRoundCog } from 'lucide-react';
 import { SoftBadge } from '@/components/ui/soft-badge';
@@ -145,9 +146,12 @@ function buildColumns(
         ) : (
           <TruncatedText value={lead.customerName} className="text-sm font-semibold truncate max-w-44 block" />
         );
-        if (!lead.permissions.canDelete) return name;
+        // The corner anchors to the sticky cell itself, so no positioned wrapper here.
+        const corner = <CommentCorner count={lead.commentCount} />;
+        if (!lead.permissions.canDelete) return <>{corner}{name}</>;
         return (
           <div className="flex w-full min-w-0 items-center gap-1">
+            {corner}
             <div className="min-w-0 flex-1">{name}</div>
             <button
               type="button"
@@ -471,21 +475,7 @@ function buildColumns(
       header: 'Comments',
       cell: ({ row }) => {
         const lead = row.original;
-        return (
-          <button
-            type="button"
-            onClick={() => onCommentClick(lead)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold underline text-foreground hover:text-aiesec-blue transition-colors"
-            aria-label={`View comments for ${lead.customerName}`}
-          >
-            View comments
-            {lead.commentCount > 0 && (
-              <span className="no-underline inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-500 px-1 text-[9px] font-bold text-white">
-                {lead.commentCount > 9 ? '9+' : lead.commentCount}
-              </span>
-            )}
-          </button>
-        );
+        return <CommentsLink count={lead.commentCount} onClick={() => onCommentClick(lead)} />;
       },
       meta: { minWidth: 130 },
     }),

@@ -16,7 +16,7 @@ import { MobileCard, CardInfoRow, CardSection } from '@/components/crm/MobileCar
 import { CommentSheet } from '@/components/comments/CommentSheet';
 import { ApplicationFilters } from '@/components/applications/ApplicationFilters';
 import { MemberCell } from '@/components/applications/MemberCell';
-import { CommentCorner, CommentsLink } from '@/components/applications/CommentMarks';
+import { CommentCorner, CommentsLink } from '@/components/comments/CommentMarks';
 import {
   APPROVED_STATUSES,
   CvLink,

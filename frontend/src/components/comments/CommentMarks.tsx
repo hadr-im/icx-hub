@@ -1,5 +1,5 @@
-// How comments show on the applicant tables: a yellow corner on the name with
-// the count, and a "Comments (n)" link that opens the thread.
+// How comments show on the applicant and lead tables: a yellow corner on the
+// name with the count, and a "Comments (n)" link that opens the thread.
 
 /*
   A yellow triangle in the top-left corner of the name cell, holding the

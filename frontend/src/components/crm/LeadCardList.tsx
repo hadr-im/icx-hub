@@ -2,7 +2,8 @@
 // expandable cards, with the same cells the table uses so every rule holds
 // on both.
 
-import { Briefcase, CalendarDays, Lock, MessageSquare, PhoneCall, Target, Trash2, UserRound } from 'lucide-react';
+import { Briefcase, CalendarDays, Lock, PhoneCall, Target, Trash2, UserRound } from 'lucide-react';
+import { CommentsLink } from '@/components/comments/CommentMarks';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SoftBadge } from '@/components/ui/soft-badge';
 import { MobileCard, CardBlockRow, CardInfoRow, CardSection } from './MobileCard';
@@ -122,18 +123,7 @@ function LeadCard({
               <Trash2 size={13} /> Delete
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => onCommentClick(lead)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:text-aiesec-blue"
-          >
-            <MessageSquare size={13} /> Comments
-            {lead.commentCount > 0 && (
-              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-500 px-1 text-[9px] font-bold text-white">
-                {lead.commentCount > 9 ? '9+' : lead.commentCount}
-              </span>
-            )}
-          </button>
+          <CommentsLink count={lead.commentCount} onClick={() => onCommentClick(lead)} />
         </div>
       }
     >
