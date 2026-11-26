@@ -49,7 +49,9 @@ interface FormState {
 const EMPTY: FormState = { customerName: '', field: '', product: '', address: '', phones: [''], emails: [''] };
 
 function blockedMessage(c: ContactConflict) {
-  return `This lead already exists in ${c.departmentCode}, owned by ${c.ownerName}.`;
+  // One plain line: which contact, whose lead.
+  const what = c.kind === 'PHONE' ? 'This phone number' : 'This email';
+  return `${what} already belongs to “${c.customerName}” (${c.ownerName}, ${c.departmentCode}).`;
 }
 
 export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps) {
@@ -217,16 +219,7 @@ export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps)
           {showErrors && errors.contacts && <p className="-mt-1 text-xs text-destructive">{errors.contacts}</p>}
 
           {blocked && (
-            <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-xs text-destructive">
-              <AlertTriangle size={14} className="mt-0.5 shrink-0" />
-              <div>
-                <p className="font-semibold">{blockedMessage(blocked)}</p>
-                <p className="mt-0.5 text-destructive/80">
-                  {blocked.kind === 'PHONE' ? 'The phone number' : 'The email'} {blocked.value} belongs to “
-                  {blocked.customerName}”. Talk to {blocked.ownerName} before reaching out.
-                </p>
-              </div>
-            </div>
+            <p className="-mt-1 text-xs text-destructive">{blockedMessage(blocked)}</p>
           )}
 
           {similar && (

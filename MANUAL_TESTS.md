@@ -436,3 +436,7 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 
 - [ ] Phone width, My CRM card with 2 phones and 2 emails: each on its own line with its own copy button, label on the first, no divider between them
 - [ ] Tapping any of them opens the editor with the whole list; a lead with none shows "Add phone…" / "Add email…"
+
+## Duplicate contact message
+
+- [ ] Add lead with a phone already used → one plain red line under the fields: This phone number already belongs to "<lead>" (<owner>, <dept>). No box or background
