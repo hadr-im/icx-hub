@@ -281,7 +281,7 @@ meetings, a Closed won with openings, a Rejected one).
 - [ ] BD sees neither; typing /applicants sends BD home
 
 ### Applicants
-- [ ] Columns in the sheet's order: Application Id · ID · Full Name · Home LC ·
+- [ ] Columns in the sheet's order (no Application Id): ID · Full Name · Home LC ·
       Home MC · Opp-id · Opportunity · Product · Email · Phone · Backgrounds ·
       Applied At · Experience end/start date · Status (no Date Approved)
 - [ ] Only applications from **1 February 2026** on

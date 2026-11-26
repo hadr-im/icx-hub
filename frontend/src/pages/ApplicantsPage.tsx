@@ -30,7 +30,7 @@ import type { Application, ApplicationFilters as Filters } from '@/types/applica
 const col = createColumnHelper<Application>();
 
 const GROUPS: BandGroup[] = [
-  { label: 'Applicant', tone: 1, columnIds: ['id', 'personId', 'fullName', 'homeLc', 'homeMc'] },
+  { label: 'Applicant', tone: 1, columnIds: ['personId', 'fullName', 'homeLc', 'homeMc'] },
   { label: 'Opportunity', tone: 2, columnIds: ['opportunityId', 'opportunity', 'product'] },
   { label: 'Contact', tone: 3, columnIds: ['email', 'phone', 'cv'] },
   { label: 'Backgrounds', tone: 4, columnIds: ['backgrounds'] },
@@ -40,7 +40,6 @@ const GROUPS: BandGroup[] = [
 
 // The order the Google Sheet had, which people already know.
 const COLUMNS = [
-  col.accessor('id', { header: 'Application Id', cell: (i) => <span className="font-mono text-xs text-muted-foreground">{i.getValue()}</span>, meta: { sticky: 'left', minWidth: 120 } }),
   col.accessor('personId', { header: 'ID', cell: (i) => <ExpaLink id={i.getValue()} kind="people" />, meta: { sticky: 'left', minWidth: 90 } }),
   col.accessor('fullName', { header: 'Full Name', cell: (i) => <TruncatedText value={i.getValue()} className="text-sm font-semibold truncate max-w-44 block" />, meta: { sticky: 'left', minWidth: 200 } }),
   col.accessor('homeLc', { header: 'Home LC', cell: (i) => <TruncatedText value={i.getValue()} className="text-xs truncate max-w-40 block" />, meta: { minWidth: 170 } }),
