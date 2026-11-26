@@ -12,7 +12,12 @@ import type { GoogleProfileDto } from '../../Application/dtos/auth/GoogleProfile
 
 // Cookie configuration 
 
-const REFRESH_COOKIE = 'refreshToken';
+/*
+  Named for this app. Browsers scope cookies by host, not port, so on
+  localhost the EPs Tracking Tool's `refreshToken` and ours were the same
+  cookie: signing in to one signed you out of the other.
+*/
+const REFRESH_COOKIE = 'icx_refresh_token';
 
 const isProduction = process.env['NODE_ENV'] === 'production';
 
