@@ -41,6 +41,7 @@ export interface LeadListOptions {
 export interface LeadPageResponse {
   data: LeadResponse[];
   total: number;
+  contacted: number;
   page: number;
   pageSize: number;
 }
@@ -154,6 +155,7 @@ export class LeadUseCase {
     return {
       data: result.data.map((r) => LeadMapper.toResponse(r, viewer)),
       total: result.total,
+      contacted: result.contacted,
       page,
       pageSize,
     };
@@ -190,6 +192,7 @@ export class LeadUseCase {
     return {
       data: result.data.map((r) => LeadMapper.toResponse(r, viewer)),
       total: result.total,
+      contacted: result.contacted,
       page,
       pageSize,
     };

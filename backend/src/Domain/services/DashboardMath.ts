@@ -96,6 +96,13 @@ const within = (d: Date | null | undefined, w?: DateWindow): boolean =>
   !!d && (!w || (d >= w.from && d <= w.to));
 
 // Statuses that mean the lead was reached at some point.
+export const REACHED_STATUSES = [
+  LeadStatus.CONTACTED,
+  LeadStatus.INTERESTED,
+  LeadStatus.SIGNED,
+  LeadStatus.REJECTED,
+  LeadStatus.NEXT_SALES_PEAK,
+];
 const REACHED = new Set<LeadStatus>([
   LeadStatus.CONTACTED,
   LeadStatus.INTERESTED,

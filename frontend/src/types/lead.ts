@@ -66,6 +66,8 @@ export interface Lead {
 export interface LeadPage {
   data: Lead[];
   total: number;
+  // Of total, how many were contacted (the funnel's rule, all time).
+  contacted: number;
   page: number;
   pageSize: number;
 }

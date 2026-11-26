@@ -79,6 +79,8 @@ export interface LeadOwnerSummary {
 export interface LeadPage {
   data: LeadRecord[];
   total: number;
+  /** Of `total`, how many were contacted (the funnel's rule, all time). */
+  contacted: number;
 }
 
 export interface ILeadRepository {

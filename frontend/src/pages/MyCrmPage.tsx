@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { LeadFilters } from '@/components/crm/LeadFilters';
 import { LeadWorkspace } from '@/components/crm/LeadWorkspace';
+import { ContactedBadge } from '@/components/crm/ContactedBadge';
 import { AddLeadDialog } from '@/components/crm/AddLeadDialog';
 import { useMyLeads } from '@/hooks/useLeads';
 import { useAuth } from '@/hooks/useAuth';
@@ -33,6 +34,7 @@ export default function MyCrmPage() {
       <PageHeader
         title="My CRM"
         subtitle="Your sales leads, from first call to closing"
+        actions={data ? <ContactedBadge contacted={data.contacted} total={data.total} /> : null}
       />
 
       <div className="shrink-0 px-4 md:px-6 py-3 bg-background border-b border-border/60">

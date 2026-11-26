@@ -13,6 +13,7 @@ import { DepartmentCode, Product } from '../../Domain/enums/Department';
 import { ClosingStatus, ContactKind, ImportantNote, LeadField, LeadStatus } from '../../Domain/enums/Lead';
 import { ContactConflict, LeadComment, LeadRecord, SimilarLead } from '../../Domain/types/Lead';
 import { UserRole } from '../../Domain/enums/UserRole';
+import { REACHED_STATUSES } from '../../Domain/services/DashboardMath';
 import { prisma } from '../Database/PrismaService';
 
 // Everything a LeadRecord needs, in one query.
@@ -75,7 +76,23 @@ export class LeadRepository implements ILeadRepository {
       ];
     }
 
-    const [rows, total] = await this.db.$transaction([
+    // Contacted: reached at some point, or a cold call/email/LinkedIn sent
+    // (the dashboard funnel's rule).
+    const contactedWhere: Prisma.LeadWhereInput = {
+      AND: [
+        where,
+        {
+          OR: [
+            { status: { in: REACHED_STATUSES } },
+            { coldCall: true },
+            { coldEmail: true },
+            { linkedin: true },
+          ],
+        },
+      ],
+    };
+
+    const [rows, total, contacted] = await this.db.$transaction([
       this.db.lead.findMany({
         where,
         include: LEAD_INCLUDE,
@@ -84,8 +101,9 @@ export class LeadRepository implements ILeadRepository {
         take: query.pageSize,
       }),
       this.db.lead.count({ where }),
+      this.db.lead.count({ where: contactedWhere }),
     ]);
-    return { data: rows.map((r) => this.toRecord(r)), total };
+    return { data: rows.map((r) => this.toRecord(r)), total, contacted };
   }
 
   async update(id: string, changes: LeadChanges): Promise<LeadRecord> {

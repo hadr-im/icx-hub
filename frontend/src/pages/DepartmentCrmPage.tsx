@@ -14,6 +14,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { LeadFilters } from '@/components/crm/LeadFilters';
 import { LeadWorkspace } from '@/components/crm/LeadWorkspace';
+import { ContactedBadge } from '@/components/crm/ContactedBadge';
 import { ReassignDialog } from '@/components/crm/LeadDialogs';
 import { MemberPicker } from '@/components/team/MemberPicker';
 import { useDepartmentLeads, useLeadOwners, useReassignLead, useWaitingCount } from '@/hooks/useLeads';
@@ -136,8 +137,13 @@ function TeamCrm({ code }: { code: DepartmentCode }) {
         title="Team CRM"
         subtitle={brand.fullName}
         actions={
-          ready && validates && waiting !== undefined ? (
-            <WaitingCard count={waiting} active={showingWaiting} onToggle={toggleWaiting} />
+          ready ? (
+            <div className="flex items-center gap-2">
+              {validates && waiting !== undefined && (
+                <WaitingCard count={waiting} active={showingWaiting} onToggle={toggleWaiting} />
+              )}
+              {data && <ContactedBadge contacted={data.contacted} total={data.total} />}
+            </div>
           ) : null
         }
       />
