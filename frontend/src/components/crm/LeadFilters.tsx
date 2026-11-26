@@ -4,14 +4,10 @@
 
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { FilterSelect } from '@/components/filters/FilterSelect';
+import { FilterBar } from '@/components/filters/FilterBar';
 import { ADDRESSES, LEAD_FIELDS, LEAD_STATUSES } from '@/lib/leadOptions';
 import type { LeadField, LeadFilters as Filters, LeadOwner, LeadStatus } from '@/types/lead';
-import { cn } from '@/lib/utils';
 
 const VALIDATION = [
   { value: 'true', label: 'Validated' },
@@ -97,7 +93,7 @@ export function LeadFilters({ onFiltersChange, owners }: LeadFiltersProps) {
     });
   }
 
-  const filtersList = (
+  const filters = (
     <>
       {owners && (
         <FilterSelect
@@ -105,70 +101,25 @@ export function LeadFilters({ onFiltersChange, owners }: LeadFiltersProps) {
           onChange={setOwner}
           options={ownerOptions}
           allLabel="All members"
-          className="w-auto min-w-36 border-0"
+          className="w-auto min-w-36"
         />
       )}
-      <FilterSelect value={status} onChange={(v) => setParam('status', v)} options={LEAD_STATUSES} allLabel="All statuses" className="w-auto min-w-36 border-0" />
-      <FilterSelect value={field} onChange={(v) => setParam('field', v)} options={LEAD_FIELDS} allLabel="All fields" className="w-auto min-w-32 border-0" />
-      <FilterSelect value={validated} onChange={(v) => setParam('validated', v)} options={VALIDATION} allLabel="Any validation" className="w-auto min-w-36 border-0" />
-      <FilterSelect value={address} onChange={(v) => setParam('address', v)} options={ADDRESSES} allLabel="All addresses" className="w-auto min-w-36 border-0" />
-      <div
-        className={cn(
-          'transition-all duration-300 ease-in-out overflow-hidden flex items-center',
-          hasActive ? 'w-8 opacity-100 ml-1' : 'w-0 opacity-0 ml-0',
-        )}
-      >
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={clearFilters}
-          className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
-          title="Clear filters"
-          tabIndex={hasActive ? 0 : -1}
-        >
-          <X size={16} />
-        </Button>
-      </div>
+      <FilterSelect value={status} onChange={(v) => setParam('status', v)} options={LEAD_STATUSES} allLabel="All statuses" className="w-auto min-w-36" />
+      <FilterSelect value={field} onChange={(v) => setParam('field', v)} options={LEAD_FIELDS} allLabel="All fields" className="w-auto min-w-32" />
+      <FilterSelect value={validated} onChange={(v) => setParam('validated', v)} options={VALIDATION} allLabel="Any validation" className="w-auto min-w-36" />
+      <FilterSelect value={address} onChange={(v) => setParam('address', v)} options={ADDRESSES} allLabel="All addresses" className="w-auto min-w-36" />
     </>
   );
 
   return (
-    <div className="flex flex-wrap items-center gap-2 bg-card">
-      <div className="relative flex-1 min-w-45">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          type="text"
-          placeholder="Search by name, phone or email..."
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          className="h-9 pl-9 text-xs rounded-full bg-muted border-0 focus-visible:ring-1 focus-visible:ring-ring"
-        />
-      </div>
-
-      <div className="hidden md:flex flex-wrap items-center gap-2">{filtersList}</div>
-
-      <div className="flex md:hidden">
-        <Sheet>
-          <SheetTrigger
-            className={buttonVariants({
-              variant: 'outline',
-              size: 'sm',
-              className: 'h-9 w-9 p-0 text-xs bg-muted border-0 rounded-full relative hover:bg-muted/80',
-            })}
-            aria-label="Open filters"
-          >
-            <SlidersHorizontal size={16} className="text-foreground" />
-            {hasActive && <span className="absolute top-1.5 right-1.5 flex h-2 w-2 rounded-full bg-sidebar-primary" />}
-          </SheetTrigger>
-          <SheetContent side="bottom" className="rounded-t-3xl p-5">
-            <SheetHeader className="mb-4 p-0 text-left">
-              <SheetTitle className="text-sm font-semibold">Filters</SheetTitle>
-              <SheetDescription className="sr-only">Filter leads</SheetDescription>
-            </SheetHeader>
-            <div className="flex flex-wrap items-center gap-2">{filtersList}</div>
-          </SheetContent>
-        </Sheet>
-      </div>
-    </div>
+    <FilterBar
+      idPrefix="leads"
+      search={searchInput}
+      onSearchChange={setSearchInput}
+      placeholder="Search by name, phone or email…"
+      filters={filters}
+      hasActiveFilters={hasActive}
+      onClearFilters={clearFilters}
+    />
   );
 }

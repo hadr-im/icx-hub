@@ -274,10 +274,11 @@ meetings, a Closed won with openings, a Rejected one).
 > `backend/.env` (see below); without it the sync still runs, it just sends
 > nothing.
 
-### Sidebar
-- [ ] IGV / IGT member: **EXPA → Applicants**
-- [ ] TL, VP, LCP, Admin: **EXPA → Applicants** and **Approved**
-- [ ] BD sees no EXPA section; typing /applicants sends BD home
+### Sidebar (no separate EXPA section)
+- [ ] IGV / IGT member: **Applicants** under Personal, after My Dashboard
+- [ ] TL, VP, LCP, Admin: **Applicants** and **Approved** under Department,
+      after the dashboards
+- [ ] BD sees neither; typing /applicants sends BD home
 
 ### Applicants
 - [ ] Columns in the sheet's order: Application Id · ID · Full Name · Home LC ·
@@ -337,3 +338,7 @@ meetings, a Closed won with openings, a Rejected one).
       there, as for that department's VP
 - [ ] Pagination is always compact: `‹ 1 2 … 8 ›` (all numbers only up to 3 pages)
 - [ ] Mobile cards: larger name, sub-line, section labels and rows
+- [ ] Filter bars (CRMs, Applicants, Approved) look like the outgoing app's:
+      search with small rounded corners; on a phone a filter icon opens a
+      bottom sheet with each filter full width, and a dot on the icon when
+      any filter is set

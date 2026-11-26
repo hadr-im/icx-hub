@@ -365,6 +365,10 @@ export function SidebarBody({ collapsed, onNavClick }: SidebarBodyProps) {
               {personalNav().map((item) => (
                 <NavItem key={item.to} {...item} collapsed={collapsed} onClick={onNavClick} />
               ))}
+              {/* Members see EXPA applicants here; from TL up, under Department. */}
+              {!isTeam && (
+                <NavItem to="/applicants" icon={Inbox} label="Applicants" collapsed={collapsed} onClick={onNavClick} />
+              )}
             </>
           )}
 
@@ -380,6 +384,13 @@ export function SidebarBody({ collapsed, onNavClick }: SidebarBodyProps) {
               {departmentNav(user?.role, deptCode).map((item) => (
                 <NavItem key={item.to} {...item} collapsed={collapsed} onClick={onNavClick} />
               ))}
+              {/* EXPA (spec §11): IGV and IGT only, never BD. */}
+              {brand?.hasCrm && (
+                <>
+                  <NavItem to="/applicants" icon={Inbox} label="Applicants" collapsed={collapsed} onClick={onNavClick} />
+                  <NavItem to="/approved" icon={BadgeCheck} label="Approved" collapsed={collapsed} onClick={onNavClick} />
+                </>
+              )}
               {isDepartmentVp &&
                 VP_NAV.map((item) => (
                   <NavItem key={item.to} {...item} collapsed={collapsed} onClick={onNavClick} />
@@ -390,22 +401,6 @@ export function SidebarBody({ collapsed, onNavClick }: SidebarBodyProps) {
               */}
               {isAdmin(user?.role) && (
                 <NavItem to="/admin" icon={ShieldCheck} label="Admin" collapsed={collapsed} onClick={onNavClick} />
-              )}
-            </>
-          )}
-
-          {/*
-            Incoming applications from EXPA (spec §11), for IGV and IGT only:
-            Applicants for everyone there (read-only), Approved from Team
-            Leader up. The LCP and Admin see whichever department is selected.
-          */}
-          {brand?.hasCrm && (
-            <>
-              {!collapsed && <Separator className="bg-sidebar-border my-2" />}
-              <SectionLabel label="EXPA" collapsed={collapsed} />
-              <NavItem to="/applicants" icon={Inbox} label="Applicants" collapsed={collapsed} onClick={onNavClick} />
-              {(isTeam || isLcp) && (
-                <NavItem to="/approved" icon={BadgeCheck} label="Approved" collapsed={collapsed} onClick={onNavClick} />
               )}
             </>
           )}
