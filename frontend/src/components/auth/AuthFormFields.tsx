@@ -56,3 +56,36 @@ export function PasswordInput({ id, className, ...props }: PasswordInputProps) {
     </div>
   )
 }
+
+
+// PhoneInput
+
+/*
+  A Tunisian mobile number: eight digits and nothing else.
+
+  Anything that is not a digit is dropped as it is typed or pasted, and
+  input stops at eight, so the field cannot hold a value the server would
+  refuse. A paste of "+216 98 765 432" keeps the digits after the country
+  code only when they fit; anything longer is cut to the first eight, and
+  the length check under the field says so.
+
+  Ours wins over any onChange passed in: the caller's handler (react-hook-form's
+  register, or a plain setter) receives the cleaned value.
+*/
+export function PhoneInput({ onChange, ...props }: React.ComponentProps<'input'>) {
+  return (
+    <Input
+      type="tel"
+      inputMode="numeric"
+      autoComplete="tel-national"
+      placeholder="12345678"
+      maxLength={8}
+      {...props}
+      onChange={(e) => {
+        const digits = e.target.value.replace(/^\+?216/, '').replace(/\D/g, '').slice(0, 8)
+        e.target.value = digits
+        onChange?.(e)
+      }}
+    />
+  )
+}

@@ -45,5 +45,7 @@ export class User {
     public requested: RequestedAccess | null = null,
     // Shown back to the applicant when they try to sign in after a rejection.
     public rejectionReason: string | null = null,
+    // 8 digits, collected at sign-up.
+    public phone: string | null = null,
   ) {}
 }

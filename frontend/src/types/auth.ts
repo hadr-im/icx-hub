@@ -75,6 +75,7 @@ export interface AuthUser {
   departmentId: string | null;
   teamLeaderId: string | null;
   avatarUrl: string | null;
+  phone: string | null;
   // Only ACTIVE accounts can reach an authenticated screen, but the field is
   // carried so the UI never has to guess.
   status: AccountStatus;

@@ -13,6 +13,7 @@ import { completeGoogleSignup, getSignupError } from '@/services/signupService'
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
+import { Field, PhoneInput } from '@/components/auth/AuthFormFields';
 import { PlacementFields } from '@/components/auth/PlacementFields';
 import { StepIndicator } from '@/components/auth/StepIndicator';
 import { AuthLayout } from '@/components/auth/AuthLayout';
@@ -31,6 +32,9 @@ export default function CompleteGoogleSignupPage() {
     Partial<Record<keyof PlacementValue, string>>
   >({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Google gives a name and an email but no phone, so this step asks.
+  const [phone, setPhone] = useState('');
+  const [phoneError, setPhoneError] = useState<string | undefined>();
 
   // Landed here without a token — nothing can be completed.
   if (!setupToken) {
@@ -63,13 +67,16 @@ export default function CompleteGoogleSignupPage() {
     if (isPrivileged(placement.requestedRole as UserRole) && !placement.setupCode.trim()) {
       nextErrors.setupCode = 'Enter the sign-up code';
     }
+    const badPhone = /^\d{8}$/.test(phone) ? undefined : 'Phone number must be exactly 8 digits';
+    setPhoneError(badPhone);
     setPlacementErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0 || badPhone) return;
 
     setIsSubmitting(true);
     try {
       const result = await completeGoogleSignup({
         setupToken: setupToken!,
+        phone,
         requestedRole: placement.requestedRole as UserRole,
         requestedDepartmentId: placement.requestedDepartmentId || null,
         requestedTeamLeaderId: placement.requestedTeamLeaderId,
@@ -112,6 +119,15 @@ export default function CompleteGoogleSignupPage() {
           noValidate
           className="flex flex-col gap-4"
         >
+          <Field id="phone" label="Phone number" error={phoneError}>
+            <PhoneInput
+              id="phone"
+              aria-invalid={!!phoneError}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
+          </Field>
+
           <PlacementFields
             value={placement}
             onChange={setPlacement}

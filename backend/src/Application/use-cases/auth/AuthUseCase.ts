@@ -448,7 +448,7 @@ export class AuthUseCase {
       teamLeaderId: requested.teamLeaderId,
     });
 
-    const user = UserMapper.fromGoogleSignup(setup, requested);
+    const user = UserMapper.fromGoogleSignup(setup, requested, dto.phone);
 
     await this.applyPrivilegedSignup(
       user,

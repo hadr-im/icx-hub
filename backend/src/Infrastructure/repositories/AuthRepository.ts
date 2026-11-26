@@ -56,6 +56,7 @@ export class AuthRepository implements IAuthRepository {
       teamLeaderId: user.teamLeaderId,
       isDisabled: user.isDisabled,
       avatarUrl: user.avatarUrl,
+      phone: user.phone,
       updatedAt: user.updatedAt,
       status: user.status,
       requestedRole: user.requested?.role ?? null,
@@ -383,6 +384,7 @@ export class AuthRepository implements IAuthRepository {
         teamLeaderId: row.requestedTeamLeaderId,
       },
       row.rejectionReason,
+      row.phone,
     );
   }
 

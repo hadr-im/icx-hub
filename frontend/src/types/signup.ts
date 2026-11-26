@@ -48,6 +48,8 @@ export interface SignupPayload {
   email: string;
   password: string;
   fullName: string;
+  // Exactly 8 digits
+  phone: string;
   requestedRole: UserRole;
   // Null for an LCP or Admin, who oversee every department and belong to none.
   requestedDepartmentId: string | null;
@@ -58,6 +60,8 @@ export interface SignupPayload {
 // POST /auth/complete-signup
 export interface CompleteGoogleSignupPayload {
   setupToken: string;
+  // Exactly 8 digits — Google does not supply one, so step 2 asks
+  phone: string;
   requestedRole: UserRole;
   // Null for an LCP or Admin, who oversee every department and belong to none.
   requestedDepartmentId: string | null;

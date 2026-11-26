@@ -20,7 +20,7 @@ import { toast } from 'sonner'
 import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Field, PasswordInput } from '@/components/auth/AuthFormFields'
+import { Field, PasswordInput, PhoneInput } from '@/components/auth/AuthFormFields'
 import { GoogleButton } from '@/components/auth/GoogleButton'
 import { PlacementFields } from '@/components/auth/PlacementFields'
 import { StepIndicator } from '@/components/auth/StepIndicator'
@@ -82,6 +82,7 @@ export default function SignupPage() {
         email: identity.email,
         password: identity.password,
         fullName: identity.fullName,
+        phone: identity.phone,
         requestedRole: placement.requestedRole as UserRole,
         requestedDepartmentId: placement.requestedDepartmentId || null,
         requestedTeamLeaderId: placement.requestedTeamLeaderId,
@@ -155,6 +156,10 @@ export default function SignupPage() {
                   aria-invalid={!!errors.email}
                   {...register('email')}
                 />
+              </Field>
+
+              <Field id="phone" label="Phone number" error={errors.phone?.message}>
+                <PhoneInput id="phone" aria-invalid={!!errors.phone} {...register('phone')} />
               </Field>
 
               <Field id="password" label="Password" error={errors.password?.message}>

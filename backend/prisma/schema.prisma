@@ -77,6 +77,9 @@ model User {
   /// Set when someone leaves. Their leads become reassignable (spec §7.6).
   isDisabled   Boolean      @default(false)
   avatarUrl    String?
+  /// Tunisian mobile, 8 digits, asked for at sign-up. Nullable only so the
+  /// column can be added to a table that already has rows.
+  phone        String?
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 

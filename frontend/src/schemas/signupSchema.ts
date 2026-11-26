@@ -4,6 +4,7 @@ import { z } from 'zod';
 //   email     -> @IsEmail()
 //   password  -> @MinLength(8)
 //   fullName  -> @MinLength(2)
+//   phone     -> @Matches(/^\d{8}$/)
 // confirmPassword is frontend-only (not sent to the API)
 
 export const signupSchema = z
@@ -15,6 +16,10 @@ export const signupSchema = z
     email: z
       .string()
       .email('Please enter a valid email address'),
+
+    phone: z
+      .string()
+      .regex(/^\d{8}$/, 'Phone number must be exactly 8 digits'),
 
     password: z
       .string()

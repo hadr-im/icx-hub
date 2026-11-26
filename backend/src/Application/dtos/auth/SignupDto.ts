@@ -6,6 +6,7 @@ import {
   IsOptional,
   IsString,
   MinLength,
+  Matches,
 } from 'class-validator';
 import { UserRole } from '../../../Domain/enums/UserRole';
 
@@ -33,6 +34,13 @@ export class SignupDto {
   fullName!: string;
 
   // Step 2 — requested placement in the organisation
+
+  /*
+    A Tunisian mobile number: exactly eight digits, nothing else — no spaces,
+    no +216. Stored as text, not a number, so a leading zero would survive.
+  */
+  @Matches(/^\d{8}$/, { message: 'Phone number must be exactly 8 digits' })
+  phone!: string;
 
   @IsEnum(UserRole, { message: 'Select a valid position' })
   requestedRole!: UserRole;

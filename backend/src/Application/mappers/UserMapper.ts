@@ -17,6 +17,7 @@ export interface UserResponse {
   teamLeaderId: string | null;
   isDisabled: boolean;
   avatarUrl: string | null;
+  phone: string | null;
   status: AccountStatus;
   // What this account asked for at signup. Null once there is nothing pending.
   requested: RequestedAccess | null;
@@ -55,6 +56,8 @@ export class UserMapper {
       null,  // granted team leader — none until approved
       AccountStatus.PENDING,
       UserMapper.toRequestedAccess(dto),
+      null,  // rejection reason
+      dto.phone,
     );
   }
 
@@ -64,7 +67,11 @@ export class UserMapper {
    explicitly sets one through the reset-password flow.
    Same rule as above — nothing the client sent grants any access.
    */
-  static fromGoogleSignup(setup: SetupTokenPayload, requested: RequestedAccess): User {
+  static fromGoogleSignup(
+    setup: SetupTokenPayload,
+    requested: RequestedAccess,
+    phone: string,
+  ): User {
     const now = new Date();
     return new User(
       crypto.randomUUID(),
@@ -82,6 +89,8 @@ export class UserMapper {
       null,
       AccountStatus.PENDING,
       requested,
+      null,  // rejection reason
+      phone, // Google does not give us one, so step 2 of the form asks
     );
   }
 
@@ -112,6 +121,7 @@ export class UserMapper {
       teamLeaderId: user.teamLeaderId,
       isDisabled: user.isDisabled,
       avatarUrl: user.avatarUrl ?? null,
+      phone: user.phone ?? null,
       status: user.status,
       requested: user.requested,
       createdAt: user.createdAt,
