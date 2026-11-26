@@ -10,7 +10,9 @@
     "start": "node dist/server.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "test-data:seed": "node scripts/test-data.mjs seed",
+    "test-data:remove": "node scripts/test-data.mjs remove"
   },
   "description": "ICX Hub API",
   "dependencies": {

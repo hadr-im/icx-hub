@@ -393,3 +393,20 @@ meetings, a Closed won with openings, a Rejected one).
 - [ ] A linked manual applicant cannot be deleted
 - [ ] Signing in to the EPs Tracking Tool no longer signs you out of ICX Hub
       (and the other way round)
+
+## Test accounts (`npm run test-data:seed` in backend/, API running)
+
+All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `npm run test-data:remove`.
+
+- [ ] Log in as **amira** (IGV member): My CRM shows 3 leads; add a lead with phone `98 111 222` → blocked (owned by Amira); name "Ecole Al Amal" → duplicate warning
+- [ ] **yasmine**: add a new lead → appears unvalidated; tracking locked until validated
+- [ ] **youssef** / **salma** (BD managers) or **hela** (VP BD): BD review → validate a lead; yasmine can now track it
+- [ ] **sami** (TL IGV): Team CRM → pick Amira / Omar; comment on a lead
+- [ ] **ines** (VP IGV): Team CRM → Karim (left) → reassign his 2 leads to someone
+- [ ] **ines** / **sami**: Applicants → assign an applicant to a member; mail is skipped until SMTP is set
+- [ ] **amira**: My Applicants → 4 (3 EXPA + Lina manual); tick tracking, add notes and comments
+- [ ] **sami**: Manual Applicants → add one; Applicants → Link applicant → link it to an EP; Linked tab → Unlink
+- [ ] **nour** (IGT member): GT tracking shows technical interview + task, no intro video
+- [ ] **firas** (LCP) and **ines**: Requests → approve **mohamed** (IGV) / **asma** (IGT)
+- [ ] Dashboards: My / Team / Global / BD show the seeded numbers across periods
+- [ ] `npm run test-data:remove` → all test users, leads, manual applicants gone; EXPA applicants unassigned
