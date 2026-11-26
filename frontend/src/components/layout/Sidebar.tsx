@@ -56,6 +56,8 @@ interface NavEntry {
 function personalNav(): NavEntry[] {
   return [
     { to: '/crm', icon: LayoutGrid, label: 'My CRM' },
+    // The applicants assigned to you, to track (spec §11).
+    { to: '/my-applicants', icon: ClipboardList, label: 'My Applicants' },
     { to: '/dashboard', icon: BarChart2, label: 'My Dashboard' },
   ];
 }
@@ -367,8 +369,6 @@ export function SidebarBody({ collapsed, onNavClick }: SidebarBodyProps) {
               {personalNav().map((item) => (
                 <NavItem key={item.to} {...item} collapsed={collapsed} onClick={onNavClick} />
               ))}
-              {/* The applicants assigned to you, to track (spec §11). */}
-              <NavItem to="/my-applicants" icon={ClipboardList} label="My Applicants" collapsed={collapsed} onClick={onNavClick} />
               {/* Members see EXPA applicants here; from TL up, under Department. */}
               {!isTeam && (
                 <>

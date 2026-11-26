@@ -9,7 +9,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { PaginationBar } from '@/components/ui/pagination-bar';
 import { ApplicationFilters } from '@/components/applications/ApplicationFilters';
 import { ApplicantCards, ApplicantTable } from '@/components/applications/ApplicantTable';
-import { APPLICANT_STATUSES } from '@/components/applications/ApplicationBits';
+import { MY_APPLICANT_STATUSES } from '@/components/applications/ApplicationBits';
 import { useMyApplicants, useUpdateTracking } from '@/hooks/useApplications';
 import { useAuth } from '@/hooks/useAuth';
 import { canSwitchDepartment } from '@/types/auth';
@@ -61,7 +61,7 @@ function MyApplicants({ code }: { code: 'IGV' | 'IGT' }) {
       />
 
       <div className="shrink-0 px-4 md:px-6 py-3 bg-background border-b border-border/60">
-        <ApplicationFilters code={code} page="applicants" statuses={APPLICANT_STATUSES} onFiltersChange={changeFilters} />
+        <ApplicationFilters code={code} page="applicants" statuses={MY_APPLICANT_STATUSES} onFiltersChange={changeFilters} />
       </div>
 
       <div className="hidden md:flex flex-col flex-1 min-h-0 px-4 md:px-6 py-4">

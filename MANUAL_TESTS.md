@@ -508,3 +508,10 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 - [ ] yasmine, same phone + email → "A lead with the same phone number and email exists in Amira Haddad’s CRM (Member, IGV)."
 - [ ] yasmine, "cafe delice" + its phone → "This lead already exists in Amira Haddad’s CRM (Member, IGV)."
 - [ ] yasmine, name "Cafe Delices" only → "A lead with a similar name exists in …"
+
+## Small UI fixes
+
+- [ ] Tracking checkboxes you can tick show a pointer cursor; locked ones the not-allowed cursor
+- [ ] Member chips on Applicants / Approved no longer show "on <date>"
+- [ ] My Applicants status filter has "Offline" (shows manual applicants)
+- [ ] Sidebar Personal: My CRM, My Applicants, My Dashboard

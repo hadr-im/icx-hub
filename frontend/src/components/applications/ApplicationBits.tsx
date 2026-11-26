@@ -39,6 +39,8 @@ const APPROVED_OR_BEYOND = ['approved', 'realized', 'finished', 'completed'];
 export const APPLICANT_STATUSES = Object.keys(STATUS)
   .filter((s) => !APPROVED_OR_BEYOND.includes(s) && s !== 'offline')
   .map((value) => ({ value, label: statusLabel(value) }));
+// My Applicants also holds manual applicants, still in the offline process.
+export const MY_APPLICANT_STATUSES = [...APPLICANT_STATUSES, { value: 'offline', label: statusLabel('offline') }];
 export const APPROVED_STATUSES = APPROVED_OR_BEYOND.map((value) => ({
   value,
   label: statusLabel(value),

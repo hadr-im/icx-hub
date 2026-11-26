@@ -4,7 +4,6 @@
 import { UserPlus } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
 import { initialsFor } from '@/components/layout/UserAvatar';
-import { DateCell } from '@/components/crm/cells/DateCell';
 import type { Application } from '@/types/application';
 
 export interface Member {
@@ -22,7 +21,7 @@ function Initials({ name }: { name: string }) {
 }
 
 /*
-  Who follows the EP, and since when. The department's TLs and VP pick from
+  Who follows the EP. The department's TLs and VP pick from
   a compact select (the outgoing app's member picker); everyone else sees
   the same chip without the menu.
 */
@@ -37,11 +36,6 @@ export function MemberCell({
   canAssign: boolean;
   onAssign: (memberId: string | null) => void;
 }) {
-  const since = app.assignedAt ? (
-    <span className="text-[10px] text-muted-foreground">
-      on <DateCell value={app.assignedAt} />
-    </span>
-  ) : null;
   const current = app.assignedMember;
 
   if (!canAssign) {
@@ -51,7 +45,6 @@ export function MemberCell({
           <Initials name={current.fullName} />
           <span className="truncate text-xs font-medium text-foreground">{current.fullName}</span>
         </span>
-        {since}
       </span>
     ) : (
       <span className="text-muted-foreground text-xs">—</span>
@@ -96,7 +89,6 @@ export function MemberCell({
           )}
         </SelectContent>
       </Select>
-      {since}
     </span>
   );
 }
