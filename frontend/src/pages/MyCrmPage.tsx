@@ -33,15 +33,17 @@ export default function MyCrmPage() {
       <PageHeader
         title="My CRM"
         subtitle="Your sales leads, from first call to closing"
-        actions={
-          <Button onClick={() => setAdding(true)} className="gap-1.5">
-            <Plus size={16} /> Add lead
-          </Button>
-        }
       />
 
       <div className="shrink-0 px-4 md:px-6 py-3 bg-background border-b border-border/60">
-        <LeadFilters onFiltersChange={changeFilters} />
+        <LeadFilters
+          onFiltersChange={changeFilters}
+          actions={
+            <Button onClick={() => setAdding(true)} className="h-8 gap-1.5 text-xs">
+              <Plus size={14} /> Add lead
+            </Button>
+          }
+        />
       </div>
 
       <LeadWorkspace

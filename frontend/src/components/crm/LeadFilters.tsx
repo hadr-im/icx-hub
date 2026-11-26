@@ -2,7 +2,7 @@
 // and survives a refresh. Search is debounced 300 ms; it matches the customer
 // name, and any phone or email.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FilterSelect } from '@/components/filters/FilterSelect';
 import { FilterBar } from '@/components/filters/FilterBar';
@@ -21,9 +21,11 @@ interface LeadFiltersProps {
   onFiltersChange: (filters: Filters) => void;
   // Department views: filter by whose lead it is, or by owners who left.
   owners?: LeadOwner[];
+  // Page buttons at the right end of the row (e.g. Add lead).
+  actions?: ReactNode;
 }
 
-export function LeadFilters({ onFiltersChange, owners }: LeadFiltersProps) {
+export function LeadFilters({ onFiltersChange, owners, actions }: LeadFiltersProps) {
   const [params, setParams] = useSearchParams();
   const [searchInput, setSearchInput] = useState(params.get('search') ?? '');
 
@@ -120,6 +122,7 @@ export function LeadFilters({ onFiltersChange, owners }: LeadFiltersProps) {
       filters={filters}
       hasActiveFilters={hasActive}
       onClearFilters={clearFilters}
+      actions={actions}
     />
   );
 }

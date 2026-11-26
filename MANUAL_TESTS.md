@@ -410,3 +410,8 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 - [ ] **firas** (LCP) and **ines**: Requests → approve **mohamed** (IGV) / **asma** (IGT)
 - [ ] Dashboards: My / Team / Global / BD show the seeded numbers across periods
 - [ ] `npm run test-data:remove` → all test users, leads, manual applicants gone; EXPA applicants unassigned
+
+## My CRM: Add lead in the filter row
+
+- [ ] My CRM: "Add lead" sits at the right of the search/filters row (black, same size as Link applicant); opens the add dialog
+- [ ] Mobile: the button stays next to the Filters button
