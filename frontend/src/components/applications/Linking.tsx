@@ -24,7 +24,6 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLinkCandidates, useLinkManual, useLinkable } from '@/hooks/useApplications';
 import type { Application } from '@/types/application';
-import { statusLabel } from './ApplicationBits';
 import { cn } from '@/lib/utils';
 
 /*
@@ -38,6 +37,7 @@ function NameList({
   onSelect,
   empty,
   detail,
+  aside,
 }: {
   items: Application[];
   isLoading: boolean;
@@ -46,6 +46,8 @@ function NameList({
   empty: string;
   // One short grey line under the name.
   detail?: (a: Application) => string;
+  // Or a grey note right beside the name, on the same line.
+  aside?: (a: Application) => string | null;
 }) {
   return (
     // The wrapper scrolls and the frame sits inside it, so the scrollbar
@@ -74,7 +76,10 @@ function NameList({
               )}
             >
               <span className="min-w-0">
-                <span className={cn('block truncate font-medium', selected && 'font-semibold text-bd')}>{a.fullName}</span>
+                <span className={cn('block truncate font-medium', selected && 'font-semibold text-bd')}>
+                  {a.fullName}
+                  {aside && aside(a) && <span className="ml-2 font-normal text-muted-foreground">· {aside(a)}</span>}
+                </span>
                 {detail && detail(a) && <span className="block truncate text-xs text-muted-foreground">{detail(a)}</span>}
               </span>
               {selected ? <Check size={15} className="shrink-0 text-bd" /> : <ChevronRight size={15} className="shrink-0 text-muted-foreground/50" />}
@@ -104,8 +109,8 @@ function SearchBox({ value, onChange, placeholder }: { value: string; onChange: 
 // "Scale Up! [4 weeks]" → "Scale Up!"
 const shortOpportunity = (t: string | null) => t?.replace(/\s*\[[^\]]*\]\s*$/, '') ?? null;
 
-const epDetail = (a: Application) =>
-  [a.homeLc, shortOpportunity(a.opportunityTitle), statusLabel(a.status)].filter(Boolean).join(' · ');
+// Step one: the name, and beside it the opportunity they applied to.
+const epAside = (a: Application) => shortOpportunity(a.opportunityTitle);
 const manualDetail = (a: Application) =>
   [a.homeLc, a.phone, a.assignedMember && `followed by ${a.assignedMember.fullName}`].filter(Boolean).join(' · ');
 
@@ -115,19 +120,19 @@ const manualDetail = (a: Application) =>
 */
 function PairBadges({ ep, manual }: { ep: Application; manual: Application | null }) {
   return (
-    <div className="mb-1 flex flex-wrap items-center gap-2">
-      <span className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-aiesec-blue/10 px-2.5 py-1 text-xs font-semibold text-aiesec-blue">
-        <span className="text-[10px] font-medium uppercase tracking-wide opacity-70">EP</span>
+    <div className="flex min-w-0 items-center gap-2">
+      <span className="inline-flex min-w-0 items-center gap-1.5 rounded-md bg-aiesec-blue/10 px-2.5 py-1 text-xs font-semibold text-aiesec-blue">
+        <span className="shrink-0 text-[10px] font-medium uppercase tracking-wide opacity-70">EP</span>
         <span className="truncate">{ep.fullName}</span>
       </span>
       <Link2 size={14} className="shrink-0 text-muted-foreground" />
       {manual ? (
-        <span className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-bd/10 px-2.5 py-1 text-xs font-semibold text-bd">
-          <span className="text-[10px] font-medium uppercase tracking-wide opacity-70">Manual</span>
+        <span className="inline-flex min-w-0 items-center gap-1.5 rounded-md bg-bd/10 px-2.5 py-1 text-xs font-semibold text-bd">
+          <span className="shrink-0 text-[10px] font-medium uppercase tracking-wide opacity-70">Manual</span>
           <span className="truncate">{manual.fullName}</span>
         </span>
       ) : (
-        <span className="rounded-md border border-dashed px-2.5 py-1 text-xs text-muted-foreground">choose below</span>
+        <span className="shrink-0 rounded-md border border-dashed px-2.5 py-1 text-xs text-muted-foreground">choose below</span>
       )}
     </div>
   );
@@ -155,7 +160,7 @@ export function LinkDialog({ code, open, onClose }: { code: 'IGV' | 'IGT'; open:
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
         {!ep ? (
           <>
             <DialogHeader>
@@ -172,16 +177,19 @@ export function LinkDialog({ code, open, onClose }: { code: 'IGV' | 'IGT'; open:
                 setManual(null);
               }}
               empty={epSearch ? 'Nobody by that name.' : 'No applicants left to link.'}
-              detail={epDetail}
+              aside={epAside}
             />
           </>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Link applicant</DialogTitle>
+              {/* The pair sits on the title line; pr-8 keeps it clear of the close button. */}
+              <div className="flex min-w-0 items-center gap-3 pr-8">
+                <DialogTitle className="shrink-0">Link applicant</DialogTitle>
+                <PairBadges ep={ep} manual={manual} />
+              </div>
               <DialogDescription>Choose the manual applicant they were.</DialogDescription>
             </DialogHeader>
-            <PairBadges ep={ep} manual={manual} />
             <SearchBox value={manualQuery} onChange={setManualQuery} placeholder="Search manual applicants…" />
             <NameList
               items={manuals}
