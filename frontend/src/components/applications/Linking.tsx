@@ -56,9 +56,8 @@ function NameList({
       <div className="rounded-lg border divide-y">
       {isLoading &&
         ['w-40', 'w-28', 'w-48', 'w-32', 'w-36'].map((w, i) => (
-          <div key={i} className="flex h-14 flex-col justify-center gap-1.5 px-3">
+          <div key={i} className="flex h-11 items-center px-3">
             <Skeleton className={cn('h-3.5 rounded', w)} />
-            <Skeleton className="h-2.5 w-52 rounded" />
           </div>
         ))}
       {!isLoading && items.length === 0 && <p className="px-3 py-8 text-center text-sm text-muted-foreground">{empty}</p>}
@@ -109,10 +108,8 @@ function SearchBox({ value, onChange, placeholder }: { value: string; onChange: 
 // "Scale Up! [4 weeks]" → "Scale Up!"
 const shortOpportunity = (t: string | null) => t?.replace(/\s*\[[^\]]*\]\s*$/, '') ?? null;
 
-// Step one: the name, and beside it the opportunity they applied to.
+// Both steps: the name, and beside it the opportunity.
 const epAside = (a: Application) => shortOpportunity(a.opportunityTitle);
-const manualDetail = (a: Application) =>
-  [a.homeLc, a.phone, a.assignedMember && `followed by ${a.assignedMember.fullName}`].filter(Boolean).join(' · ');
 
 /*
   Who is being linked to whom: the EP in blue, the manual applicant in the
@@ -122,13 +119,11 @@ function PairBadges({ ep, manual }: { ep: Application; manual: Application | nul
   return (
     <div className="flex min-w-0 items-center gap-2">
       <span className="inline-flex min-w-0 items-center gap-1.5 rounded-md bg-aiesec-blue/10 px-2.5 py-1 text-xs font-semibold text-aiesec-blue">
-        <span className="shrink-0 text-[10px] font-medium uppercase tracking-wide opacity-70">EP</span>
         <span className="truncate">{ep.fullName}</span>
       </span>
       <Link2 size={14} className="shrink-0 text-muted-foreground" />
       {manual ? (
         <span className="inline-flex min-w-0 items-center gap-1.5 rounded-md bg-bd/10 px-2.5 py-1 text-xs font-semibold text-bd">
-          <span className="shrink-0 text-[10px] font-medium uppercase tracking-wide opacity-70">Manual</span>
           <span className="truncate">{manual.fullName}</span>
         </span>
       ) : (
@@ -160,7 +155,7 @@ export function LinkDialog({ code, open, onClose }: { code: 'IGV' | 'IGT'; open:
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
         {!ep ? (
           <>
             <DialogHeader>
@@ -197,7 +192,7 @@ export function LinkDialog({ code, open, onClose }: { code: 'IGV' | 'IGT'; open:
               selectedId={manual?.id ?? null}
               onSelect={setManual}
               empty={candidates.length ? 'Nobody by that name.' : 'No manual applicants waiting to be linked.'}
-              detail={manualDetail}
+              aside={epAside}
             />
             <DialogFooter className="sm:justify-between">
               <Button
