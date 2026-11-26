@@ -51,8 +51,9 @@ export function FilterBar({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {/* Search — takes whatever width the rest does not need */}
-      <div className="relative min-w-44 flex-1">
+      {/* Search — takes whatever width the rest does not need. Narrower on
+          phones, so the page's buttons stay on its row. */}
+      <div className="relative min-w-28 flex-1 md:min-w-44">
         <Search
           size={14}
           className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"

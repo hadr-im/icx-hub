@@ -420,3 +420,8 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 
 - [ ] Add lead → Address: focusing shows a styled list of places (not the dark browser popup); typing filters it; picking one fills the field; any typed address still saves
 - [ ] Add manual applicant → IR group: the list floats over the fields below; the dialog does not grow
+
+## Mobile forms and filter row
+
+- [ ] Phone: Add lead / Add manual applicant fields use the smaller text; focusing a field on iPhone does not zoom the page
+- [ ] Phone: Manual Applicants and Applicants keep search, filters button and Add applicant / Link applicant on one row, like My CRM
