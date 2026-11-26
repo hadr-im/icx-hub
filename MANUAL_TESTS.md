@@ -521,3 +521,7 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 - [ ] As amira (member): sidebar shows Approved EPs; the page lists IGV approved EPs with all filters
 - [ ] No assign dropdown (member chip only); the comments sheet shows the thread but no box to write
 - [ ] /approved still works for TLs, VPs, LCP, Admin as before
+
+## Phone cards: validation at the top
+
+- [ ] Phone width CRM: a lead card shows Waiting / Validated next to the status badge at the top; validators can still tap it; the footer keeps Delete and Comments on the right

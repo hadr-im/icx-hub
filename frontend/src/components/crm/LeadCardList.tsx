@@ -98,11 +98,9 @@ function LeadCard({
         </span>
       }
       headerRight={
-        <SoftBadge tone={toneOf(LEAD_STATUSES, lead.status)}>{labelOf(LEAD_STATUSES, lead.status)}</SoftBadge>
-      }
-      footer={
-        <div className="flex items-center justify-between gap-2">
-          {lead.needsValidation ? (
+        // Validation (Waiting / Validated) sits by the status, at the top.
+        <span className="flex items-center gap-1.5">
+          {lead.needsValidation && (
             <ValidationCell
               validated={lead.validated}
               validatedBy={lead.validatedBy}
@@ -110,9 +108,12 @@ function LeadCard({
               canValidate={lead.permissions.canValidate}
               onChange={(v) => onValidate(lead, v)}
             />
-          ) : (
-            <span />
           )}
+          <SoftBadge tone={toneOf(LEAD_STATUSES, lead.status)}>{labelOf(LEAD_STATUSES, lead.status)}</SoftBadge>
+        </span>
+      }
+      footer={
+        <div className="flex items-center justify-end gap-3">
           {lead.owner.isDisabled && <OwnerCell lead={lead} onReassign={onReassign} />}
           {lead.permissions.canDelete && (
             <button
