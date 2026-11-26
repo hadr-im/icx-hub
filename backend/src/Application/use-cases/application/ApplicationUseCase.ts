@@ -203,7 +203,11 @@ export class ApplicationUseCase {
   }
 
   async addComment(caller: ApplicationCaller, id: string, body: string): Promise<ApplicationComment> {
-    await this.loadVisible(caller, id);
+    const app = await this.loadVisible(caller, id);
+    // Approved EPs are read-only for members: they read the thread, no more.
+    if (caller.role === UserRole.MEMBER && (APPROVED_STATUSES as readonly string[]).includes(app.status)) {
+      throw new AppError('Approved EPs are read-only for members', 403);
+    }
     const text = body.trim();
     if (!text) throw new AppError('Write something first', 400);
     return this.repo.addComment(id, caller.id, text);
@@ -458,10 +462,8 @@ export class ApplicationUseCase {
 
     if (!canSwitchDepartment(caller.role)) {
       const own = caller.departmentId ? await this.auth.findDepartmentCode(caller.departmentId) : null;
+      // Members see Approved too, read-only: assigning stays with TLs and VPs.
       if (own !== upper) throw new AppError(`You can't view ${upper}'s ${page}`, 403);
-      if (page === 'approved' && caller.role === UserRole.MEMBER) {
-        throw new AppError('The Approved page is for team leaders and VPs', 403);
-      }
     }
     const id = await this.auth.findDepartmentIdByCode(upper);
     if (!id) throw new AppError('That department does not exist', 404);
@@ -470,7 +472,7 @@ export class ApplicationUseCase {
 
   /*
     An application the caller may see where it is listed: Approved for an
-    approved-or-beyond one (not members), Applicants for the rest.
+    approved-or-beyond one, Applicants for the rest.
   */
   private async loadVisible(caller: ApplicationCaller, id: string): Promise<ApplicationRecord> {
     const app = await this.repo.findById(id);

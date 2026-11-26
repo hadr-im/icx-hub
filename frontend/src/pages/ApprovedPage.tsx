@@ -200,7 +200,8 @@ function Approved({ code }: { code: 'IGV' | 'IGT' }) {
         subject={commentApp?.fullName ?? ''}
         comments={comments}
         isLoading={commentsLoading}
-        canComment
+        // Read-only for members.
+        canComment={user?.role !== 'MEMBER'}
         isSending={sending}
         onSend={(body, done) => commentApp && addComment({ id: commentApp.id, body }, { onSuccess: done })}
         onClose={() => setCommentApp(null)}

@@ -515,3 +515,9 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 - [ ] Member chips on Applicants / Approved no longer show "on <date>"
 - [ ] My Applicants status filter has "Offline" (shows manual applicants)
 - [ ] Sidebar Personal: My CRM, My Applicants, My Dashboard
+
+## Members see Approved EPs (read-only)
+
+- [ ] As amira (member): sidebar shows Approved EPs; the page lists IGV approved EPs with all filters
+- [ ] No assign dropdown (member chip only); the comments sheet shows the thread but no box to write
+- [ ] /approved still works for TLs, VPs, LCP, Admin as before
