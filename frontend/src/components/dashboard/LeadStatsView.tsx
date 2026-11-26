@@ -1,6 +1,6 @@
 /*
   The body every lead dashboard shares (My, Team, Global): headline tiles,
-  funnel beside conversion rates, virtual sales, status beside closings,
+  funnel beside conversion rates, status beside closings,
   then where the leads are — by field and by address. Global puts its
   leaderboard in through `children`, after the funnel.
 */
@@ -10,7 +10,6 @@ import { AlertCircle } from 'lucide-react';
 import { SummaryCards } from './SummaryCards';
 import { StatusFunnelChart } from './StatusFunnelChart';
 import { ConversionRates } from './ConversionRates';
-import { VirtualSalesCard } from './VirtualSalesCard';
 import {
   AddressBreakdownChart,
   ClosingBreakdownChart,
@@ -46,9 +45,6 @@ export function LeadStatsView({ stats, isLoading, isError, isPeriod, children }:
       </div>
 
       {children}
-
-      {/* Bars on their own row; the rings pair up, so cards in a row match in height. */}
-      <VirtualSalesCard data={stats?.virtualSales} isLoading={isLoading} isPeriod={isPeriod} />
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <StatusBreakdownChart {...props} />

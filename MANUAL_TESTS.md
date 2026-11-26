@@ -230,7 +230,6 @@ meetings, a Closed won with openings, a Rejected one).
       Interested, Signed) and bars may go up as well as down
 - [ ] **Conversion Rates**: contact, interest and signing rates; in a period a
       note says they can pass 100%
-- [ ] **Virtual Sales**: cold calls, cold emails, LinkedIn counts
 - [ ] **Status** and **Closings** rings, colours matching the CRM pills
       (Signed green, Rejected rose, Closed won green…)
 - [ ] **Fields** and **Addresses** rings
@@ -239,8 +238,8 @@ meetings, a Closed won with openings, a Rejected one).
 
 ### My Dashboard (member, TL, VP)
 - [ ] Only your own leads
-- [ ] Tick **Cold Email** today, then pick **Today**: Virtual Sales shows it;
-      untick it and it's gone again
+- [ ] Tick **Cold Call** on a validated lead, then pick **Today**: the Cold
+      calls tile and the funnel's *First contact* go up
 
 ### Team Dashboard (TL, VP, LCP, Admin)
 - [ ] Opens on **the whole team** (the whole department)
