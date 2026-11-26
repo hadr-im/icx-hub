@@ -62,7 +62,7 @@ export function MemberCell({
     <span className="flex flex-col items-center gap-0.5">
       <Select value={current?.id ?? ''} onValueChange={(v) => onAssign(!v || v === '__none__' ? null : String(v))}>
         <SelectTrigger
-          className="h-7 w-auto min-w-32 max-w-48 border rounded-lg px-2 gap-1.5 bg-transparent focus:ring-1 focus:ring-aiesec-blue/30"
+          className="h-7 w-auto min-w-40 max-w-48 border rounded-lg px-2.5 gap-1.5 bg-transparent focus:ring-1 focus:ring-aiesec-blue/30"
           aria-label="Assigned member"
         >
           {current ? (

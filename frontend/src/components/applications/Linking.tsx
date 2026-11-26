@@ -28,8 +28,7 @@ import { cn } from '@/lib/utils';
 
 /*
   One bordered list with dividers rather than a stack of boxes: lighter to
-  scan, and the scrollbar stays inside the frame instead of cutting across
-  the rows' edges.
+  scan. It scrolls in a wrapper, so the scrollbar sits outside the frame.
 */
 function NameList({
   items,
@@ -45,7 +44,10 @@ function NameList({
   empty: string;
 }) {
   return (
-    <div className="mt-1.5 max-h-72 overflow-y-auto rounded-lg border divide-y">
+    // The wrapper scrolls and the frame sits inside it, so the scrollbar
+    // runs beside the list rather than inside its border.
+    <div className="mt-1.5 max-h-72 overflow-y-auto pr-2 -mr-2">
+      <div className="rounded-lg border divide-y">
       {isLoading &&
         ['w-40', 'w-28', 'w-48', 'w-32', 'w-36'].map((w, i) => (
           <div key={i} className="flex h-11 items-center px-3">
@@ -71,6 +73,7 @@ function NameList({
             </button>
           );
         })}
+      </div>
     </div>
   );
 }
