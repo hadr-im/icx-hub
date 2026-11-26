@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { SuggestInput } from '@/components/ui/suggest-input';
 import { useApplicationFilterOptions, useSaveManual } from '@/hooks/useApplications';
 import type { Application, ManualApplicantPayload } from '@/types/application';
 import type { Member } from './MemberCell';
@@ -179,64 +180,6 @@ function Field({ label, required, error, children }: { label: string; required?:
       </Label>
       {children}
       {error && <p className="text-xs text-destructive">{error}</p>}
-    </div>
-  );
-}
-
-/*
-  A text field that suggests known values as you type — the LCs applicants
-  have come from — while still taking anything typed. Drawn by the app, not
-  the browser's datalist, whose popup cannot be styled. The list opens in
-  the flow under the field, so the dialog's scrolling never clips it.
-*/
-function SuggestInput({
-  value,
-  onChange,
-  suggestions,
-  placeholder,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-  suggestions: string[];
-  placeholder?: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const q = value.trim().toLowerCase();
-  const matches = suggestions.filter((sug) => sug.toLowerCase().includes(q) && sug.toLowerCase() !== q).slice(0, 8);
-
-  return (
-    <div>
-      <Input
-        value={value}
-        placeholder={placeholder}
-        onChange={(e) => {
-          onChange(e.target.value);
-          setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
-        onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
-        autoComplete="off"
-      />
-      {open && matches.length > 0 && (
-        <div className="mt-1.5 max-h-48 overflow-y-auto rounded-lg border bg-popover py-1 shadow-sm">
-          {matches.map((m) => (
-            <button
-              key={m}
-              type="button"
-              // Before the input's blur closes the list.
-              onMouseDown={(e) => {
-                e.preventDefault();
-                onChange(m);
-                setOpen(false);
-              }}
-              className="block w-full truncate px-3 py-2 text-left text-sm hover:bg-muted"
-            >
-              {m}
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

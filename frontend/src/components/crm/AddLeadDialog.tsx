@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { SuggestInput } from '@/components/ui/suggest-input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCreateLead, useDuplicateCheck } from '@/hooks/useLeads';
@@ -190,16 +191,13 @@ export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps)
           </div>
 
           <Field label="Address">
-            <Input
+            <SuggestInput
               id="address"
-              list="lead-addresses"
               value={form.address}
               placeholder="Pick a place or type one"
-              onChange={(e) => patch({ address: e.target.value })}
+              onChange={(address) => patch({ address })}
+              suggestions={ADDRESSES}
             />
-            <datalist id="lead-addresses">
-              {ADDRESSES.map((a) => <option key={a} value={a} />)}
-            </datalist>
           </Field>
 
           <ContactList
