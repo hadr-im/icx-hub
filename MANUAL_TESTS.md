@@ -460,3 +460,7 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 - [ ] As ines (VP IGV), Add lead → dialog says "You can track it straight away"; the new lead is not greyed and its tracking cells work
 - [ ] It still shows "Waiting" for validation; youssef (BD) can validate it
 - [ ] As yasmine (member), a new lead stays greyed and locked until validated
+
+## Name edit tooltip
+
+- [ ] My CRM: hover a customer name, click to edit, then click outside → no floating copy of the name left behind

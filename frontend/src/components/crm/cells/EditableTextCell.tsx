@@ -80,7 +80,13 @@ export function EditableTextCell({
     <>
       <button
         type="button"
-        onClick={() => { if (!isPending) setEditing(true); }}
+        onClick={() => {
+          if (isPending) return;
+          // The button is swapped for the input, so it never gets its
+          // mouseleave: drop the tooltip now or it comes back stuck.
+          setHover(false);
+          setEditing(true);
+        }}
         onMouseEnter={showPopup ? () => setHover(true) : undefined}
         onMouseLeave={showPopup ? () => setHover(false) : undefined}
         onMouseMove={
