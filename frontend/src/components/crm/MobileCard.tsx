@@ -143,12 +143,13 @@ interface InfoRowProps {
     row with no text to copy should not show a button that does nothing.
   */
   copyValue?: string | null;
+  className?: string;
 }
 
-export function CardInfoRow({ label, icon: Icon, value, copyValue }: InfoRowProps) {
+export function CardInfoRow({ label, icon: Icon, value, copyValue, className }: InfoRowProps) {
   const isEmpty = value === null || value === undefined || value === '';
   return (
-    <div className="flex items-start justify-between gap-3 py-2 text-[13.5px]">
+    <div className={cn('flex items-start justify-between gap-3 py-2 text-[13.5px]', className)}>
       <span className="text-muted-foreground shrink-0 flex items-center gap-1">
         {Icon && <Icon size={12} className="text-muted-foreground/70" />}
         {label}

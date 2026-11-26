@@ -431,3 +431,8 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 - [ ] Add lead: type the same phone twice (also "98 111 222" vs "98111222") → "This number is already added" under the second; Add lead stays disabled until fixed
 - [ ] Same for emails, ignoring case → "This email is already added"
 - [ ] Table phone/email popover: a repeat shows the same message and Save is disabled
+
+## Phone cards: every phone and email
+
+- [ ] Phone width, My CRM card with 2 phones and 2 emails: each on its own line with its own copy button, label on the first, no divider between them
+- [ ] Tapping any of them opens the editor with the whole list; a lead with none shows "Add phone…" / "Add email…"

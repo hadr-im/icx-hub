@@ -205,9 +205,12 @@ interface MultiValueCellProps {
   kind: 'phone' | 'email';
   onChange: (values: string[]) => void;
   disabled?: boolean;
+  // Show just this one value (phone cards list each on its own row); the
+  // editor still opens on the whole list.
+  only?: number;
 }
 
-export function MultiValueCell({ values, kind, onChange, disabled }: MultiValueCellProps) {
+export function MultiValueCell({ values, kind, onChange, disabled, only }: MultiValueCellProps) {
   const [open, setOpen] = useState(false);
   const [drafts, setDrafts] = useState<string[]>(values);
 
@@ -218,7 +221,9 @@ export function MultiValueCell({ values, kind, onChange, disabled }: MultiValueC
   }
 
   // The first value inline, the rest counted; the full list on hover.
-  const firstOnly = values.length ? (
+  const firstOnly = only !== undefined && values[only] ? (
+    <span className="text-xs tabular-nums break-all">{values[only]}</span>
+  ) : values.length ? (
     <span className="flex items-center justify-center gap-1 min-w-0" title={values.join('\n')}>
       <span className="text-xs truncate max-w-36 tabular-nums">{values[0]}</span>
       {values.length > 1 && <SoftBadge className="px-1.5">+{values.length - 1}</SoftBadge>}

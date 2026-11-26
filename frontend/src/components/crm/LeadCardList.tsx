@@ -185,15 +185,19 @@ function LeadCard({
           label="Address"
           value={<AddressCell value={lead.address} disabled={!canEdit} onChange={(address) => onUpdate(lead, { address })} />}
         />
-        <CardInfoRow
+        <ContactRows
           label="Phones"
-          copyValue={lead.phones[0]}
-          value={<MultiValueCell kind="phone" values={lead.phones} disabled={!canEdit} onChange={(phones) => onUpdate(lead, { phones })} />}
+          kind="phone"
+          values={lead.phones}
+          disabled={!canEdit}
+          onChange={(phones) => onUpdate(lead, { phones })}
         />
-        <CardInfoRow
+        <ContactRows
           label="Emails"
-          copyValue={lead.emails[0]}
-          value={<MultiValueCell kind="email" values={lead.emails} disabled={!canEdit} onChange={(emails) => onUpdate(lead, { emails })} />}
+          kind="email"
+          values={lead.emails}
+          disabled={!canEdit}
+          onChange={(emails) => onUpdate(lead, { emails })}
         />
       </CardSection>
 
@@ -320,5 +324,41 @@ function LeadCard({
         </CardSection>
       </div>
     </MobileCard>
+  );
+}
+
+/*
+  Every phone or email on its own row with its own copy button, the label on
+  the first. Tapping any of them edits the whole list.
+*/
+function ContactRows({
+  label,
+  kind,
+  values,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  kind: 'phone' | 'email';
+  values: string[];
+  disabled: boolean;
+  onChange: (values: string[]) => void;
+}) {
+  if (!values.length) {
+    return <CardInfoRow label={label} value={<MultiValueCell kind={kind} values={values} disabled={disabled} onChange={onChange} />} />;
+  }
+  return (
+    <>
+      {values.map((v, i) => (
+        <CardInfoRow
+          key={i}
+          label={i === 0 ? label : ''}
+          copyValue={v}
+          // The next number sits under the first, no divider between them.
+          className={i > 0 ? 'border-t-0! pt-0' : undefined}
+          value={<MultiValueCell kind={kind} values={values} only={i} disabled={disabled} onChange={onChange} />}
+        />
+      ))}
+    </>
   );
 }
