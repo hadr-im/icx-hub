@@ -177,7 +177,9 @@ the app, in every department. There are two strengths of match.
 
 Three things identify a lead: **name, phone numbers, emails.** The address is **not** used.
 
-**Blocked: the action is refused.** A phone or an email already belongs to another lead.
+**Same contact: a warning.** A phone or an email already belongs to another lead. One person
+can own two businesses with the same contacts, so this does not block: the user sees who has it
+and can choose **Add anyway** / **Save anyway**.
 
 | Match | How it is compared |
 |---|---|
@@ -186,9 +188,7 @@ Three things identify a lead: **name, phone numbers, emails.** The address is **
 
 Message: *"This lead belongs to **{member}** in **{department}** Department."* — or *"This lead already exists in your CRM."* when it is the person's own lead.
 
-The database enforces this too, so two people saving at the same moment can't both get through.
-
-**Warned: the user can still continue.** The name matches an existing lead, but **none** of the
+**Similar name: also a warning.** The name matches an existing lead, but **none** of the
 phones or emails do.
 
 - **Identical** name, ignoring case, accents, punctuation and extra spaces: `École Al-Amal` = `ecole al amal`
@@ -196,8 +196,8 @@ phones or emails do.
   `pg_trgm`; the threshold gets tuned on real names once there's data), e.g. *"Ecole X"* and
   *"École X Sousse"*
 
-The warning lists the possible matches (name, department, owner) with a **Continue anyway**
-button.
+Shown as one plain line per lead: *"A similar lead, “{name}”, belongs to **{member}** in
+**{department}** Department."* (or *"…is already in your CRM."*), then **Add anyway**.
 
 A name is never enough to block on its own. Generic names repeat (there are plenty of
 *"Ecole Primaire Al Amal"*), while a phone number or an email belongs to one customer.

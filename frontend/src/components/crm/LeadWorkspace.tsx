@@ -18,6 +18,8 @@ import {
   useSetValidation,
   useUpdateLead,
 } from '@/hooks/useLeads';
+import { useAuth } from '@/hooks/useAuth';
+import { duplicateWarnings } from '@/lib/duplicateWarnings';
 import type { Lead, LeadOwner, LeadPage, SimilarLead, UpdateLeadPayload } from '@/types/lead';
 
 interface LeadWorkspaceProps {
@@ -41,6 +43,7 @@ export function LeadWorkspace({
   owners = [],
 }: LeadWorkspaceProps) {
   const leads = data?.data ?? [];
+  const { user } = useAuth();
 
   const [commentLead, setCommentLead] = useState<Lead | null>(null);
   const [rename, setRename] = useState<{ lead: Lead; name: string; matches: SimilarLead[] } | null>(null);
@@ -69,6 +72,18 @@ export function LeadWorkspace({
     [checkDuplicates, update],
   );
 
+  // New phones/emails another lead already has: warning lines, or none.
+  const onCheckContacts = useCallback(
+    async (lead: Lead, kind: 'phone' | 'email', values: string[]) => {
+      const result = await checkDuplicates({
+        ...(kind === 'phone' ? { phones: values } : { emails: values }),
+        excludeLeadId: lead.id,
+      });
+      return duplicateWarnings({ contacts: result.contacts, similar: [] }, user?.id);
+    },
+    [checkDuplicates, user?.id],
+  );
+
   const onValidate = useCallback(
     (lead: Lead, validated: boolean) => setValidation({ id: lead.id, validated }),
     [setValidation],
@@ -82,6 +97,7 @@ export function LeadWorkspace({
     onCloseWon: setClosingLead,
     onReassign: setReassignLead,
     onDelete: setDeleteLead,
+    onCheckContacts,
   };
 
   // The comment panel follows the cached lead so its permissions stay fresh.

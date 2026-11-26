@@ -264,10 +264,9 @@ model Lead {
 
 /// One phone number or e-mail address of a lead.
 ///
-/// A table of its own rather than an array on the lead, for one reason: the
-/// unique index below. It is what makes "a duplicate lead must never exist"
-/// true even when two people save the same number at the same instant —
-/// a check in the code alone cannot promise that.
+/// A table of its own rather than an array on the lead so the duplicate
+/// check is one indexed lookup. Not unique: one person can own two
+/// businesses, so two leads may share a contact after a warning (spec §7.5).
 model LeadContact {
   id         String      @id @default(uuid())
   leadId     String
@@ -280,7 +279,7 @@ model LeadContact {
   /// Display order within its kind.
   position   Int         @default(0)
 
-  @@unique([kind, normalized])
+  @@index([kind, normalized])
   @@index([leadId])
 }
 

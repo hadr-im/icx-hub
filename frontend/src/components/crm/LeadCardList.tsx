@@ -78,6 +78,7 @@ function LeadCard({
   onCloseWon,
   onReassign,
   onDelete,
+  onCheckContacts,
 }: { lead: Lead; showProduct: boolean } & LeadTableHandlers) {
   const canEdit = lead.permissions.canEdit;
   const canTrack = canEdit && lead.validated;
@@ -191,6 +192,7 @@ function LeadCard({
           values={lead.phones}
           disabled={!canEdit}
           onChange={(phones) => onUpdate(lead, { phones })}
+          checkShared={(v) => onCheckContacts(lead, 'phone', v)}
         />
         <ContactRows
           label="Emails"
@@ -198,6 +200,7 @@ function LeadCard({
           values={lead.emails}
           disabled={!canEdit}
           onChange={(emails) => onUpdate(lead, { emails })}
+          checkShared={(v) => onCheckContacts(lead, 'email', v)}
         />
       </CardSection>
 
@@ -337,15 +340,22 @@ function ContactRows({
   values,
   disabled,
   onChange,
+  checkShared,
 }: {
   label: string;
   kind: 'phone' | 'email';
   values: string[];
   disabled: boolean;
   onChange: (values: string[]) => void;
+  checkShared: (values: string[]) => Promise<string[]>;
 }) {
   if (!values.length) {
-    return <CardInfoRow label={label} value={<MultiValueCell kind={kind} values={values} disabled={disabled} onChange={onChange} />} />;
+    return (
+      <CardInfoRow
+        label={label}
+        value={<MultiValueCell kind={kind} values={values} disabled={disabled} onChange={onChange} checkShared={checkShared} />}
+      />
+    );
   }
   return (
     <>
@@ -356,7 +366,7 @@ function ContactRows({
           copyValue={v}
           // The next number sits under the first, no divider between them.
           className={i > 0 ? 'border-t-0! pt-0' : undefined}
-          value={<MultiValueCell kind={kind} values={values} only={i} disabled={disabled} onChange={onChange} />}
+          value={<MultiValueCell kind={kind} values={values} only={i} disabled={disabled} onChange={onChange} checkShared={checkShared} />}
         />
       ))}
     </>

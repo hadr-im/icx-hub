@@ -129,12 +129,14 @@ export interface SimilarLead {
   leadId: string;
   customerName: string;
   departmentCode: DepartmentCode;
+  ownerId: string;
   ownerName: string;
   identical: boolean;
 }
 
 export interface DuplicateCheckResult {
-  blocked: ContactConflict[];
+  // Leads sharing a phone or email: a warning, the save may go ahead.
+  contacts: ContactConflict[];
   similar: SimilarLead[];
 }
 

@@ -208,11 +208,25 @@ interface MultiValueCellProps {
   // Show just this one value (phone cards list each on its own row); the
   // editor still opens on the whole list.
   only?: number;
+  /*
+    Given the newly added values, says which other leads already have them,
+    as warning lines. Shown before saving, then "Save anyway": one person can
+    own two businesses with the same contacts (spec §7.5).
+  */
+  checkShared?: (added: string[]) => Promise<string[]>;
 }
 
-export function MultiValueCell({ values, kind, onChange, disabled, only }: MultiValueCellProps) {
+export function MultiValueCell({ values, kind, onChange, disabled, only, checkShared }: MultiValueCellProps) {
   const [open, setOpen] = useState(false);
-  const [drafts, setDrafts] = useState<string[]>(values);
+  const [drafts, setDraftsRaw] = useState<string[]>(values);
+  const [warnings, setWarnings] = useState<string[] | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  // Any edit makes an earlier warning stale.
+  const setDrafts: typeof setDraftsRaw = (next) => {
+    setDraftsRaw(next);
+    setWarnings(null);
+  };
 
   // Each opening starts from what is saved, not from an abandoned edit.
   function toggle(next: boolean) {
@@ -236,10 +250,27 @@ export function MultiValueCell({ values, kind, onChange, disabled, only }: Multi
   const filled = drafts.map((d) => d.trim()).filter(Boolean);
   const canSave = errors.every((e) => !e);
 
-  function save() {
-    if (!canSave) return;
+  async function save() {
+    if (!canSave || checking) return;
+    const changed = filled.join('\n') !== values.join('\n');
+    const added = filled.filter((v) => !values.includes(v));
+    // First Save with new values: look for other leads holding them.
+    if (changed && added.length && checkShared && !warnings) {
+      setChecking(true);
+      try {
+        const found = await checkShared(added);
+        if (found.length) {
+          setWarnings(found);
+          return;
+        }
+      } catch {
+        // The check is advice; if it fails, the save still goes ahead.
+      } finally {
+        setChecking(false);
+      }
+    }
     setOpen(false);
-    if (filled.join('\n') !== values.join('\n')) onChange(filled);
+    if (changed) onChange(filled);
   }
 
   return (
@@ -278,6 +309,9 @@ export function MultiValueCell({ values, kind, onChange, disabled, only }: Multi
             {errors[i] && <p className="text-[11px] text-destructive">{errors[i]}</p>}
           </div>
         ))}
+        {warnings?.map((w) => (
+          <p key={w} className="text-[11px] text-amber-700">{w}</p>
+        ))}
         <div className="flex items-center justify-between pt-1">
           <Button
             type="button"
@@ -289,8 +323,8 @@ export function MultiValueCell({ values, kind, onChange, disabled, only }: Multi
           >
             <Plus size={13} /> Add another
           </Button>
-          <Button type="button" size="sm" className="h-7 text-xs" onClick={save} disabled={!canSave}>
-            Save
+          <Button type="button" size="sm" className="h-7 text-xs" onClick={save} disabled={!canSave || checking}>
+            {warnings ? 'Save anyway' : 'Save'}
           </Button>
         </div>
       </PopoverContent>

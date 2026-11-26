@@ -75,8 +75,8 @@ router.get('/department/:code/owners', authMiddleware, LeadController.listOwners
  *     tags: [Leads]
  *     summary: What the Add dialog asks before saving
  *     description: |
- *       `blocked` — leads already holding one of these phones or emails (the save would be refused).
- *       `similar` — leads with the same or a close name (a warning only).
+ *       `contacts` — leads already holding one of these phones or emails (a warning: the save may go ahead).
+ *       `similar` — leads with the same or a close name (a warning too).
  *     security: [{ bearerAuth: [] }]
  */
 router.post('/duplicate-check', authMiddleware, validateDto(DuplicateCheckDto), LeadController.checkDuplicates);

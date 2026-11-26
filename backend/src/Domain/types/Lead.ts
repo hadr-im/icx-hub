@@ -64,6 +64,7 @@ export interface SimilarLead {
   leadId: string;
   customerName: string;
   departmentCode: DepartmentCode;
+  ownerId: string;
   ownerName: string;
   identical: boolean;
 }

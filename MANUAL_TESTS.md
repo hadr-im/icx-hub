@@ -446,3 +446,11 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 - [ ] As amira, add a lead with her own phone 98 111 222 → "This lead already exists in your CRM."
 - [ ] As yasmine, same phone → "This lead belongs to Amira Haddad in IGV Department."
 - [ ] Same messages when adding the number to an existing lead from the table
+
+## Shared contacts: warn, then allow
+
+- [ ] As yasmine, add a lead with phone 98 111 222 (Amira's) → amber line "This lead belongs to Amira Haddad in IGV Department." and the button becomes "Add anyway"; clicking it saves the lead
+- [ ] As amira, same phone → "This lead already exists in your CRM." → Add anyway works
+- [ ] Name close to an existing lead → one plain line "A similar lead, “…”, belongs to … in … Department." (no box) → Add anyway
+- [ ] Editing any field after a warning clears it and the button goes back to "Add lead"
+- [ ] Table / phone card: add another lead's number in the phone editor → amber line + "Save anyway"; Save anyway saves it

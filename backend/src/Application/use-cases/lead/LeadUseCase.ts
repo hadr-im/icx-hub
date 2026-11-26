@@ -53,9 +53,10 @@ export interface LeadPageResponse {
 }
 
 export interface DuplicateCheckResult {
-  // A phone or email another lead already holds: the save will be refused.
-  blocked: ContactConflict[];
-  // Same or close name, no shared contact: a warning, the save may go ahead.
+  // Leads already holding one of these phones or emails. A warning: one
+  // person can own two businesses, so the save may still go ahead.
+  contacts: ContactConflict[];
+  // Same or close name, no shared contact: also a warning.
   similar: SimilarLead[];
 }
 
@@ -87,10 +88,8 @@ export class LeadUseCase {
     const department = viewer.departmentCode!;
     const product = this.productFor(department, dto.product);
     const { phones, emails } = this.prepareContacts(dto.phones ?? [], dto.emails ?? []);
-    await this.assertNoContactConflicts(caller.id, phones, emails);
 
-    try {
-      const record = await this.leads.create({
+    const record = await this.leads.create({
         departmentId: caller.departmentId!,
         ownerId: caller.id,
         customerName: dto.customerName.trim(),
@@ -98,22 +97,19 @@ export class LeadUseCase {
         field: dto.field,
         product,
         address: this.cleanText(dto.address),
-        phones,
-        emails,
-      });
-      return LeadMapper.toResponse(record, viewer);
-    } catch (err) {
-      throw await this.translateContactRace(caller.id, err, phones, emails);
-    }
+      phones,
+      emails,
+    });
+    return LeadMapper.toResponse(record, viewer);
   }
 
   /*
     What the Add dialog asks before saving (spec §7.5).
 
     Exposes the department and owner of a lead the caller may not otherwise
-    see. That is deliberate: "this lead already exists in IGV, owned by
-    Amira" is the message the spec asks for, and without it a member has no
-    way to find out whose customer they have just phoned.
+    see. That is deliberate: "this lead belongs to Amira in IGV Department"
+    is the message the spec asks for, and without it a member has no way to
+    find out whose customer they have just phoned.
   */
   async checkDuplicates(caller: LeadCaller, dto: DuplicateCheckDto): Promise<DuplicateCheckResult> {
     const viewer = await this.viewer(caller);
@@ -125,7 +121,7 @@ export class LeadUseCase {
     const emails = (dto.emails ?? []).filter((e) => e.trim()).map(normalizeEmail);
     const key = dto.customerName ? nameKey(dto.customerName) : '';
 
-    const [blocked, similar] = await Promise.all([
+    const [contacts, similar] = await Promise.all([
       phones.length || emails.length
         ? this.leads.findContactConflicts(phones, emails, dto.excludeLeadId)
         : Promise.resolve([]),
@@ -134,10 +130,10 @@ export class LeadUseCase {
         : Promise.resolve([]),
     ]);
 
-    // A lead that shares a contact is already a block; listing it again as
+    // A lead that shares a contact is already listed; naming it again as
     // "similar" would only repeat it.
-    const blockedIds = new Set(blocked.map((b) => b.leadId));
-    return { blocked, similar: similar.filter((s) => !blockedIds.has(s.leadId)) };
+    const sharing = new Set(contacts.map((c) => c.leadId));
+    return { contacts, similar: similar.filter((s) => !sharing.has(s.leadId)) };
   }
 
   // ─── Reading ──────────────────────────────────────────────────────────────
@@ -231,18 +227,14 @@ export class LeadUseCase {
 
     const changes: LeadChanges = {};
     this.applyIdentity(lead, dto, changes);
-    await this.applyContacts(lead, dto, changes);
+    this.applyContacts(lead, dto, changes);
     this.applyTracking(lead, dto, changes);
     this.assertOpeningsForClosedWon(lead, changes);
 
     if (Object.keys(changes).length === 0) return LeadMapper.toResponse(lead, viewer);
 
-    try {
-      const updated = await this.leads.update(id, changes);
-      return LeadMapper.toResponse(updated, viewer);
-    } catch (err) {
-      throw await this.translateContactRace(viewer.id, err, changes.phones ?? [], changes.emails ?? [], id);
-    }
+    const updated = await this.leads.update(id, changes);
+    return LeadMapper.toResponse(updated, viewer);
   }
 
   /*
@@ -383,15 +375,13 @@ export class LeadUseCase {
     that a lead keeps at least one way to reach it is checked on the result,
     so removing the last phone is fine as long as an email remains.
   */
-  private async applyContacts(lead: LeadRecord, dto: UpdateLeadDto, changes: LeadChanges): Promise<void> {
+  private applyContacts(lead: LeadRecord, dto: UpdateLeadDto, changes: LeadChanges): void {
     if (dto.phones === undefined && dto.emails === undefined) return;
 
     const { phones, emails } = this.prepareContacts(
       dto.phones ?? lead.phones,
       dto.emails ?? lead.emails,
     );
-    // Only the owner edits, so they are the one adding these.
-    await this.assertNoContactConflicts(lead.owner.id, phones, emails, lead.id);
 
     if (dto.phones !== undefined) changes.phones = phones;
     if (dto.emails !== undefined) changes.emails = emails;
@@ -554,54 +544,6 @@ export class LeadUseCase {
   private dedupe(contacts: ContactInput[]): ContactInput[] {
     const seen = new Set<string>();
     return contacts.filter((c) => (seen.has(c.normalized) ? false : (seen.add(c.normalized), true)));
-  }
-
-  private async assertNoContactConflicts(
-    actorId: string,
-    phones: ContactInput[],
-    emails: ContactInput[],
-    excludeLeadId?: string,
-  ): Promise<void> {
-    const conflicts = await this.leads.findContactConflicts(
-      phones.map((p) => p.normalized),
-      emails.map((e) => e.normalized),
-      excludeLeadId,
-    );
-    if (conflicts.length > 0) throw this.duplicateError(conflicts[0]!, actorId);
-  }
-
-  // Spec §7.5's wording; "your CRM" when the lead is the person's own.
-  private duplicateError(c: ContactConflict, actorId: string): AppError {
-    return new AppError(
-      c.ownerId === actorId
-        ? 'This lead already exists in your CRM.'
-        : `This lead belongs to ${c.ownerName} in ${c.departmentCode} Department.`,
-      409,
-    );
-  }
-
-  /*
-    Two people saving the same number at the same instant both pass the
-    check above; the unique index lets only one through. The loser gets the
-    same message the check would have given them, looked up again now that
-    the winner's row exists.
-  */
-  private async translateContactRace(
-    actorId: string,
-    err: unknown,
-    phones: ContactInput[],
-    emails: ContactInput[],
-    excludeLeadId?: string,
-  ): Promise<unknown> {
-    if ((err as { code?: string })?.code !== 'P2002') return err;
-    const conflicts = await this.leads.findContactConflicts(
-      phones.map((p) => p.normalized),
-      emails.map((e) => e.normalized),
-      excludeLeadId,
-    );
-    return conflicts[0]
-      ? this.duplicateError(conflicts[0], actorId)
-      : new AppError('This lead already exists.', 409);
   }
 
   private cleanText(value: string | null | undefined): string | null {

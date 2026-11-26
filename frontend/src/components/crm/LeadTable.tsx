@@ -53,6 +53,8 @@ export interface LeadTableHandlers {
   onReassign: (lead: Lead) => void;
   // Wrong department: the owner deletes it while unvalidated (spec §7.6).
   onDelete: (lead: Lead) => void;
+  // Other leads already holding these phones/emails, as warning lines (spec §7.5).
+  onCheckContacts: (lead: Lead, kind: 'phone' | 'email', values: string[]) => Promise<string[]>;
 }
 
 interface LeadTableProps extends LeadTableHandlers {
@@ -248,6 +250,7 @@ function buildColumns(h: LeadTableHandlers, showProduct: boolean, showOwner: boo
           values={row.original.phones}
           disabled={!row.original.permissions.canEdit}
           onChange={(phones) => onUpdate(row.original, { phones })}
+          checkShared={(v) => h.onCheckContacts(row.original, 'phone', v)}
         />
       ),
       meta: { minWidth: 160 },
@@ -261,6 +264,7 @@ function buildColumns(h: LeadTableHandlers, showProduct: boolean, showOwner: boo
           values={row.original.emails}
           disabled={!row.original.permissions.canEdit}
           onChange={(emails) => onUpdate(row.original, { emails })}
+          checkShared={(v) => h.onCheckContacts(row.original, 'email', v)}
         />
       ),
       meta: { minWidth: 190 },
@@ -515,15 +519,16 @@ export function LeadTable({
   onCloseWon,
   onReassign,
   onDelete,
+  onCheckContacts,
 }: LeadTableProps) {
   const columns = useMemo(
     () =>
       buildColumns(
-        { onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete },
+        { onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete, onCheckContacts },
         showProduct,
         showOwner,
       ),
-    [onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete, showProduct, showOwner],
+    [onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete, onCheckContacts, showProduct, showOwner],
   );
   const STICKY_OFFSET = stickyOffsets(showOwner);
 

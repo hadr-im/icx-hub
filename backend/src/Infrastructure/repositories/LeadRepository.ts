@@ -169,9 +169,9 @@ export class LeadRepository implements ILeadRepository {
     const pattern = `%${key.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
 
     const rows = await this.db.$queryRaw<
-      { id: string; customerName: string; code: string; ownerName: string; identical: boolean }[]
+      { id: string; customerName: string; code: string; ownerId: string; ownerName: string; identical: boolean }[]
     >`
-      SELECT l."id", l."customerName", d."code", u."fullName" AS "ownerName",
+      SELECT l."id", l."customerName", d."code", u."id" AS "ownerId", u."fullName" AS "ownerName",
              (l."nameKey" = ${key}) AS "identical"
       FROM "Lead" l
       JOIN "Department" d ON d."id" = l."departmentId"
@@ -191,6 +191,7 @@ export class LeadRepository implements ILeadRepository {
       leadId: r.id,
       customerName: r.customerName,
       departmentCode: r.code as DepartmentCode,
+      ownerId: r.ownerId,
       ownerName: r.ownerName,
       identical: r.identical,
     }));

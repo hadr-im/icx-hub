@@ -4,13 +4,13 @@
   Required: customer name, field, at least one phone or email, and for IGT the
   product. Before saving, the lead is checked against every lead in the app
   (spec §7.5):
-    - a phone or email another lead holds blocks the save, and says whose it is;
-    - a same or similar name only warns, listing the matches, with
-      "Continue anyway".
+    - a phone or email another lead holds, or a same or similar name, shows
+      one plain line per lead saying whose it is, then "Add anyway" (one
+      person can own two businesses with the same contacts).
 */
 
 import { useState } from 'react';
-import { AlertTriangle, Loader2, Plus, X } from 'lucide-react';
+import { Loader2, Plus, X } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -26,10 +26,11 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCreateLead, useDuplicateCheck } from '@/hooks/useLeads';
 import { useAuth } from '@/hooks/useAuth';
+import { duplicateWarnings } from '@/lib/duplicateWarnings';
 import { ADDRESSES, contactErrors, IGT_PRODUCTS, LEAD_FIELDS } from '@/lib/leadOptions';
 import { DEPARTMENT_BRAND, type DepartmentCode } from '@/lib/departmentBrand';
 import { ProductPill } from './cells/LeadCells';
-import type { ContactConflict, LeadField, LeadProduct, SimilarLead } from '@/types/lead';
+import type { LeadField, LeadProduct } from '@/types/lead';
 import { cn } from '@/lib/utils';
 
 interface AddLeadDialogProps {
@@ -49,17 +50,11 @@ interface FormState {
 
 const EMPTY: FormState = { customerName: '', field: '', product: '', address: '', phones: [''], emails: [''] };
 
-function blockedMessage(c: ContactConflict, myId: string | undefined) {
-  // One plain line: your own lead, or whose and where.
-  if (c.ownerId === myId) return 'This lead already exists in your CRM.';
-  return `This lead belongs to ${c.ownerName} in ${c.departmentCode} Department.`;
-}
-
 export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps) {
   const { user } = useAuth();
   const [form, setForm] = useState<FormState>(EMPTY);
-  const [blocked, setBlocked] = useState<ContactConflict | null>(null);
-  const [similar, setSimilar] = useState<SimilarLead[] | null>(null);
+  // What the duplicate check found; set means "Add anyway" is next.
+  const [warnings, setWarnings] = useState<string[] | null>(null);
   const [showErrors, setShowErrors] = useState(false);
 
   const isIgt = department === 'IGT';
@@ -68,8 +63,7 @@ export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps)
 
   function close() {
     setForm(EMPTY);
-    setBlocked(null);
-    setSimilar(null);
+    setWarnings(null);
     setShowErrors(false);
     onClose();
   }
@@ -77,8 +71,7 @@ export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps)
   // Any edit makes an earlier check stale.
   function patch(next: Partial<FormState>) {
     setForm((f) => ({ ...f, ...next }));
-    setBlocked(null);
-    setSimilar(null);
+    setWarnings(null);
   }
 
   const phones = form.phones.map((p) => p.trim()).filter(Boolean);
@@ -104,16 +97,7 @@ export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps)
         phones,
         emails,
       },
-      {
-        onSuccess: close,
-        // Someone saved the same number a moment ago: show it as a block.
-        onError: async (err) => {
-          if ((err as { response?: { status?: number } }).response?.status !== 409) return;
-          const result = await check({ phones, emails });
-          setSimilar(null);
-          if (result.blocked[0]) setBlocked(result.blocked[0]);
-        },
-      },
+      { onSuccess: close },
     );
   }
 
@@ -121,12 +105,9 @@ export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps)
     setShowErrors(true);
     if (!valid) return;
     const result = await check({ customerName: form.customerName.trim(), phones, emails });
-    if (result.blocked.length) {
-      setBlocked(result.blocked[0]!);
-      return;
-    }
-    if (result.similar.length) {
-      setSimilar(result.similar);
+    const found = duplicateWarnings(result, user?.id);
+    if (found.length) {
+      setWarnings(found);
       return;
     }
     save();
@@ -220,44 +201,23 @@ export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps)
           />
           {showErrors && errors.contacts && <p className="-mt-1 text-xs text-destructive">{errors.contacts}</p>}
 
-          {blocked && (
-            <p className="-mt-1 text-xs text-destructive">{blockedMessage(blocked, user?.id)}</p>
-          )}
-
-          {similar && (
-            <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2.5 text-xs">
-              <p className="flex items-center gap-1.5 font-semibold text-amber-700">
-                <AlertTriangle size={14} /> A lead with a similar name already exists
-              </p>
-              <ul className="mt-1.5 space-y-1">
-                {similar.map((s) => (
-                  <li key={s.leadId} className="flex items-center justify-between gap-2">
-                    <span className="truncate font-medium text-foreground">{s.customerName}</span>
-                    <span className="shrink-0 text-muted-foreground">
-                      {s.departmentCode} · {s.ownerName}
-                      {s.identical && ' · same name'}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-1.5 text-muted-foreground">
-                None of the phones or emails match, so this may be a different customer.
-              </p>
-            </div>
-          )}
+          {/* Plain lines; "Add anyway" below goes ahead. */}
+          {warnings?.map((w) => (
+            <p key={w} className="-mt-1 text-xs text-amber-700">{w}</p>
+          ))}
         </div>
 
         <DialogFooter>
           <Button variant="ghost" onClick={close} disabled={busy}>
             Cancel
           </Button>
-          {similar ? (
+          {warnings ? (
             <Button onClick={save} disabled={busy}>
               {isSaving && <Loader2 className="animate-spin" />}
-              Continue anyway
+              Add anyway
             </Button>
           ) : (
-            <Button onClick={submit} disabled={busy || !!blocked}>
+            <Button onClick={submit} disabled={busy}>
               {busy && <Loader2 className="animate-spin" />}
               Add lead
             </Button>
