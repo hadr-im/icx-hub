@@ -37,10 +37,13 @@ export interface LeadChanges {
   emails?: ContactInput[];
 
   status?: LeadStatus;
+  statusChangedAt?: Date;
   firstContactAt?: Date;
   coldCall?: boolean;
   coldEmail?: boolean;
+  coldEmailAt?: Date | null;
   linkedin?: boolean;
+  linkedinAt?: Date | null;
   meetingDates?: Date[];
   meetingsOutput?: string | null;
   importantNote?: ImportantNote | null;

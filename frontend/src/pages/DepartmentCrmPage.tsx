@@ -15,14 +15,9 @@ import { Button } from '@/components/ui/button';
 import { LeadFilters } from '@/components/crm/LeadFilters';
 import { LeadWorkspace } from '@/components/crm/LeadWorkspace';
 import { ReassignDialog } from '@/components/crm/LeadDialogs';
-import { MemberPicker, type PickerMember } from '@/components/team/MemberPicker';
-import {
-  useDepartmentLeads,
-  useLeadOwners,
-  useReassignLead,
-  useWaitingCount,
-} from '@/hooks/useLeads';
-import { useDepartmentMembers } from '@/hooks/useDepartmentMembers';
+import { MemberPicker } from '@/components/team/MemberPicker';
+import { useDepartmentLeads, useLeadOwners, useReassignLead, useWaitingCount } from '@/hooks/useLeads';
+import { useTeamPickerMembers } from '@/hooks/useTeamPickerMembers';
 import { useAuth } from '@/hooks/useAuth';
 import { canSwitchDepartment } from '@/types/auth';
 import { codeFromDepartmentId, DEPARTMENT_BRAND, type DepartmentCode } from '@/lib/departmentBrand';
@@ -100,36 +95,13 @@ function useToggleWaiting(active: boolean) {
 
 // ─── Team CRM (TL, VP, LCP, Admin) ─────────────────────────────────────────
 
-const POSITION: Record<string, string> = { VP: 'VP', TEAM_LEADER: 'TL', MEMBER: 'Member' };
-const ORDER: Record<string, number> = { VP: 0, TEAM_LEADER: 1, MEMBER: 2 };
-
 function TeamCrm({ code }: { code: DepartmentCode }) {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const brand = DEPARTMENT_BRAND[code];
   const lower = code.toLowerCase();
 
-  const { data: active = [], isLoading: membersLoading } = useDepartmentMembers(`dpt-${lower}`);
-  const { data: owners = [] } = useLeadOwners(lower);
-
-  /*
-    Who is offered (as asked): the LCP and Admin see the VP, the team leaders
-    and the members; a VP and a TL see the team leaders and the members. The
-    viewer never sees themselves — their own leads are My CRM. Anyone who has
-    left but still owns leads is listed last, so their leads can be found and
-    handed on.
-  */
-  const lcWide = canSwitchDepartment(user?.role);
-  const roles = lcWide ? ['VP', 'TEAM_LEADER', 'MEMBER'] : ['TEAM_LEADER', 'MEMBER'];
-  const members: PickerMember[] = [
-    ...active
-      .filter((m) => roles.includes(m.role) && m.id !== user?.id)
-      .sort((a, b) => (ORDER[a.role] ?? 9) - (ORDER[b.role] ?? 9) || a.fullName.localeCompare(b.fullName))
-      .map((m) => ({ id: m.id, fullName: m.fullName, position: POSITION[m.role] ?? m.role })),
-    ...owners
-      .filter((o) => o.isDisabled)
-      .map((o) => ({ id: o.id, fullName: o.fullName, position: '', left: true })),
-  ];
+  const { members, owners, isLoading: membersLoading } = useTeamPickerMembers(code);
 
   const selectedId = params.get('member');
   const selected = members.find((m) => m.id === selectedId) ?? null;

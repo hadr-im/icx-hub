@@ -3,6 +3,7 @@ import authRoutes from './auth.routes';
 import usersRoutes from './users.routes';
 import departmentsRoutes from './departments.routes';
 import leadsRoutes from './leads.routes';
+import dashboardRoutes from './dashboard.routes';
 
 const router = Router();
 
@@ -12,5 +13,6 @@ router.use('/auth', authRoutes);
 router.use('/users', usersRoutes);
 router.use('/departments', departmentsRoutes);
 router.use('/leads', leadsRoutes);
+router.use('/dashboard', dashboardRoutes);
 
 export default router;

@@ -409,7 +409,10 @@ export class LeadUseCase {
       );
     }
 
-    if (dto.status !== undefined && dto.status !== lead.status) changes.status = dto.status;
+    if (dto.status !== undefined && dto.status !== lead.status) {
+      changes.status = dto.status;
+      changes.statusChangedAt = new Date();
+    }
 
     /*
       The cold call is one-way, and it is the one thing that dates the first
@@ -421,8 +424,15 @@ export class LeadUseCase {
       changes.coldCall = true;
       if (!lead.firstContactAt) changes.firstContactAt = new Date();
     }
-    if (dto.coldEmail !== undefined && dto.coldEmail !== lead.coldEmail) changes.coldEmail = dto.coldEmail;
-    if (dto.linkedin !== undefined && dto.linkedin !== lead.linkedin) changes.linkedin = dto.linkedin;
+    // Dated for the dashboards; unticking takes the date away with it.
+    if (dto.coldEmail !== undefined && dto.coldEmail !== lead.coldEmail) {
+      changes.coldEmail = dto.coldEmail;
+      changes.coldEmailAt = dto.coldEmail ? new Date() : null;
+    }
+    if (dto.linkedin !== undefined && dto.linkedin !== lead.linkedin) {
+      changes.linkedin = dto.linkedin;
+      changes.linkedinAt = dto.linkedin ? new Date() : null;
+    }
 
     if (dto.meetingDates !== undefined) changes.meetingDates = this.cleanMeetingDates(dto.meetingDates);
     if (dto.meetingsOutput !== undefined) changes.meetingsOutput = this.cleanText(dto.meetingsOutput);

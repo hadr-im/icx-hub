@@ -221,12 +221,18 @@ model Lead {
 
   // ── Tracking: locked until validated ──
   status         LeadStatus     @default(STRANGER)
+  /// When the status last changed; dates "signed in this period" etc.
+  statusChangedAt DateTime?
   /// Set by the first cold call and never moved again (spec §7.2).
   firstContactAt DateTime?
   /// One-way: once true, never false again.
   coldCall       Boolean        @default(false)
   coldEmail      Boolean        @default(false)
+  /// When Cold Email was ticked; cleared if unticked. Dashboards only.
+  coldEmailAt    DateTime?
   linkedin       Boolean        @default(false)
+  /// When LinkedIn was ticked; cleared if unticked. Dashboards only.
+  linkedinAt     DateTime?
   /// The number of meetings is the length of this list, so the two can
   /// never disagree.
   meetingDates   DateTime[]

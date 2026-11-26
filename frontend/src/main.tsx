@@ -30,6 +30,10 @@ const ApprovalsPage          = lazy(() => import('./pages/ApprovalsPage.tsx'))
 const MembersPage            = lazy(() => import('./pages/MembersPage.tsx'))
 const MyCrmPage              = lazy(() => import('./pages/MyCrmPage.tsx'))
 const DepartmentCrmPage      = lazy(() => import('./pages/DepartmentCrmPage.tsx'))
+const MyDashboardPage        = lazy(() => import('./pages/MyDashboardPage.tsx'))
+const TeamDashboardPage      = lazy(() => import('./pages/TeamDashboardPage.tsx'))
+const GlobalDashboardPage    = lazy(() => import('./pages/GlobalDashboardPage.tsx'))
+const BdDashboardPage        = lazy(() => import('./pages/BdDashboardPage.tsx'))
 // Delivered by later build steps (spec §14); the routes are real already.
 const ComingSoonPage         = lazy(() => import('./pages/ComingSoonPage.tsx'))
 
@@ -117,7 +121,7 @@ createRoot(document.getElementById('root')!).render(
                 */}
                 <Route element={<RoleRoute allowed={['MEMBER', 'TEAM_LEADER', 'VP']} />}>
                   <Route path="/crm"       element={<MyCrmPage />} />
-                  <Route path="/dashboard" element={<ComingSoonPage title="My Dashboard" subtitle="Your own figures" step="step 4" />} />
+                  <Route path="/dashboard" element={<MyDashboardPage />} />
                 </Route>
 
                 {/*
@@ -127,14 +131,14 @@ createRoot(document.getElementById('root')!).render(
                   may see which department is decided by the server, not here.
                 */}
                 <Route path="/crm/:code" element={<DepartmentCrmPage />} />
-                <Route path="/bd/dashboard" element={<ComingSoonPage title="BD Dashboard" subtitle="Leads awaiting validation, and how they move" step="step 4" />} />
+                <Route path="/bd/dashboard" element={<BdDashboardPage />} />
 
                 <Route element={<RoleRoute allowed={['TEAM_LEADER', 'VP', 'LCP', 'ADMIN']} />}>
-                  <Route path="/team/dashboard" element={<ComingSoonPage title="Team Dashboard" subtitle="The department's figures" step="step 4" />} />
+                  <Route path="/team/dashboard" element={<TeamDashboardPage />} />
                 </Route>
 
                 <Route element={<RoleRoute allowed={['VP', 'LCP', 'ADMIN']} />}>
-                  <Route path="/global-dashboard" element={<ComingSoonPage title="Global Dashboard" subtitle="Department-wide performance" step="step 4" />} />
+                  <Route path="/global-dashboard" element={<GlobalDashboardPage />} />
                   <Route path="/approvals"        element={<ApprovalsPage />} />
                   <Route path="/members"          element={<MembersPage />} />
                 </Route>

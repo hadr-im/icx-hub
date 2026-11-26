@@ -19,6 +19,8 @@ import { SignupOptionsUseCase } from '../Application/use-cases/user/SignupOption
 import { DepartmentUseCase } from '../Application/use-cases/department/DepartmentUseCase';
 import { LeadRepository } from './repositories/LeadRepository';
 import { LeadUseCase } from '../Application/use-cases/lead/LeadUseCase';
+import { DashboardRepository } from './repositories/DashboardRepository';
+import { DashboardUseCase } from '../Application/use-cases/dashboard/DashboardUseCase';
 
 // ── Infrastructure ───────────────────────────────────────────────────────────
 const authRepository = new AuthRepository();
@@ -26,6 +28,7 @@ const bcryptService = new BcryptService();
 const jwtService = new JwtService();
 const mailService = new MailService();
 const leadRepository = new LeadRepository();
+const dashboardRepository = new DashboardRepository();
 
 // ── Auth ─────────────────────────────────────────────────────────────────────
 export const authUseCase = new AuthUseCase(authRepository, bcryptService, jwtService, mailService);
@@ -43,5 +46,8 @@ export const departmentUseCase = new DepartmentUseCase(authRepository);
 
 // ── CRM ──────────────────────────────────────────────────────────────────────
 export const leadUseCase = new LeadUseCase(leadRepository, authRepository);
+
+// ── Dashboards ───────────────────────────────────────────────────────────────
+export const dashboardUseCase = new DashboardUseCase(dashboardRepository, authRepository);
 
 export { jwtService };

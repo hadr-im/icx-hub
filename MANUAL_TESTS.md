@@ -207,3 +207,62 @@ a BD manager, and the LCP. To test reassignment, disable a member from
       department) without the "already exists" block
 - [ ] Nobody else (TL, VP, BD) gets a bin icon on someone else's lead
 - [ ] Mobile: **Delete** sits in the card's bottom bar for the same leads
+
+---
+
+## Step 4: dashboards
+
+Best with a few leads in different states (some validated, cold calls,
+meetings, a Closed won with openings, a Rejected one).
+
+> After this update, **restart the API** (`npm run dev` in `backend/`): new
+> columns were added to the database.
+
+### Every dashboard
+- [ ] **Period** dropdown top right: All time, Today, Yesterday, This week,
+      This month, Last month, Last 3 months; a small spinner shows while
+      figures refresh
+- [ ] Six tiles: Leads (*Leads added* in a period), Cold calls, Meetings,
+      Signed, Closed won (with the number of openings under it), Waiting
+      validation (marked *now*: it never changes with the period)
+- [ ] **Sales Funnel** All time: All leads ≥ Contacted ≥ Interested ≥ Signed
+- [ ] In a period it becomes **Activity in this period** (Added, First contact,
+      Interested, Signed) and bars may go up as well as down
+- [ ] **Conversion Rates**: contact, interest and signing rates; in a period a
+      note says they can pass 100%
+- [ ] **Virtual Sales**: cold calls, cold emails, LinkedIn counts
+- [ ] **Status** and **Closings** rings, colours matching the CRM pills
+      (Signed green, Rejected rose, Closed won green…)
+- [ ] **Fields** and **Addresses** rings
+- [ ] Editing a lead in the CRM (e.g. ticking Cold Call) shows up on the
+      dashboard when you go back to it
+
+### My Dashboard (member, TL, VP)
+- [ ] Only your own leads
+- [ ] Tick **Cold Email** today, then pick **Today**: Virtual Sales shows it;
+      untick it and it's gone again
+
+### Team Dashboard (TL, VP, LCP, Admin)
+- [ ] Opens on **the whole team** (the whole department)
+- [ ] **View stats for:** the same list as Team CRM; picking someone shows
+      only their figures and the title becomes "<Name>'s Dashboard"
+- [ ] ✕ next to the dropdown goes back to the whole team
+
+### Global Dashboard (VP, LCP, Admin)
+- [ ] Department-wide figures plus a **Member Leaderboard**, ranked by Cold
+      calls by default; the dropdown switches to Meetings, Signed, Closed won,
+      Openings, Leads
+- [ ] A member who left shows as "(left)" in the leaderboard tooltip
+- [ ] **LCP / Admin:** switching department in the sidebar changes the figures;
+      choosing BD sends you to the BD dashboard
+
+### BD Dashboard (BD, LCP, Admin)
+- [ ] **Both / IGV / IGT** switch narrows everything
+- [ ] Tiles: Waiting · IGV and Waiting · IGT (now), Validated, Signed,
+      Closed won
+- [ ] **Validated per department** and **Validated per member** (who
+      validated: BD managers, VPs, LCP)
+- [ ] In a period, "Validated" counts validations made in it
+- [ ] Un-validating a lead removes it from the validated counts
+- [ ] Status and Closings rings for the leads in scope
+- [ ] An IGV/IGT member, TL or VP typing /bd/dashboard is sent back home
