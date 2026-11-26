@@ -5,7 +5,7 @@
 // The country, LC and project lists come from the department's own rows,
 // so every choice finds someone.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FilterSelect } from '@/components/filters/FilterSelect';
 import { FilterBar } from '@/components/filters/FilterBar';
@@ -13,7 +13,7 @@ import { DateRangeFilter } from '@/components/filters/DateRangeFilter';
 import { useApplicationFilterOptions } from '@/hooks/useApplications';
 import type { ApplicationFilters as Filters } from '@/types/application';
 
-const KEYS = ['search', 'status', 'product', 'project', 'country', 'lc', 'approvedFrom', 'approvedTo'];
+const KEYS = ['search', 'status', 'product', 'project', 'country', 'lc', 'approvedFrom', 'approvedTo', 'appliedFrom', 'appliedTo'];
 const IGT_PRODUCTS = [
   { value: 'GTA', label: 'GTa' },
   { value: 'GTE', label: 'GTe' },
@@ -27,9 +27,11 @@ interface Props {
   page: 'applicants' | 'approved';
   statuses: { value: string; label: string }[];
   onFiltersChange: (f: Filters) => void;
+  // Page buttons at the right end of the search row.
+  actions?: ReactNode;
 }
 
-export function ApplicationFilters({ code, page, statuses, onFiltersChange }: Props) {
+export function ApplicationFilters({ code, page, statuses, onFiltersChange, actions }: Props) {
   const [params, setParams] = useSearchParams();
   const [searchInput, setSearchInput] = useState(params.get('search') ?? '');
   const get = (k: string) => params.get(k) ?? undefined;
@@ -42,6 +44,8 @@ export function ApplicationFilters({ code, page, statuses, onFiltersChange }: Pr
     lc: get('lc'),
     approvedFrom: get('approvedFrom'),
     approvedTo: get('approvedTo'),
+    appliedFrom: get('appliedFrom'),
+    appliedTo: get('appliedTo'),
   };
 
   const { data: options } = useApplicationFilterOptions(code.toLowerCase(), page);
@@ -105,12 +109,22 @@ export function ApplicationFilters({ code, page, statuses, onFiltersChange }: Pr
       {filters_.country && (
         <FilterSelect value={filters_.lc} onChange={(v) => set({ lc: v })} options={lcs} allLabel="All LCs" className="w-auto min-w-32" />
       )}
-      <DateRangeFilter
-        from={filters_.approvedFrom}
-        to={filters_.approvedTo}
-        onChange={({ from, to }) => set({ approvedFrom: from, approvedTo: to })}
-        label="Approval date"
-      />
+      {/* Applicants are not approved yet: they filter by when they applied. */}
+      {page === 'applicants' ? (
+        <DateRangeFilter
+          from={filters_.appliedFrom}
+          to={filters_.appliedTo}
+          onChange={({ from, to }) => set({ appliedFrom: from, appliedTo: to })}
+          label="Applied date"
+        />
+      ) : (
+        <DateRangeFilter
+          from={filters_.approvedFrom}
+          to={filters_.approvedTo}
+          onChange={({ from, to }) => set({ approvedFrom: from, approvedTo: to })}
+          label="Approval date"
+        />
+      )}
     </>
   );
 
@@ -123,6 +137,7 @@ export function ApplicationFilters({ code, page, statuses, onFiltersChange }: Pr
       filters={filters}
       hasActiveFilters={active}
       onClearFilters={clearAll}
+      actions={actions}
     />
   );
 }

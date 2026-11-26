@@ -357,7 +357,7 @@ is added by hand on **Manual Applicants** (TLs and VP of the department, the LCP
 and delete; members see them): full name, phone, email, CV link, IR group (LC), opportunity,
 product (IGT: GTa / GTe) and the member following them. They are assigned, tracked and commented on
 like EXPA applicants, and appear on the member's My Applicants. When they apply, **Link applicant**
-(top of Applicants and Manual Applicants) picks the EP by name from the EXPA applicants not linked
+(on the Applicants search row) picks the EP by name from the EXPA applicants not linked
 yet, then the manual applicant by name, then Link: the manual applicant's member and tracking
 **replace** the EXPA one's, comments from both show together, and the manual one moves to the
 "Linked" tab (hidden, never deleted). **Unlink** there restores both; linking is one-to-one, so

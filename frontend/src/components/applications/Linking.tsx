@@ -10,7 +10,7 @@
 */
 
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Link2, Loader2, Search } from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight, Link2, Loader2, Search } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -26,6 +26,11 @@ import { useLinkCandidates, useLinkManual, useLinkable } from '@/hooks/useApplic
 import type { Application } from '@/types/application';
 import { cn } from '@/lib/utils';
 
+/*
+  One bordered list with dividers rather than a stack of boxes: lighter to
+  scan, and the scrollbar stays inside the frame instead of cutting across
+  the rows' edges.
+*/
 function NameList({
   items,
   isLoading,
@@ -40,23 +45,32 @@ function NameList({
   empty: string;
 }) {
   return (
-    <div className="max-h-80 space-y-1 overflow-y-auto">
-      {isLoading && Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-10 w-full rounded-lg" />)}
-      {!isLoading && items.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">{empty}</p>}
-      {!isLoading &&
-        items.map((a) => (
-          <button
-            key={a.id}
-            type="button"
-            onClick={() => onSelect(a)}
-            className={cn(
-              'w-full rounded-lg border px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-muted/60',
-              selectedId === a.id && 'border-aiesec-blue bg-aiesec-blue/5 text-aiesec-blue',
-            )}
-          >
-            {a.fullName}
-          </button>
+    <div className="mt-1.5 max-h-72 overflow-y-auto rounded-lg border divide-y">
+      {isLoading &&
+        ['w-40', 'w-28', 'w-48', 'w-32', 'w-36'].map((w, i) => (
+          <div key={i} className="flex h-11 items-center px-3">
+            <Skeleton className={cn('h-3.5 rounded', w)} />
+          </div>
         ))}
+      {!isLoading && items.length === 0 && <p className="px-3 py-8 text-center text-sm text-muted-foreground">{empty}</p>}
+      {!isLoading &&
+        items.map((a) => {
+          const selected = selectedId === a.id;
+          return (
+            <button
+              key={a.id}
+              type="button"
+              onClick={() => onSelect(a)}
+              className={cn(
+                'flex h-11 w-full items-center justify-between gap-3 px-3 text-left text-sm transition-colors hover:bg-muted/60',
+                selected && 'bg-aiesec-blue/5 font-semibold text-aiesec-blue hover:bg-aiesec-blue/10',
+              )}
+            >
+              <span className="truncate">{a.fullName}</span>
+              {selected ? <Check size={15} className="shrink-0" /> : <ChevronRight size={15} className="shrink-0 text-muted-foreground/50" />}
+            </button>
+          );
+        })}
     </div>
   );
 }
@@ -64,8 +78,14 @@ function NameList({
 function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
     <div className="relative">
-      <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-      <Input autoFocus value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="h-9 rounded-lg border-0 bg-muted pl-8 text-sm" />
+      <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+      <Input
+        autoFocus
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="h-9 rounded-lg border-0 bg-muted pl-9 text-sm focus-visible:border-transparent focus-visible:ring-1 focus-visible:ring-ring/40"
+      />
     </div>
   );
 }

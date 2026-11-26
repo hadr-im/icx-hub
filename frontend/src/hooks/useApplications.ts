@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { applicationService } from '@/services/applicationService';
@@ -151,8 +152,25 @@ export function useLinkable(code: string | null, search: string) {
     queryKey: ['link-candidates', 'linkable', code, search],
     queryFn: () => applicationService.linkable(code!, search),
     enabled: !!code,
+    staleTime: 60_000,
     placeholderData: keepPreviousData,
   });
+}
+
+/*
+  Starts loading the Link dialog's first list when a page that has the
+  button opens, so the dialog usually opens with the names already there.
+*/
+export function usePrefetchLinkable(code: string | null) {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (!code) return;
+    void queryClient.prefetchQuery({
+      queryKey: ['link-candidates', 'linkable', code, ''],
+      queryFn: () => applicationService.linkable(code, ''),
+      staleTime: 60_000,
+    });
+  }, [code, queryClient]);
 }
 
 export function useLinkCandidates(id: string | null) {

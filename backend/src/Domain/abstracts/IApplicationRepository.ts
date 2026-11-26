@@ -36,6 +36,9 @@ export interface ApplicationListQuery {
   /** Approval date between these, inclusive. */
   approvedFrom?: Date;
   approvedTo?: Date;
+  /** Application date between these, inclusive. */
+  appliedFrom?: Date;
+  appliedTo?: Date;
   search?: string;
   page: number;
   pageSize: number;

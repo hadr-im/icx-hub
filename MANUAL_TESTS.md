@@ -378,9 +378,12 @@ meetings, a Closed won with openings, a Rejected one).
 - [ ] The assigned member tracks them (same boxes as Applicants) and they show
       on that member's **My Applicants** with status **Offline**
 - [ ] Comments work as on Applicants
-- [ ] **Link applicant** (top of Applicants and of Manual Applicants):
-      choose the EP by name (search), then the manual applicant by name, then
-      **Link**
+- [ ] **Link applicant** (dark grey, on the Applicants search row): choose the
+      EP by name (search), then the manual applicant by name, then **Link**
+- [ ] Manual Applicants: search, a **Waiting to apply / Linked** dropdown and
+      **Add applicant** on one row
+- [ ] Applicants: the date filter is **Applied date** (when they applied);
+      Approved keeps **Approval date**
 - [ ] After linking: the EP on Applicants has the manual applicant's member
       and ticks; the manual one moves to the **Linked** tab; comments from both
       show on the EP

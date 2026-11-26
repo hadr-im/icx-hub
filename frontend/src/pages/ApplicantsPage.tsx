@@ -8,14 +8,13 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { Link2 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Button } from '@/components/ui/button';
+import { LinkButton } from '@/components/applications/LinkButton';
 import { PaginationBar } from '@/components/ui/pagination-bar';
 import { ApplicationFilters } from '@/components/applications/ApplicationFilters';
 import { ApplicantCards, ApplicantTable } from '@/components/applications/ApplicantTable';
 import { APPLICANT_STATUSES } from '@/components/applications/ApplicationBits';
-import { useApplicants, useAssignApplication, useUpdateTracking } from '@/hooks/useApplications';
+import { useApplicants, useAssignApplication, usePrefetchLinkable, useUpdateTracking } from '@/hooks/useApplications';
 import { ApplicationComments } from '@/components/applications/ApplicationComments';
 import { LinkDialog } from '@/components/applications/Linking';
 import { useDepartmentMembers } from '@/hooks/useDepartmentMembers';
@@ -55,6 +54,7 @@ function Applicants({ code }: { code: 'IGV' | 'IGT' }) {
   const onTrack = useCallback((id: string, changes: Partial<ApplicationTracking>) => track({ id, changes }), [track]);
   const [commentApp, setCommentApp] = useState<Application | null>(null);
   const [linking, setLinking] = useState(false);
+  usePrefetchLinkable(lower);
 
   const tableProps = {
     code,
@@ -74,15 +74,16 @@ function Applicants({ code }: { code: 'IGV' | 'IGT' }) {
       <PageHeader
         title="Applicants"
         subtitle={`${DEPARTMENT_BRAND[code].fullName} — incoming applications from EXPA until approval, refreshed every 30 minutes`}
-        actions={
-          <Button variant="outline" className="gap-1.5" onClick={() => setLinking(true)}>
-            <Link2 size={15} /> Link applicant
-          </Button>
-        }
       />
 
       <div className="shrink-0 px-4 md:px-6 py-3 bg-background border-b border-border/60">
-        <ApplicationFilters code={code} page="applicants" statuses={APPLICANT_STATUSES} onFiltersChange={changeFilters} />
+        <ApplicationFilters
+          code={code}
+          page="applicants"
+          statuses={APPLICANT_STATUSES}
+          onFiltersChange={changeFilters}
+          actions={<LinkButton onClick={() => setLinking(true)} />}
+        />
       </div>
 
       <div className="hidden md:flex flex-col flex-1 min-h-0 px-4 md:px-6 py-4">

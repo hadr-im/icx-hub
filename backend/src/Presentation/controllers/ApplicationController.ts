@@ -41,6 +41,8 @@ function options(req: Request) {
     project: str(req.query['project']),
     approvedFrom: str(req.query['approvedFrom']),
     approvedTo: str(req.query['approvedTo']),
+    appliedFrom: str(req.query['appliedFrom']),
+    appliedTo: str(req.query['appliedTo']),
     page: int(req.query['page']),
     pageSize: int(req.query['pageSize']),
   };

@@ -33,6 +33,8 @@ export interface ApplicationListOptions {
   project?: string;
   approvedFrom?: string; // YYYY-MM-DD
   approvedTo?: string;
+  appliedFrom?: string; // YYYY-MM-DD
+  appliedTo?: string;
   page?: number;
   pageSize?: number;
 }
@@ -434,6 +436,8 @@ export class ApplicationUseCase {
       project: o.project,
       approvedFrom: this.day(o.approvedFrom, 'start'),
       approvedTo: this.day(o.approvedTo, 'end'),
+      appliedFrom: this.day(o.appliedFrom, 'start'),
+      appliedTo: this.day(o.appliedTo, 'end'),
       search: o.search?.trim() || undefined,
       page,
       pageSize,

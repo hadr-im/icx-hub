@@ -119,6 +119,14 @@ export class ApplicationRepository implements IApplicationRepository {
       ...(q.country ? { homeMc: q.country } : {}),
       ...(q.lc ? { homeLc: q.lc } : {}),
       ...(q.project ? { project: q.project } : {}),
+      ...(q.appliedFrom || q.appliedTo
+        ? {
+            appliedAt: {
+              ...(q.appliedFrom ? { gte: q.appliedFrom } : {}),
+              ...(q.appliedTo ? { lte: q.appliedTo } : {}),
+            },
+          }
+        : {}),
       ...(q.approvedFrom || q.approvedTo
         ? {
             dateApproved: {

@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { createColumnHelper } from '@tanstack/react-table';
-import { Link2, Loader2, Pencil, Plus, Trash2, Unlink } from 'lucide-react';
+import { Loader2, Pencil, Plus, Trash2, Unlink } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { PaginationBar } from '@/components/ui/pagination-bar';
 import { Button } from '@/components/ui/button';
@@ -40,7 +40,7 @@ import {
   useUnlinkManual,
   useUpdateTracking,
 } from '@/hooks/useApplications';
-import { LinkDialog } from '@/components/applications/Linking';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useDepartmentMembers } from '@/hooks/useDepartmentMembers';
 import { useAuth } from '@/hooks/useAuth';
 import { canSwitchDepartment } from '@/types/auth';
@@ -100,7 +100,6 @@ function ManualApplicants({ code }: { code: 'IGV' | 'IGT' }) {
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState<Application | null>(null);
   const [commentApp, setCommentApp] = useState<Application | null>(null);
-  const [linking, setLinking] = useState(false);
   const { mutate: unlink, isPending: isUnlinking } = useUnlinkManual();
 
   // Only the member following them ticks, as on Applicants.
@@ -230,47 +229,44 @@ function ManualApplicants({ code }: { code: 'IGV' | 'IGT' }) {
       <PageHeader
         title="Manual Applicants"
         subtitle={`${DEPARTMENT_BRAND[code].fullName} — the offline process, until they apply on EXPA`}
-        actions={
-          <div className="flex items-center gap-2">
-            <Button variant="outline" className="gap-1.5" onClick={() => setLinking(true)}>
-              <Link2 size={15} /> Link applicant
-            </Button>
-            {manages && (
-              <Button onClick={() => setAdding(true)} className="gap-1.5">
-                <Plus size={16} /> Add applicant
-              </Button>
-            )}
-          </div>
-        }
       />
 
-      <div className="shrink-0 px-4 md:px-6 py-3 bg-background border-b border-border/60 flex flex-wrap items-center gap-3">
-        <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="tablist">
-          {([
-            [false, 'Waiting to apply'],
-            [true, 'Linked'],
-          ] as const).map(([value, label]) => (
-            <button
-              key={label}
-              type="button"
-              role="tab"
-              aria-selected={linked === value}
-              onClick={() => {
-                setLinked(value);
+      <div className="shrink-0 px-4 md:px-6 py-3 bg-background border-b border-border/60">
+        <FilterBar
+          idPrefix="manual"
+          search={searchInput}
+          onSearchChange={setSearchInput}
+          placeholder="Search by name, phone or email…"
+          filters={
+            <Select
+              value={linked ? 'linked' : 'waiting'}
+              onValueChange={(v) => {
+                setLinked(v === 'linked');
                 setPage(1);
               }}
-              className={cn(
-                'rounded-md px-3 py-1 text-xs font-medium transition-colors',
-                linked === value ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground',
-              )}
             >
-              {label}
-            </button>
-          ))}
-        </div>
-        <div className="flex-1 min-w-60">
-          <FilterBar idPrefix="manual" search={searchInput} onSearchChange={setSearchInput} placeholder="Search by name, phone or email…" />
-        </div>
+              <SelectTrigger
+                className={cn('h-8 w-auto min-w-40 text-xs', linked && 'border-sidebar-primary bg-sidebar-primary text-sidebar-primary-foreground')}
+                aria-label="Status"
+              >
+                <SelectValue>{(v) => (v === 'linked' ? 'Linked' : 'Waiting to apply')}</SelectValue>
+              </SelectTrigger>
+              <SelectContent className="text-xs">
+                <SelectItem value="waiting" label="Waiting to apply">Waiting to apply</SelectItem>
+                <SelectItem value="linked" label="Linked">Linked</SelectItem>
+              </SelectContent>
+            </Select>
+          }
+          actions={
+            <>
+              {manages && (
+                <Button onClick={() => setAdding(true)} className="h-8 gap-1.5 text-xs">
+                  <Plus size={15} /> Add applicant
+                </Button>
+              )}
+            </>
+          }
+        />
       </div>
 
       <div className="hidden md:flex flex-col flex-1 min-h-0 px-4 md:px-6 py-4">
@@ -382,7 +378,6 @@ function ManualApplicants({ code }: { code: 'IGV' | 'IGT' }) {
         </DialogContent>
       </Dialog>
 
-      {linking && <LinkDialog code={code} open onClose={() => setLinking(false)} />}
       <ApplicationComments app={commentApp} onClose={() => setCommentApp(null)} />
     </div>
   );

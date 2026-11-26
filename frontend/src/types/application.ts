@@ -58,6 +58,9 @@ export interface ApplicationFilters {
   // YYYY-MM-DD, inclusive
   approvedFrom?: string;
   approvedTo?: string;
+  // Applicants: when they applied, YYYY-MM-DD inclusive
+  appliedFrom?: string;
+  appliedTo?: string;
 }
 
 export interface ApplicationFilterOptions {
