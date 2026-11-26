@@ -396,7 +396,7 @@ export function SidebarBody({ collapsed, onNavClick }: SidebarBodyProps) {
                 <>
                   <NavItem to="/applicants" icon={Inbox} label="Applicants" collapsed={collapsed} onClick={onNavClick} />
                   <NavItem to="/manual-applicants" icon={UserRoundPlus} label="Manual Applicants" collapsed={collapsed} onClick={onNavClick} />
-                  <NavItem to="/approved" icon={BadgeCheck} label="Approved" collapsed={collapsed} onClick={onNavClick} />
+                  <NavItem to="/approved" icon={BadgeCheck} label="Approved EPs" collapsed={collapsed} onClick={onNavClick} />
                 </>
               )}
               {isDepartmentVp &&

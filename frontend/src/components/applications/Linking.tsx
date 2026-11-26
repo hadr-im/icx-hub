@@ -24,6 +24,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLinkCandidates, useLinkManual, useLinkable } from '@/hooks/useApplications';
 import type { Application } from '@/types/application';
+import { statusLabel } from './ApplicationBits';
 import { cn } from '@/lib/utils';
 
 /*
@@ -36,12 +37,15 @@ function NameList({
   selectedId,
   onSelect,
   empty,
+  detail,
 }: {
   items: Application[];
   isLoading: boolean;
   selectedId: string | null;
   onSelect: (a: Application) => void;
   empty: string;
+  // One short grey line under the name.
+  detail?: (a: Application) => string;
 }) {
   return (
     // The wrapper scrolls and the frame sits inside it, so the scrollbar
@@ -50,8 +54,9 @@ function NameList({
       <div className="rounded-lg border divide-y">
       {isLoading &&
         ['w-40', 'w-28', 'w-48', 'w-32', 'w-36'].map((w, i) => (
-          <div key={i} className="flex h-11 items-center px-3">
+          <div key={i} className="flex h-14 flex-col justify-center gap-1.5 px-3">
             <Skeleton className={cn('h-3.5 rounded', w)} />
+            <Skeleton className="h-2.5 w-52 rounded" />
           </div>
         ))}
       {!isLoading && items.length === 0 && <p className="px-3 py-8 text-center text-sm text-muted-foreground">{empty}</p>}
@@ -64,12 +69,15 @@ function NameList({
               type="button"
               onClick={() => onSelect(a)}
               className={cn(
-                'flex h-11 w-full items-center justify-between gap-3 px-3 text-left text-sm transition-colors hover:bg-muted/60',
-                selected && 'bg-aiesec-blue/5 font-semibold text-aiesec-blue hover:bg-aiesec-blue/10',
+                'flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm transition-colors hover:bg-muted/60',
+                selected && 'bg-bd/5 hover:bg-bd/10',
               )}
             >
-              <span className="truncate">{a.fullName}</span>
-              {selected ? <Check size={15} className="shrink-0" /> : <ChevronRight size={15} className="shrink-0 text-muted-foreground/50" />}
+              <span className="min-w-0">
+                <span className={cn('block truncate font-medium', selected && 'font-semibold text-bd')}>{a.fullName}</span>
+                {detail && detail(a) && <span className="block truncate text-xs text-muted-foreground">{detail(a)}</span>}
+              </span>
+              {selected ? <Check size={15} className="shrink-0 text-bd" /> : <ChevronRight size={15} className="shrink-0 text-muted-foreground/50" />}
             </button>
           );
         })}
@@ -89,6 +97,38 @@ function SearchBox({ value, onChange, placeholder }: { value: string; onChange: 
         placeholder={placeholder}
         className="h-9 rounded-lg border-0 bg-muted pl-9 text-sm focus-visible:border-transparent focus-visible:ring-1 focus-visible:ring-ring/40"
       />
+    </div>
+  );
+}
+
+// "Scale Up! [4 weeks]" → "Scale Up!"
+const shortOpportunity = (t: string | null) => t?.replace(/\s*\[[^\]]*\]\s*$/, '') ?? null;
+
+const epDetail = (a: Application) =>
+  [a.homeLc, shortOpportunity(a.opportunityTitle), statusLabel(a.status)].filter(Boolean).join(' · ');
+const manualDetail = (a: Application) =>
+  [a.homeLc, a.phone, a.assignedMember && `followed by ${a.assignedMember.fullName}`].filter(Boolean).join(' · ');
+
+/*
+  Who is being linked to whom: the EP in blue, the manual applicant in the
+  BD purple once chosen, a dashed placeholder until then.
+*/
+function PairBadges({ ep, manual }: { ep: Application; manual: Application | null }) {
+  return (
+    <div className="mb-1 flex flex-wrap items-center gap-2">
+      <span className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-aiesec-blue/10 px-2.5 py-1 text-xs font-semibold text-aiesec-blue">
+        <span className="text-[10px] font-medium uppercase tracking-wide opacity-70">EP</span>
+        <span className="truncate">{ep.fullName}</span>
+      </span>
+      <Link2 size={14} className="shrink-0 text-muted-foreground" />
+      {manual ? (
+        <span className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-bd/10 px-2.5 py-1 text-xs font-semibold text-bd">
+          <span className="text-[10px] font-medium uppercase tracking-wide opacity-70">Manual</span>
+          <span className="truncate">{manual.fullName}</span>
+        </span>
+      ) : (
+        <span className="rounded-md border border-dashed px-2.5 py-1 text-xs text-muted-foreground">choose below</span>
+      )}
     </div>
   );
 }
@@ -132,14 +172,16 @@ export function LinkDialog({ code, open, onClose }: { code: 'IGV' | 'IGT'; open:
                 setManual(null);
               }}
               empty={epSearch ? 'Nobody by that name.' : 'No applicants left to link.'}
+              detail={epDetail}
             />
           </>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Link {ep.fullName}</DialogTitle>
+              <DialogTitle>Link applicant</DialogTitle>
               <DialogDescription>Choose the manual applicant they were.</DialogDescription>
             </DialogHeader>
+            <PairBadges ep={ep} manual={manual} />
             <SearchBox value={manualQuery} onChange={setManualQuery} placeholder="Search manual applicants…" />
             <NameList
               items={manuals}
@@ -147,6 +189,7 @@ export function LinkDialog({ code, open, onClose }: { code: 'IGV' | 'IGT'; open:
               selectedId={manual?.id ?? null}
               onSelect={setManual}
               empty={candidates.length ? 'Nobody by that name.' : 'No manual applicants waiting to be linked.'}
+              detail={manualDetail}
             />
             <DialogFooter className="sm:justify-between">
               <Button
