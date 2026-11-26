@@ -16,6 +16,11 @@ export interface ApplicationListOptions {
   search?: string;
   status?: string;
   product?: string;
+  country?: string;
+  lc?: string;
+  project?: string;
+  approvedFrom?: string; // YYYY-MM-DD
+  approvedTo?: string;
   page?: number;
   pageSize?: number;
 }
@@ -48,6 +53,14 @@ export class ApplicationUseCase {
     const departmentId = await this.department(caller, code, 'applicants');
     // Once approved, an EP moves to the Approved page: listed once, not twice.
     return this.page(departmentId, o, undefined, APPROVED_STATUSES);
+  }
+
+  /** The Country / LC / Project choices for one of the two pages. */
+  async filterOptions(caller: ApplicationCaller, code: string, page: 'applicants' | 'approved') {
+    const departmentId = await this.department(caller, code, page);
+    return page === 'approved'
+      ? this.repo.filterOptions({ departmentId, statuses: APPROVED_STATUSES })
+      : this.repo.filterOptions({ departmentId, excludeStatuses: APPROVED_STATUSES });
   }
 
   async listApproved(caller: ApplicationCaller, code: string, o: ApplicationListOptions): Promise<ApplicationPage> {
@@ -113,11 +126,23 @@ export class ApplicationUseCase {
       excludeStatuses,
       status: o.status?.toLowerCase(),
       product: o.product?.toUpperCase(),
+      country: o.country,
+      lc: o.lc,
+      project: o.project,
+      approvedFrom: this.day(o.approvedFrom, 'start'),
+      approvedTo: this.day(o.approvedTo, 'end'),
       search: o.search?.trim() || undefined,
       page,
       pageSize,
     });
     return { data, total, page, pageSize };
+  }
+
+  // A calendar day as UTC bounds, like the dashboards' periods.
+  private day(value: string | undefined, edge: 'start' | 'end'): Date | undefined {
+    if (!value) return undefined;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new AppError('Dates must look like 2026-11-26', 400);
+    return new Date(value + (edge === 'start' ? 'T00:00:00.000Z' : 'T23:59:59.999Z'));
   }
 
   private async department(caller: ApplicationCaller, code: string, page: 'applicants' | 'approved'): Promise<string> {

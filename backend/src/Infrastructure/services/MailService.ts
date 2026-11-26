@@ -90,7 +90,7 @@ export class MailService implements IMailService {
   }
 
   private get from(): string {
-    return process.env.SMTP_FROM || `"ICX Hub" <${process.env.SMTP_USER}>`;
+    return process.env.MAIL_FROM || process.env.SMTP_FROM || `"ICX Hub" <${process.env.SMTP_USER}>`;
   }
 
   private get appUrl(): string {

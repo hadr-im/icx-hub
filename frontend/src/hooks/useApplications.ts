@@ -22,6 +22,15 @@ export function useApproved(code: string | null, filters: ApplicationFilters, pa
   });
 }
 
+export function useApplicationFilterOptions(code: string | null, page: 'applicants' | 'approved') {
+  return useQuery({
+    queryKey: ['applications', 'options', code, page],
+    queryFn: () => applicationService.filterOptions(code!, page),
+    enabled: !!code,
+    staleTime: 5 * 60_000,
+  });
+}
+
 export function useAssignApplication() {
   const queryClient = useQueryClient();
   return useMutation({

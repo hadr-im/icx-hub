@@ -36,6 +36,11 @@ function options(req: Request) {
     search: str(req.query['search']),
     status: str(req.query['status']),
     product: str(req.query['product']),
+    country: str(req.query['country']),
+    lc: str(req.query['lc']),
+    project: str(req.query['project']),
+    approvedFrom: str(req.query['approvedFrom']),
+    approvedTo: str(req.query['approvedTo']),
     page: int(req.query['page']),
     pageSize: int(req.query['pageSize']),
   };
@@ -57,6 +62,16 @@ export class ApplicationController {
     try {
       const page = await applicationUseCase.listApproved(req.user!, String(req.params['code']), options(req));
       res.json({ ...page, data: page.data.map(toJson) });
+    } catch (err) {
+      handleError(res, err);
+    }
+  }
+
+  // GET /applications/:code/options?page=applicants|approved
+  static async options(req: Request, res: Response): Promise<void> {
+    try {
+      const page = req.query['page'] === 'approved' ? 'approved' : 'applicants';
+      res.json(await applicationUseCase.filterOptions(req.user!, String(req.params['code']), page));
     } catch (err) {
       handleError(res, err);
     }

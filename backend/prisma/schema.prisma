@@ -318,6 +318,9 @@ model Application {
   opportunityId    String?
   opportunityTitle String?
   organisation     String?
+  /// GV: the project the opportunity belongs to ("On the Map", "Green
+  /// Leaders"…), without its duration
+  project          String?
   backgrounds      String[]
 
   /// EXPA current_status, lower-case (open, applied, approved, realized,
@@ -345,6 +348,7 @@ model Application {
 
   @@index([departmentId, appliedAt])
   @@index([departmentId, status])
+  @@index([departmentId, homeMc])
   @@index([expaUpdatedAt])
 }
 

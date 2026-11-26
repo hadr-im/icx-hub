@@ -1,5 +1,5 @@
 import { apiClient } from './apiClient';
-import type { Application, ApplicationFilters, ApplicationPage } from '@/types/application';
+import type { Application, ApplicationFilterOptions, ApplicationFilters, ApplicationPage } from '@/types/application';
 import type { LeadComment } from '@/types/lead';
 
 export const APPLICATION_PAGE_SIZE = 50;
@@ -15,6 +15,10 @@ export const applicationService = {
     const { data } = await apiClient.get<ApplicationPage>(`/applications/${code}/approved`, {
       params: { ...filters, page, pageSize: APPLICATION_PAGE_SIZE },
     });
+    return data;
+  },
+  async filterOptions(code: string, page: 'applicants' | 'approved'): Promise<ApplicationFilterOptions> {
+    const { data } = await apiClient.get<ApplicationFilterOptions>(`/applications/${code}/options`, { params: { page } });
     return data;
   },
   async assign(id: string, memberId: string | null): Promise<Application> {

@@ -310,7 +310,7 @@ worked yet.
 
 **Source.** One sync of our LC's incoming applications from EXPA (`allOpportunityApplication`,
 `opportunity_committee` = our LC), modelled on the Google Sheets "ICX applicants" script:
-applications created from the season start (env `EXPA_APPLICATIONS_FROM`, default 2026-01-01),
+applications created from the season start (env `EXPA_APPLICATIONS_FROM`, default 2026-02-01),
 skipping applicants whose **home LC is our own LC**. A person whose name contains "deleted" is
 shown as **Withdrawn**. Product from the opportunity's programme (7 GV · 8 GTa · 9 GTe), so
 **GV → IGV, GTa/GTe → IGT**.
@@ -333,12 +333,17 @@ selected in the switcher. Not linked to CRM leads.
 
 **Applicants** (read-only, until approval — an approved EP moves to Approved, so it is never listed twice): Application Id · ID · Full Name · Home LC · Home MC ·
 Opp-id · Opportunity · Product · Email · Phone · Backgrounds · Applied At · Experience end date ·
-Experience start date · Date Approved · Status.
+Experience start date · Status. (Experience dates fall back to the applied slot's dates until
+EXPA sets them at approval.)
 
 **Approved** (approved / realized / finished / completed): Full Name · Member (assigned on) ·
 Status · EP ID · Approval date · Home LC · Home MC (with the country's flag) · Opportunity ·
 Product · Opportunity provider · Start date · REA date · Finish date · Comp date · Comments.
 The member is assigned by the department's TLs and VP, and by the LCP and Admin; comments as on leads.
+
+**Filters** (both pages): search, status, **country** then its **LC**, **approval date range**,
+and **project** for IGV (On the Map, Green Leaders… from the opportunity's project) or
+**product** for IGT.
 
 **Dashboards.** Applicants and approvals figures, Home LC / Home MC breakdowns, and the
 opportunity **backgrounds** (for GTa/GTe) on the department dashboards.

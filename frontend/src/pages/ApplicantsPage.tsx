@@ -33,7 +33,7 @@ const GROUPS: BandGroup[] = [
   { label: 'Opportunity', tone: 2, columnIds: ['opportunityId', 'opportunity', 'product'] },
   { label: 'Contact', tone: 3, columnIds: ['email', 'phone'] },
   { label: 'Backgrounds', tone: 4, columnIds: ['backgrounds'] },
-  { label: 'Dates', tone: 5, columnIds: ['appliedAt', 'experienceEndDate', 'experienceStartDate', 'dateApproved'] },
+  { label: 'Dates', tone: 5, columnIds: ['appliedAt', 'experienceEndDate', 'experienceStartDate'] },
   { label: 'Status', tone: 1, columnIds: ['status'] },
 ];
 
@@ -53,7 +53,6 @@ const COLUMNS = [
   col.accessor('appliedAt', { header: 'Applied At', cell: (i) => <DateCell value={i.getValue()} />, meta: { minWidth: 120 } }),
   col.accessor('experienceEndDate', { header: 'Experience end date', cell: (i) => <DateCell value={i.getValue()} />, meta: { minWidth: 160 } }),
   col.accessor('experienceStartDate', { header: 'Experience start date', cell: (i) => <DateCell value={i.getValue()} />, meta: { minWidth: 170 } }),
-  col.accessor('dateApproved', { header: 'Date Approved', cell: (i) => <DateCell value={i.getValue()} />, meta: { minWidth: 130 } }),
   col.accessor('status', { header: 'Status', cell: (i) => <StatusPill status={i.getValue()} />, meta: { minWidth: 150 } }),
 ];
 
@@ -83,7 +82,7 @@ function Applicants({ code }: { code: 'IGV' | 'IGT' }) {
       />
 
       <div className="shrink-0 px-4 md:px-6 py-3 bg-background border-b border-border/60">
-        <ApplicationFilters statuses={APPLICANT_STATUSES} showProduct={code === 'IGT'} onFiltersChange={changeFilters} />
+        <ApplicationFilters code={code} page="applicants" statuses={APPLICANT_STATUSES} onFiltersChange={changeFilters} />
       </div>
 
       <div className="hidden md:flex flex-col flex-1 min-h-0 px-4 md:px-6 py-4">
@@ -126,7 +125,6 @@ function Applicants({ code }: { code: 'IGV' | 'IGT' }) {
                 <CardSection label="Dates" icon={CalendarDays}>
                   <CardInfoRow label="Experience start" value={a.experienceStartDate ? <DateCell value={a.experienceStartDate} /> : null} />
                   <CardInfoRow label="Experience end" value={a.experienceEndDate ? <DateCell value={a.experienceEndDate} /> : null} />
-                  <CardInfoRow label="Date approved" value={a.dateApproved ? <DateCell value={a.dateApproved} /> : null} />
                 </CardSection>
               </MobileCard>
             ))}

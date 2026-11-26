@@ -16,6 +16,7 @@ export interface ExpaApplication {
   opportunityId: string | null;
   opportunityTitle: string | null;
   organisation: string | null;
+  project: string | null;
   backgrounds: string[];
   status: string;
   appliedAt: Date;
@@ -41,6 +42,7 @@ export interface ApplicationRecord {
   opportunityId: string | null;
   opportunityTitle: string | null;
   organisation: string | null;
+  project: string | null;
   backgrounds: string[];
   status: string;
   appliedAt: Date;

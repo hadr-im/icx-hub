@@ -16,6 +16,8 @@ export interface Application {
   opportunityId: string | null;
   opportunityTitle: string | null;
   organisation: string | null;
+  // GV only: "On the Map", "Green Leaders"…
+  project: string | null;
   backgrounds: string[];
   status: string;
   appliedAt: string;
@@ -39,4 +41,17 @@ export interface ApplicationFilters {
   search?: string;
   status?: string;
   product?: string;
+  project?: string;
+  // Home MC and LC, as stored
+  country?: string;
+  lc?: string;
+  // YYYY-MM-DD, inclusive
+  approvedFrom?: string;
+  approvedTo?: string;
+}
+
+export interface ApplicationFilterOptions {
+  countries: { name: string; country: string | null; count: number }[];
+  lcs: { name: string; mc: string | null; count: number }[];
+  projects: { name: string; count: number }[];
 }

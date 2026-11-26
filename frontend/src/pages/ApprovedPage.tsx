@@ -231,7 +231,7 @@ function Approved({ code }: { code: 'IGV' | 'IGT' }) {
       />
 
       <div className="shrink-0 px-4 md:px-6 py-3 bg-background border-b border-border/60">
-        <ApplicationFilters statuses={APPROVED_STATUSES} showProduct={code === 'IGT'} onFiltersChange={changeFilters} />
+        <ApplicationFilters code={code} page="approved" statuses={APPROVED_STATUSES} onFiltersChange={changeFilters} />
       </div>
 
       <div className="hidden md:flex flex-col flex-1 min-h-0 px-4 md:px-6 py-4">

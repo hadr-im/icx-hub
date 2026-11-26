@@ -1,5 +1,9 @@
 import { Prisma, PrismaClient } from '@prisma/client';
-import { ApplicationListQuery, IApplicationRepository } from '../../Domain/abstracts/IApplicationRepository';
+import {
+  ApplicationFilterOptions,
+  ApplicationListQuery,
+  IApplicationRepository,
+} from '../../Domain/abstracts/IApplicationRepository';
 import { DepartmentCode, Product } from '../../Domain/enums/Department';
 import { ApplicationComment, ApplicationRecord, ExpaApplication } from '../../Domain/types/Application';
 import { prisma } from '../Database/PrismaService';
@@ -27,6 +31,7 @@ function expaFields(a: ExpaApplication & { departmentId: string }) {
     opportunityId: a.opportunityId,
     opportunityTitle: a.opportunityTitle,
     organisation: a.organisation,
+    project: a.project,
     backgrounds: a.backgrounds,
     status: a.status,
     appliedAt: a.appliedAt,
@@ -85,6 +90,17 @@ export class ApplicationRepository implements IApplicationRepository {
       ...(q.excludeStatuses ? { NOT: { status: { in: [...q.excludeStatuses] } } } : {}),
       ...(q.status ? { status: q.status } : {}),
       ...(q.product ? { product: q.product as Product } : {}),
+      ...(q.country ? { homeMc: q.country } : {}),
+      ...(q.lc ? { homeLc: q.lc } : {}),
+      ...(q.project ? { project: q.project } : {}),
+      ...(q.approvedFrom || q.approvedTo
+        ? {
+            dateApproved: {
+              ...(q.approvedFrom ? { gte: q.approvedFrom } : {}),
+              ...(q.approvedTo ? { lte: q.approvedTo } : {}),
+            },
+          }
+        : {}),
     };
     if (q.search) {
       where.OR = [
@@ -112,6 +128,39 @@ export class ApplicationRepository implements IApplicationRepository {
       this.db.application.count({ where }),
     ]);
     return { data: rows.map((r) => this.toRecord(r)), total };
+  }
+
+  async filterOptions(
+    scope: Pick<ApplicationListQuery, 'departmentId' | 'statuses' | 'excludeStatuses'>,
+  ): Promise<ApplicationFilterOptions> {
+    const where: Prisma.ApplicationWhereInput = {
+      departmentId: scope.departmentId,
+      ...(scope.statuses ? { status: { in: [...scope.statuses] } } : {}),
+      ...(scope.excludeStatuses ? { NOT: { status: { in: [...scope.excludeStatuses] } } } : {}),
+    };
+    const [mcs, lcs, projects] = await Promise.all([
+      this.db.application.groupBy({
+        by: ['homeMc', 'homeMcCountry'],
+        where: { ...where, homeMc: { not: null } },
+        _count: { _all: true },
+      }),
+      this.db.application.groupBy({
+        by: ['homeLc', 'homeMc'],
+        where: { ...where, homeLc: { not: null } },
+        _count: { _all: true },
+      }),
+      this.db.application.groupBy({
+        by: ['project'],
+        where: { ...where, project: { not: null } },
+        _count: { _all: true },
+      }),
+    ]);
+    const byName = <T extends { name: string }>(a: T, b: T) => a.name.localeCompare(b.name);
+    return {
+      countries: mcs.map((m) => ({ name: m.homeMc!, country: m.homeMcCountry, count: m._count._all })).sort(byName),
+      lcs: lcs.map((l) => ({ name: l.homeLc!, mc: l.homeMc, count: l._count._all })).sort(byName),
+      projects: projects.map((p) => ({ name: p.project!, count: p._count._all })).sort(byName),
+    };
   }
 
   async findById(id: string): Promise<ApplicationRecord | null> {
@@ -160,6 +209,7 @@ export class ApplicationRepository implements IApplicationRepository {
       opportunityId: r.opportunityId,
       opportunityTitle: r.opportunityTitle,
       organisation: r.organisation,
+      project: r.project,
       backgrounds: r.backgrounds,
       status: r.status,
       appliedAt: r.appliedAt,

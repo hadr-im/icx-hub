@@ -282,12 +282,20 @@ meetings, a Closed won with openings, a Rejected one).
 ### Applicants
 - [ ] Columns in the sheet's order: Application Id · ID · Full Name · Home LC ·
       Home MC · Opp-id · Opportunity · Product · Email · Phone · Backgrounds ·
-      Applied At · Experience end/start date · Date Approved · Status
+      Applied At · Experience end/start date · Status (no Date Approved)
+- [ ] Only applications from **1 February 2026** on
+- [ ] Experience start / end dates are filled for everyone (the slot's dates
+      until EXPA sets the real ones at approval)
 - [ ] IGV shows GV only; IGT shows GTa and GTe, with a product filter
 - [ ] **Nobody approved or beyond** appears here (they're on Approved); the
       status filter doesn't offer Approved / Realised / Finished / Completed
 - [ ] EP id and Opp-id open the person / opportunity on EXPA
 - [ ] Search finds by name, EP id, application id, email, provider
+- [ ] **Country** dropdown (with counts); choosing one shows an **LC**
+      dropdown with that country's LCs only; changing country resets the LC
+- [ ] IGV: **Project** dropdown (On the Map, Green Leaders, Global
+      Classroom…); IGT: **Product** (GTa / GTe)
+- [ ] **Approval date** range picker; the same filters on Approved
 - [ ] Read-only for everyone
 - [ ] LCP / Admin: switching IGV ↔ IGT switches the list
 
