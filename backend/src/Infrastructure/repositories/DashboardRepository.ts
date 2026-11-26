@@ -32,7 +32,7 @@ export class DashboardRepository implements IDashboardRepository {
       select: {
         id: true,
         ownerId: true,
-        owner: { select: { fullName: true, isDisabled: true } },
+        owner: { select: { fullName: true, isDisabled: true, role: true } },
         department: { select: { code: true } },
         field: true,
         address: true,
@@ -61,6 +61,7 @@ export class DashboardRepository implements IDashboardRepository {
       ownerId: r.ownerId,
       ownerName: r.owner.fullName,
       ownerDisabled: r.owner.isDisabled,
+      needsValidation: r.owner.role !== 'VP',
       departmentCode: r.department.code as DepartmentCode,
       field: r.field,
       address: r.address,

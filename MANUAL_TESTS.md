@@ -474,3 +474,10 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 ## Delete lead dialog
 
 - [ ] Delete lead → title "Delete “name”?" and one short line "This can’t be undone."
+
+## VP leads skip validation
+
+- [ ] As ines (VP): My CRM has no "Suspect validation" column and no validation filter
+- [ ] As youssef (BD): the VP's lead shows "—" for validation, cannot be validated, but can be commented on; it is not in the Waiting count
+- [ ] Team CRM (LCP picks the VP): no validation column/filter, no Waiting card
+- [ ] Delete manual applicant → one short line "This can’t be undone."

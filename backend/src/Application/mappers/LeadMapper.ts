@@ -1,5 +1,5 @@
 import { LeadComment, LeadRecord } from '../../Domain/types/Lead';
-import { isTrackingOpen } from '../../Domain/services/LeadRules';
+import { isTrackingOpen, needsValidation } from '../../Domain/services/LeadRules';
 import { LeadAccessPolicy, LeadViewer } from '../use-cases/lead/LeadAccessPolicy';
 
 /*
@@ -20,6 +20,8 @@ export interface LeadResponse {
   emails: string[];
 
   validated: boolean;
+  // False for a VP's own leads: nothing to validate.
+  needsValidation: boolean;
   // Validated, or owned by a VP: tracking can be filled in.
   trackingOpen: boolean;
   validatedAt: string | null;
@@ -78,6 +80,7 @@ export const LeadMapper = {
       emails: lead.emails,
 
       validated: lead.validated,
+      needsValidation: needsValidation(lead),
       trackingOpen: isTrackingOpen(lead),
       validatedAt: iso(lead.validatedAt),
       validatedBy: lead.validatedBy,

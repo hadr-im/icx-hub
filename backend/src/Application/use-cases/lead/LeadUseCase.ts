@@ -9,7 +9,7 @@ import { CRM_DEPARTMENTS, DepartmentCode, Product } from '../../../Domain/enums/
 import { AccountStatus } from '../../../Domain/enums/AccountStatus';
 import { ClosingStatus } from '../../../Domain/enums/Lead';
 import { UserRole } from '../../../Domain/enums/UserRole';
-import { isValidEmail, isValidPhone, nameKey, normalizeEmail, normalizePhone, TRACKING_FIELDS, isTrackingOpen } from '../../../Domain/services/LeadRules';
+import { isValidEmail, isValidPhone, nameKey, normalizeEmail, normalizePhone, TRACKING_FIELDS, isTrackingOpen, needsValidation } from '../../../Domain/services/LeadRules';
 import { ContactConflict, LeadRecord, SimilarLead } from '../../../Domain/types/Lead';
 import { AppError } from '../../errors/AppError';
 import {
@@ -243,6 +243,9 @@ export class LeadUseCase {
     const viewer = await this.viewer(caller);
     const lead = await this.loadVisible(viewer, id);
 
+    if (!needsValidation(lead)) {
+      throw new AppError("A VP's leads don't need validation", 409);
+    }
     if (!LeadAccessPolicy.canValidate(viewer, lead)) {
       throw new AppError(
         lead.owner.id === viewer.id

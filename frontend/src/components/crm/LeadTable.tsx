@@ -61,6 +61,8 @@ interface LeadTableProps extends LeadTableHandlers {
   leads: Lead[];
   isLoading: boolean;
   /** The IGT CRM's extra column (spec §7.1, 5b). */
+  // Off for a VP's own CRM: their leads skip validation.
+  showValidation?: boolean;
   showProduct: boolean;
   /*
     Member Name. Only where leads of several people are mixed (BD's review
@@ -106,7 +108,12 @@ function tracking(lead: Lead, node: (editable: boolean) => React.ReactNode) {
   return node(lead.permissions.canEdit);
 }
 
-function buildColumns(h: LeadTableHandlers, showProduct: boolean, showOwner: boolean): ColumnDef<Lead, any>[] {
+function buildColumns(
+  h: LeadTableHandlers,
+  showProduct: boolean,
+  showOwner: boolean,
+  showValidation: boolean,
+): ColumnDef<Lead, any>[] {
   const { onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete } = h;
 
   return [
@@ -158,11 +165,16 @@ function buildColumns(h: LeadTableHandlers, showProduct: boolean, showOwner: boo
     }),
 
     // ── Sales ──
+    // A VP's own CRM has nothing to validate, so no column at all.
+    ...(showValidation
+      ? [
     col.display({
       id: 'validated',
       header: 'Suspect validation',
       cell: ({ row }) => {
         const lead = row.original;
+        // A VP's lead among others' (BD, Team CRM): nothing to validate.
+        if (!lead.needsValidation) return <span className="text-xs text-muted-foreground">—</span>;
         return (
           <ValidationCell
             validated={lead.validated}
@@ -175,6 +187,8 @@ function buildColumns(h: LeadTableHandlers, showProduct: boolean, showOwner: boo
       },
       meta: { minWidth: 140 },
     }),
+        ]
+      : []),
     col.display({
       id: 'status',
       header: 'Status',
@@ -511,6 +525,7 @@ export function LeadTable({
   isLoading,
   showProduct,
   showOwner = false,
+  showValidation = true,
   emptyMessage = 'No leads yet. Add your first one.',
   onUpdate,
   onRename,
@@ -527,8 +542,9 @@ export function LeadTable({
         { onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete, onCheckContacts },
         showProduct,
         showOwner,
+        showValidation,
       ),
-    [onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete, onCheckContacts, showProduct, showOwner],
+    [onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete, onCheckContacts, showProduct, showOwner, showValidation],
   );
   const STICKY_OFFSET = stickyOffsets(showOwner);
 

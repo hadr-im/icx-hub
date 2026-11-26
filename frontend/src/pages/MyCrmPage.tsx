@@ -27,6 +27,8 @@ export default function MyCrmPage() {
   }, []);
 
   const { data, isLoading } = useMyLeads(filters, page);
+  // A VP's leads skip validation: no column, no filter.
+  const isVp = user?.role === 'VP';
   const [adding, setAdding] = useState(false);
 
   return (
@@ -40,6 +42,7 @@ export default function MyCrmPage() {
       <div className="shrink-0 px-4 md:px-6 py-3 bg-background border-b border-border/60">
         <LeadFilters
           onFiltersChange={changeFilters}
+          showValidation={!isVp}
           actions={
             <Button onClick={() => setAdding(true)} className="h-8 gap-1.5 text-xs">
               <Plus size={14} /> Add lead
@@ -49,6 +52,7 @@ export default function MyCrmPage() {
       </div>
 
       <LeadWorkspace
+        showValidation={!isVp}
         data={data}
         isLoading={isLoading}
         showProduct={department === 'IGT'}

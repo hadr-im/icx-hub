@@ -359,10 +359,7 @@ function ManualApplicants({ code }: { code: 'IGV' | 'IGT' }) {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Delete {deleting?.fullName}?</DialogTitle>
-            <DialogDescription>
-              Their tracking and comments go with them. If they have applied on EXPA, link them from Applicants
-              instead — that keeps everything.
-            </DialogDescription>
+            <DialogDescription>This can’t be undone.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setDeleting(null)} disabled={isDeleting}>Cancel</Button>

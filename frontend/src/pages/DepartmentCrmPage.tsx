@@ -139,7 +139,7 @@ function TeamCrm({ code }: { code: DepartmentCode }) {
         actions={
           ready ? (
             <div className="flex items-center gap-2">
-              {validates && waiting !== undefined && (
+              {validates && selected?.position !== 'VP' && waiting !== undefined && (
                 <WaitingCard count={waiting} active={showingWaiting} onToggle={toggleWaiting} />
               )}
               {data && <ContactedBadge contacted={data.contacted} total={data.total} />}
@@ -179,9 +179,10 @@ function TeamCrm({ code }: { code: DepartmentCode }) {
         <>
           <div className="shrink-0 px-4 md:px-6 py-3 bg-background border-b border-border/60">
             {/* Keyed: a new member starts with an empty filter bar. */}
-            <LeadFilters key={selected.id} onFiltersChange={changeFilters} />
+            <LeadFilters key={selected.id} onFiltersChange={changeFilters} showValidation={selected.position !== 'VP'} />
           </div>
           <LeadWorkspace
+            showValidation={selected.position !== 'VP'}
             data={data}
             isLoading={isLoading}
             showProduct={code === 'IGT'}

@@ -23,9 +23,11 @@ interface LeadFiltersProps {
   owners?: LeadOwner[];
   // Page buttons at the right end of the row (e.g. Add lead).
   actions?: ReactNode;
+  // Off for a VP's own CRM: their leads skip validation.
+  showValidation?: boolean;
 }
 
-export function LeadFilters({ onFiltersChange, owners, actions }: LeadFiltersProps) {
+export function LeadFilters({ onFiltersChange, owners, actions, showValidation = true }: LeadFiltersProps) {
   const [params, setParams] = useSearchParams();
   const [searchInput, setSearchInput] = useState(params.get('search') ?? '');
 
@@ -108,7 +110,9 @@ export function LeadFilters({ onFiltersChange, owners, actions }: LeadFiltersPro
       )}
       <FilterSelect value={status} onChange={(v) => setParam('status', v)} options={LEAD_STATUSES} allLabel="All statuses" className="w-auto min-w-36" />
       <FilterSelect value={field} onChange={(v) => setParam('field', v)} options={LEAD_FIELDS} allLabel="All fields" className="w-auto min-w-32" />
-      <FilterSelect value={validated} onChange={(v) => setParam('validated', v)} options={VALIDATION} allLabel="Any validation" className="w-auto min-w-36" />
+      {showValidation && (
+        <FilterSelect value={validated} onChange={(v) => setParam('validated', v)} options={VALIDATION} allLabel="Any validation" className="w-auto min-w-36" />
+      )}
       <FilterSelect value={address} onChange={(v) => setParam('address', v)} options={ADDRESSES} allLabel="All addresses" className="w-auto min-w-36" />
     </>
   );

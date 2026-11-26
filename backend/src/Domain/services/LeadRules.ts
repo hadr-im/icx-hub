@@ -70,12 +70,17 @@ export function nameKey(name: string): string {
 // ─── Which fields can be edited when ────────────────────────────────────────
 
 /*
-  Whether a lead's tracking fields can be filled in. Validated leads, and
-  any lead a VP owns: the VP runs the department, so their own leads don't
-  wait for BD (they still show up for BD to validate).
+  A VP's own leads skip validation altogether: the VP runs the department,
+  so nobody vets their leads. BD and the others still see them and can
+  comment, but there is nothing to validate.
 */
+export function needsValidation(lead: { owner: { role: string } }): boolean {
+  return lead.owner.role !== 'VP';
+}
+
+/** Whether a lead's tracking fields can be filled in. */
 export function isTrackingOpen(lead: { validated: boolean; owner: { role: string } }): boolean {
-  return lead.validated || lead.owner.role === 'VP';
+  return lead.validated || !needsValidation(lead);
 }
 
 /*

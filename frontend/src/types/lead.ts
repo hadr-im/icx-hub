@@ -29,6 +29,8 @@ export interface Lead {
   emails: string[];
 
   validated: boolean;
+  // False for a VP's own leads: nothing to validate.
+  needsValidation: boolean;
   // Validated, or owned by a VP: tracking can be filled in.
   trackingOpen: boolean;
   validatedAt: string | null;

@@ -49,6 +49,8 @@ export interface DashboardLeadRow {
   closingDate: Date | null;
   openings: number | null;
   validated: boolean;
+  // False for a VP's own leads, which skip validation.
+  needsValidation: boolean;
   validatedAt: Date | null;
   validatedById: string | null;
   validatedByName: string | null;
@@ -167,7 +169,7 @@ export function computeLeadStats(rows: DashboardLeadRow[], w?: DateWindow): Lead
       signed: signed.length,
       closedWon: won.length,
       openings: won.reduce((n, r) => n + (r.openings ?? 0), 0),
-      waiting: rows.filter((r) => !r.validated).length,
+      waiting: rows.filter((r) => r.needsValidation && !r.validated).length,
     },
     funnel,
     rates: {
@@ -232,7 +234,7 @@ export function computeValidationStats(rows: DashboardLeadRow[], w?: DateWindow)
   }
   const order = [DepartmentCode.IGV, DepartmentCode.IGT];
   return {
-    waiting: order.map((key) => ({ key, count: rows.filter((r) => r.departmentCode === key && !r.validated).length })),
+    waiting: order.map((key) => ({ key, count: rows.filter((r) => r.departmentCode === key && r.needsValidation && !r.validated).length })),
     validated: done.length,
     byDepartment: order.map((key) => ({ key, count: done.filter((r) => r.departmentCode === key).length })),
     byValidator: [...validators.values()].sort((a, b) => b.count - a.count),

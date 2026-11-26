@@ -1,6 +1,7 @@
 import { UserRole, canSwitchDepartment } from '../../../Domain/enums/UserRole';
 import { DepartmentCode, CRM_DEPARTMENTS } from '../../../Domain/enums/Department';
 import { LeadRecord } from '../../../Domain/types/Lead';
+import { needsValidation } from '../../../Domain/services/LeadRules';
 
 /*
   Who may do what with a lead (spec §6). Every lead endpoint asks here and
@@ -101,6 +102,7 @@ export const LeadAccessPolicy = {
     of the lead's own department.
   */
   canValidate(v: LeadViewer, lead: LeadRecord): boolean {
+    if (!needsValidation(lead)) return false;
     if (isOwner(v, lead)) return false;
     if (v.role === UserRole.ADMIN) return false;
     if (v.role === UserRole.LCP) return true;

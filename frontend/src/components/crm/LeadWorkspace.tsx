@@ -27,6 +27,8 @@ interface LeadWorkspaceProps {
   isLoading: boolean;
   showProduct: boolean;
   showOwner?: boolean;
+  // Off for a VP's own CRM: their leads skip validation.
+  showValidation?: boolean;
   emptyMessage: string;
   onPageChange: (page: number) => void;
   // Department views: how many leads each owner has, for "move all N".
@@ -38,6 +40,7 @@ export function LeadWorkspace({
   isLoading,
   showProduct,
   showOwner = false,
+  showValidation = true,
   emptyMessage,
   onPageChange,
   owners = [],
@@ -115,6 +118,7 @@ export function LeadWorkspace({
           isLoading={isLoading}
           showProduct={showProduct}
           showOwner={showOwner}
+          showValidation={showValidation}
           emptyMessage={emptyMessage}
           {...handlers}
         />

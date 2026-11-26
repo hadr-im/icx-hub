@@ -63,6 +63,8 @@ export class LeadRepository implements ILeadRepository {
       ...(query.status ? { status: query.status } : {}),
       ...(query.field ? { field: query.field } : {}),
       ...(query.validated !== undefined ? { validated: query.validated } : {}),
+      // "Waiting" never includes a VP's leads: they skip validation.
+      ...(query.validated === false ? { NOT: { owner: { role: 'VP' } } } : {}),
       ...(query.ownerLeft ? { owner: { isDisabled: true } } : {}),
       ...(query.address ? { address: { equals: query.address, mode: 'insensitive' as const } } : {}),
     };

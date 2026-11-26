@@ -101,13 +101,17 @@ function LeadCard({
       }
       footer={
         <div className="flex items-center justify-between gap-2">
-          <ValidationCell
-            validated={lead.validated}
-            validatedBy={lead.validatedBy}
-            validatedAt={lead.validatedAt}
-            canValidate={lead.permissions.canValidate}
-            onChange={(v) => onValidate(lead, v)}
-          />
+          {lead.needsValidation ? (
+            <ValidationCell
+              validated={lead.validated}
+              validatedBy={lead.validatedBy}
+              validatedAt={lead.validatedAt}
+              canValidate={lead.permissions.canValidate}
+              onChange={(v) => onValidate(lead, v)}
+            />
+          ) : (
+            <span />
+          )}
           {lead.owner.isDisabled && <OwnerCell lead={lead} onReassign={onReassign} />}
           {lead.permissions.canDelete && (
             <button
