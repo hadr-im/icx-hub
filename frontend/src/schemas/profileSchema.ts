@@ -10,6 +10,8 @@ export const profileSchema = z.object({
     .url('Please enter a valid URL')
     .optional()
     .or(z.literal('')),
+  // Same rule as sign-up: exactly eight digits.
+  phone: z.string().regex(/^\d{8}$/, 'Phone number must be exactly 8 digits'),
 });
 
 export type ProfileFormValues = z.infer<typeof profileSchema>;

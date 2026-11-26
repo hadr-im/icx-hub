@@ -491,3 +491,7 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 - [ ] CRM table: a lead with comments has the amber corner with the count on its name; Comments column shows "Comments (n)" (underlined), opens the thread
 - [ ] Phone card: footer shows "Comments (n)"
 - [ ] Applicants / Approved / Manual still show their corners and links
+
+## Profile phone number
+
+- [ ] Profile shows "Phone number" with your current number; only digits, max 8; fewer than 8 → "Phone number must be exactly 8 digits"; Save changes keeps it after reload

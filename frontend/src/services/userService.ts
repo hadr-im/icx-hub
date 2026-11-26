@@ -11,6 +11,7 @@ export interface UserProfile extends AuthUser {
 export interface UpdateProfilePayload {
   fullName: string;
   avatarUrl?: string;
+  phone?: string;
 }
 
 // Two shapes: change (both fields) and set-first-password (newPassword only,
