@@ -470,3 +470,7 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 - [ ] My CRM (amira): top right "LEADS CONTACTED 2/3" with a bar; ticking a cold call on an uncontacted, validated lead moves it to 3/3
 - [ ] Filters change the count (e.g. status filter)
 - [ ] Team CRM: after picking a member, the badge shows their numbers (next to the Waiting card for the VP/LCP)
+
+## Delete lead dialog
+
+- [ ] Delete lead → title "Delete “name”?" and one short line "This can’t be undone."

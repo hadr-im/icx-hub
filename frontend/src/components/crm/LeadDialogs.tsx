@@ -64,8 +64,8 @@ export function SimilarNameDialog({
 }
 
 /*
-  Deleting is for a lead added in the wrong department (spec §7.6), and frees
-  its phones and emails so it can be added again in the right one.
+  Deleting is for a lead added in the wrong department (spec §7.6); its
+  comments go with it.
 */
 export function DeleteLeadDialog({
   lead,
@@ -83,10 +83,7 @@ export function DeleteLeadDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Delete “{lead?.customerName}”?</DialogTitle>
-          <DialogDescription>
-            Use this for a lead added in the wrong department: delete it here, then add it in the
-            right one. Its comments go with it, and its phones and emails become free to use again.
-          </DialogDescription>
+          <DialogDescription>This can’t be undone.</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="ghost" onClick={onCancel} disabled={isPending}>Cancel</Button>
