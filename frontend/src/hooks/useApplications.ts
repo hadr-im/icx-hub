@@ -2,7 +2,13 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { toast } from 'sonner';
 import { applicationService } from '@/services/applicationService';
 import { apiMessage } from '@/services/leadService';
-import type { Application, ApplicationFilters, ApplicationPage, ApplicationTracking } from '@/types/application';
+import type {
+  Application,
+  ApplicationFilters,
+  ApplicationPage,
+  ApplicationTracking,
+  ManualApplicantPayload,
+} from '@/types/application';
 
 export function useApplicants(code: string | null, filters: ApplicationFilters, page: number) {
   return useQuery({
@@ -101,5 +107,84 @@ export function useAddApplicationComment() {
       void queryClient.invalidateQueries({ queryKey: ['applications'] });
     },
     onError: (err) => toast.error(apiMessage(err, "We couldn't post your comment.")),
+  });
+}
+
+// ─── Manual applicants (offline process) ───────────────────────────────────
+
+export function useManualApplicants(code: string | null, filters: ApplicationFilters, page: number, linked: boolean) {
+  return useQuery({
+    queryKey: ['applications', 'manual', code, linked, filters, page],
+    queryFn: () => applicationService.manual(code!, filters, page, linked),
+    enabled: !!code,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useSaveManual(code: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }: { id?: string; payload: ManualApplicantPayload }) =>
+      id ? applicationService.updateManual(id, payload) : applicationService.createManual(code, payload),
+    onSuccess: (_a, { id }) => {
+      void queryClient.invalidateQueries({ queryKey: ['applications'] });
+      toast.success(id ? 'Manual applicant saved' : 'Manual applicant added');
+    },
+    onError: (err) => toast.error(apiMessage(err, "We couldn't save the manual applicant.")),
+  });
+}
+
+export function useDeleteManual() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => applicationService.deleteManual(id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['applications'] });
+      toast.success('Manual applicant deleted');
+    },
+    onError: (err) => toast.error(apiMessage(err, "We couldn't delete it.")),
+  });
+}
+
+export function useLinkable(code: string | null, search: string) {
+  return useQuery({
+    queryKey: ['link-candidates', 'linkable', code, search],
+    queryFn: () => applicationService.linkable(code!, search),
+    enabled: !!code,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useLinkCandidates(id: string | null) {
+  return useQuery({
+    queryKey: ['link-candidates', id],
+    queryFn: () => applicationService.linkCandidates(id!),
+    enabled: !!id,
+  });
+}
+
+export function useLinkManual() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, manualId }: { id: string; manualId: string }) => applicationService.link(id, manualId),
+    onSuccess: (a) => {
+      void queryClient.invalidateQueries({ queryKey: ['applications'] });
+      void queryClient.invalidateQueries({ queryKey: ['link-candidates'] });
+      toast.success(`Linked: ${a.linkedManual?.fullName}'s tracking is now on ${a.fullName}`);
+    },
+    onError: (err) => toast.error(apiMessage(err, "We couldn't link them.")),
+  });
+}
+
+export function useUnlinkManual() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => applicationService.unlink(id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['applications'] });
+      void queryClient.invalidateQueries({ queryKey: ['link-candidates'] });
+      toast.success('Unlinked: both are back as they were');
+    },
+    onError: (err) => toast.error(apiMessage(err, "We couldn't unlink them.")),
   });
 }

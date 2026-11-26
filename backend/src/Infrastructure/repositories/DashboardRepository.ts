@@ -10,7 +10,7 @@ export class DashboardRepository implements IDashboardRepository {
 
   findApplicationRows(departmentIds: string[]): Promise<DashboardApplicationRow[]> {
     return this.db.application.findMany({
-      where: { departmentId: { in: departmentIds } },
+      where: { departmentId: { in: departmentIds }, manual: false },
       select: {
         status: true,
         homeLc: true,

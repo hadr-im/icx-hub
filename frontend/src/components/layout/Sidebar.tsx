@@ -22,6 +22,7 @@ import {
   Inbox,
   BadgeCheck,
   ClipboardList,
+  UserRoundPlus,
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Separator } from '@/components/ui/separator';
@@ -370,7 +371,10 @@ export function SidebarBody({ collapsed, onNavClick }: SidebarBodyProps) {
               <NavItem to="/my-applicants" icon={ClipboardList} label="My Applicants" collapsed={collapsed} onClick={onNavClick} />
               {/* Members see EXPA applicants here; from TL up, under Department. */}
               {!isTeam && (
-                <NavItem to="/applicants" icon={Inbox} label="Applicants" collapsed={collapsed} onClick={onNavClick} />
+                <>
+                  <NavItem to="/applicants" icon={Inbox} label="Applicants" collapsed={collapsed} onClick={onNavClick} />
+                  <NavItem to="/manual-applicants" icon={UserRoundPlus} label="Manual Applicants" collapsed={collapsed} onClick={onNavClick} />
+                </>
               )}
             </>
           )}
@@ -391,6 +395,7 @@ export function SidebarBody({ collapsed, onNavClick }: SidebarBodyProps) {
               {brand?.hasCrm && (
                 <>
                   <NavItem to="/applicants" icon={Inbox} label="Applicants" collapsed={collapsed} onClick={onNavClick} />
+                  <NavItem to="/manual-applicants" icon={UserRoundPlus} label="Manual Applicants" collapsed={collapsed} onClick={onNavClick} />
                   <NavItem to="/approved" icon={BadgeCheck} label="Approved" collapsed={collapsed} onClick={onNavClick} />
                 </>
               )}

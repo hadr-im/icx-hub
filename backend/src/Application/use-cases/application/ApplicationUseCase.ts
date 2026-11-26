@@ -3,6 +3,8 @@ import { IAuthRepository } from '../../../Domain/abstracts/IAuthRepository';
 import { AccountStatus } from '../../../Domain/enums/AccountStatus';
 import { CRM_DEPARTMENTS, DepartmentCode } from '../../../Domain/enums/Department';
 import { canSwitchDepartment, UserRole } from '../../../Domain/enums/UserRole';
+import { randomUUID } from 'crypto';
+import { ApplicationListQuery } from '../../../Domain/abstracts/IApplicationRepository';
 import {
   APPROVED_STATUSES,
   ApplicationComment,
@@ -10,6 +12,8 @@ import {
   ApplicationTracking,
   GT_ONLY_TRACKING,
   GV_ONLY_TRACKING,
+  ManualApplicantInput,
+  PreLinkState,
 } from '../../../Domain/types/Application';
 import { Product } from '../../../Domain/enums/Department';
 import { AppError } from '../../errors/AppError';
@@ -33,6 +37,23 @@ export interface ApplicationListOptions {
   pageSize?: number;
 }
 
+/** What the Add / Edit dialog of a manual applicant sends. */
+export interface ManualApplicantDto {
+  fullName?: string;
+  phone?: string | null;
+  email?: string | null;
+  cvUrl?: string | null;
+  homeLc?: string | null;
+  opportunityTitle?: string | null;
+  product?: string;
+  memberId?: string | null;
+}
+
+type Scope = Pick<
+  ApplicationListQuery,
+  'statuses' | 'excludeStatuses' | 'assignedMemberId' | 'manual' | 'linked' | 'hideLinkedManual' | 'withoutLinkedManual' | 'byName'
+>;
+
 export interface ApplicationPage {
   data: ApplicationRecord[];
   total: number;
@@ -52,6 +73,15 @@ export interface ApplicationPage {
   | assign      | —      | dept | dept | any | any   | —  |   (Applicants and Approved)
   | My Applic.  | own    | own  | own  | —   | —     | —  |   (assigned to them)
   | tracking    | own    | own  | own  | —   | —     | —  |   (the assigned member only)
+  | Manual      | view   | dept | dept | any | any   | —  |   (add · edit · delete)
+  | link        | own    | dept | dept | any | any   | —  |   (own: the manual one is theirs)
+
+  Manual applicants (the offline process) live in the same table, flagged
+  `manual`, so assignment, tracking and comments work on them unchanged.
+  Linking one to the EXPA application it later becomes copies its member and
+  tracking onto it (replacing, by decision), keeps what it replaced for
+  Unlink, and hides the manual one — nothing is deleted. One-to-one: linking
+  another manual applicant to the same EXPA one first unlinks the previous.
 */
 export class ApplicationUseCase {
   constructor(
@@ -62,7 +92,7 @@ export class ApplicationUseCase {
   async listApplicants(caller: ApplicationCaller, code: string, o: ApplicationListOptions): Promise<ApplicationPage> {
     const departmentId = await this.department(caller, code, 'applicants');
     // Once approved, an EP moves to the Approved page: listed once, not twice.
-    return this.page(departmentId, o, undefined, APPROVED_STATUSES);
+    return this.page(departmentId, o, { manual: false, excludeStatuses: APPROVED_STATUSES });
   }
 
   /*
@@ -71,7 +101,11 @@ export class ApplicationUseCase {
   */
   async listMine(caller: ApplicationCaller, code: string, o: ApplicationListOptions): Promise<ApplicationPage> {
     const departmentId = await this.department(caller, code, 'applicants');
-    return this.page(departmentId, o, undefined, APPROVED_STATUSES, caller.id);
+    return this.page(departmentId, o, {
+      excludeStatuses: APPROVED_STATUSES,
+      assignedMemberId: caller.id,
+      hideLinkedManual: true,
+    });
   }
 
   /*
@@ -125,7 +159,7 @@ export class ApplicationUseCase {
     if (o.status && !(APPROVED_STATUSES as readonly string[]).includes(o.status)) {
       return { data: [], total: 0, page: 1, pageSize: o.pageSize ?? 50 };
     }
-    return this.page(departmentId, o, APPROVED_STATUSES);
+    return this.page(departmentId, o, { manual: false, statuses: APPROVED_STATUSES });
   }
 
   /*
@@ -161,8 +195,9 @@ export class ApplicationUseCase {
 
   // Comments: anyone who can see the applicant, on Applicants or Approved.
   async listComments(caller: ApplicationCaller, id: string): Promise<ApplicationComment[]> {
-    await this.loadVisible(caller, id);
-    return this.repo.listComments(id);
+    const app = await this.loadVisible(caller, id);
+    // An EXPA applicant carries the comments made while they were offline.
+    return this.repo.listComments(app.linkedManual ? [id, app.linkedManual.id] : [id]);
   }
 
   async addComment(caller: ApplicationCaller, id: string, body: string): Promise<ApplicationComment> {
@@ -172,22 +207,226 @@ export class ApplicationUseCase {
     return this.repo.addComment(id, caller.id, text);
   }
 
+  // ─── Manual applicants (offline process) ─────────────────────────────────
+
+  /** The department's manual applicants: waiting (default) or already linked. */
+  async listManual(
+    caller: ApplicationCaller,
+    code: string,
+    o: ApplicationListOptions & { linked?: boolean },
+  ): Promise<ApplicationPage> {
+    const departmentId = await this.department(caller, code, 'applicants');
+    return this.page(departmentId, o, { manual: true, linked: o.linked ?? false });
+  }
+
+  async createManual(caller: ApplicationCaller, code: string, dto: ManualApplicantDto): Promise<ApplicationRecord> {
+    const departmentId = await this.department(caller, code, 'applicants');
+    const upper = code.toUpperCase() as DepartmentCode;
+    await this.assertManages(caller, upper);
+
+    const fullName = dto.fullName?.trim() ?? '';
+    if (fullName.length < 2) throw new AppError('Enter the full name', 400);
+    const c = this.cleanContact(dto);
+    const input: ManualApplicantInput = {
+      departmentId,
+      addedById: caller.id,
+      product: this.manualProduct(upper, dto.product),
+      fullName,
+      phone: c.phone ?? null,
+      email: c.email ?? null,
+      cvUrl: c.cvUrl ?? null,
+      homeLc: c.homeLc ?? null,
+      opportunityTitle: c.opportunityTitle ?? null,
+      assignedMemberId: dto.memberId ? await this.assertMember(dto.memberId, departmentId, upper) : null,
+    };
+    return this.repo.createManual(`man_${randomUUID()}`, input);
+  }
+
+  async updateManual(caller: ApplicationCaller, id: string, dto: ManualApplicantDto): Promise<ApplicationRecord> {
+    const app = await this.loadManual(caller, id);
+    await this.assertManages(caller, app.departmentCode);
+    const departmentId = (await this.auth.findDepartmentIdByCode(app.departmentCode))!;
+
+    const changes: Partial<Omit<ManualApplicantInput, 'departmentId' | 'addedById'>> = {};
+    if (dto.fullName !== undefined) {
+      const name = dto.fullName.trim();
+      if (name.length < 2) throw new AppError('Enter the full name', 400);
+      changes.fullName = name;
+    }
+    if (dto.product !== undefined) changes.product = this.manualProduct(app.departmentCode, dto.product);
+    Object.assign(changes, this.cleanContact(dto, true));
+    if (dto.memberId !== undefined) {
+      changes.assignedMemberId = dto.memberId ? await this.assertMember(dto.memberId, departmentId, app.departmentCode) : null;
+    }
+    return this.repo.updateManual(id, changes);
+  }
+
+  /*
+    Deleting is the last resort the offline process asked for: only a manual
+    applicant, only while not linked (Unlink first, so nothing linked to an
+    EXPA applicant disappears from under it).
+  */
+  async deleteManual(caller: ApplicationCaller, id: string): Promise<void> {
+    const app = await this.loadManual(caller, id);
+    await this.assertManages(caller, app.departmentCode);
+    if (app.linkedTo) throw new AppError(`Linked to ${app.linkedTo.fullName} on EXPA. Unlink it first.`, 409);
+    await this.repo.delete(id);
+  }
+
+  /*
+    Step one of the Link dialog: the department's EXPA applicants (any
+    status) that nobody has linked a manual applicant to yet, by name.
+  */
+  async listLinkable(caller: ApplicationCaller, code: string, o: ApplicationListOptions): Promise<ApplicationPage> {
+    const departmentId = await this.department(caller, code, 'applicants');
+    return this.page(departmentId, { ...o, pageSize: o.pageSize ?? 50 }, { manual: false, withoutLinkedManual: true, byName: true });
+  }
+
+  /*
+    Step two: the manual applicants that could be linked, by name — the
+    department's unlinked ones, or for a member only those they follow.
+  */
+  async linkCandidates(caller: ApplicationCaller, expaId: string): Promise<ApplicationRecord[]> {
+    const expa = await this.loadExpa(caller, expaId);
+    const departmentId = (await this.auth.findDepartmentIdByCode(expa.departmentCode))!;
+    const manages = await this.manages(caller, expa.departmentCode);
+    const { data } = await this.repo.list({
+      departmentId,
+      manual: true,
+      linked: false,
+      byName: true,
+      ...(manages ? {} : { assignedMemberId: caller.id }),
+      page: 1,
+      pageSize: 500,
+    });
+    return data;
+  }
+
+  async link(caller: ApplicationCaller, expaId: string, manualId: string): Promise<ApplicationRecord> {
+    const expa = await this.loadExpa(caller, expaId);
+    const manual = await this.loadManual(caller, manualId);
+    if (manual.departmentCode !== expa.departmentCode) {
+      throw new AppError('A manual applicant links only within its own department', 400);
+    }
+    if (manual.linkedTo && manual.linkedTo.id !== expaId) {
+      throw new AppError(`${manual.fullName} is already linked to ${manual.linkedTo.fullName}. Unlink it there first.`, 409);
+    }
+    await this.assertMayLink(caller, expa, manual);
+
+    // One-to-one: the manual applicant linked here before goes back to its list.
+    if (expa.linkedManual && expa.linkedManual.id !== manualId) {
+      await this.repo.unlink(expaId, expa.linkedManual.id, await this.repo.preLinkState(expaId));
+    }
+    const current = (await this.repo.findById(expaId))!;
+    if (current.linkedManual?.id === manualId) return current;
+
+    const pre: PreLinkState = {
+      assignedMemberId: current.assignedMember?.id ?? null,
+      assignedAt: current.assignedAt?.toISOString() ?? null,
+      tracking: current.tracking,
+    };
+    // Replace, by decision: the offline tracking becomes the EXPA applicant's.
+    // The member carries over too, unless the manual one had none.
+    return this.repo.link(expaId, manualId, pre, {
+      assignedMemberId: manual.assignedMember?.id ?? current.assignedMember?.id ?? null,
+      assignedAt: manual.assignedMember ? manual.assignedAt : current.assignedAt,
+      tracking: manual.tracking,
+    });
+  }
+
+  /** Undoes link(): the EXPA applicant gets back what it had, the manual one returns to its list. */
+  async unlink(caller: ApplicationCaller, expaId: string): Promise<ApplicationRecord> {
+    const expa = await this.loadExpa(caller, expaId);
+    if (!expa.linkedManual) throw new AppError('This applicant is not linked to a manual applicant', 400);
+    const manual = (await this.repo.findById(expa.linkedManual.id))!;
+    await this.assertMayLink(caller, expa, manual);
+    return this.repo.unlink(expaId, manual.id, await this.repo.preLinkState(expaId));
+  }
+
+  private manualProduct(code: DepartmentCode, product?: string): Product {
+    if (code === DepartmentCode.IGV) return Product.GV;
+    const p = product?.toUpperCase();
+    if (p !== Product.GTA && p !== Product.GTE) throw new AppError('Choose the product: GTa or GTe', 400);
+    return p as Product;
+  }
+
+  private cleanContact(dto: ManualApplicantDto, partial = false) {
+    const out: Partial<Pick<ManualApplicantInput, 'phone' | 'email' | 'cvUrl' | 'homeLc' | 'opportunityTitle'>> = {};
+    const text = (v: string | null | undefined, max: number, label: string) => {
+      const t = v?.trim() ?? '';
+      if (t.length > max) throw new AppError(`${label} is too long`, 400);
+      return t || null;
+    };
+    if (!partial || dto.phone !== undefined) out.phone = text(dto.phone, 40, 'Phone');
+    if (!partial || dto.email !== undefined) {
+      const e = text(dto.email, 200, 'Email');
+      if (e && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw new AppError('Not a valid email', 400);
+      out.email = e;
+    }
+    if (!partial || dto.cvUrl !== undefined) {
+      const u = text(dto.cvUrl, 1000, 'CV link');
+      if (u && !/^https?:\/\//i.test(u)) throw new AppError('The CV link must start with http:// or https://', 400);
+      out.cvUrl = u;
+    }
+    if (!partial || dto.homeLc !== undefined) out.homeLc = text(dto.homeLc, 120, 'IR group');
+    if (!partial || dto.opportunityTitle !== undefined) out.opportunityTitle = text(dto.opportunityTitle, 300, 'Opportunity');
+    return out;
+  }
+
+  // Same rule as assigning on Applicants.
+  private async assertMember(memberId: string, departmentId: string, code: DepartmentCode): Promise<string> {
+    const m = await this.auth.findById(memberId);
+    const ok =
+      !!m &&
+      !m.isDisabled &&
+      m.status === AccountStatus.ACTIVE &&
+      m.departmentId === departmentId &&
+      [UserRole.MEMBER, UserRole.TEAM_LEADER, UserRole.VP].includes(m.role);
+    if (!ok) throw new AppError(`Choose an active member of ${code}`, 400);
+    return memberId;
+  }
+
+  private async manages(caller: ApplicationCaller, code: DepartmentCode): Promise<boolean> {
+    if (canSwitchDepartment(caller.role)) return true;
+    if (caller.role !== UserRole.TEAM_LEADER && caller.role !== UserRole.VP) return false;
+    const own = caller.departmentId ? await this.auth.findDepartmentCode(caller.departmentId) : null;
+    return own === code;
+  }
+
+  private async assertManages(caller: ApplicationCaller, code: DepartmentCode): Promise<void> {
+    if (!(await this.manages(caller, code))) {
+      throw new AppError('Only team leaders, VPs, the LCP and the Admin manage manual applicants', 403);
+    }
+  }
+
+  // Linking: whoever manages the department, or the member the manual applicant is theirs.
+  private async assertMayLink(caller: ApplicationCaller, expa: ApplicationRecord, manual: ApplicationRecord): Promise<void> {
+    if (await this.manages(caller, expa.departmentCode)) return;
+    if (manual.assignedMember?.id === caller.id) return;
+    throw new AppError('Only the member following this manual applicant, their TL or VP can link it', 403);
+  }
+
+  private async loadManual(caller: ApplicationCaller, id: string): Promise<ApplicationRecord> {
+    const app = await this.repo.findById(id);
+    if (!app || !app.manual) throw new AppError('Manual applicant not found', 404);
+    await this.department(caller, app.departmentCode, 'applicants');
+    return app;
+  }
+
+  private async loadExpa(caller: ApplicationCaller, id: string): Promise<ApplicationRecord> {
+    const app = await this.loadVisible(caller, id);
+    if (app.manual) throw new AppError('Link from the EXPA applicant, not the manual one', 400);
+    return app;
+  }
+
   // ─── Helpers ──────────────────────────────────────────────────────────────
 
-  private async page(
-    departmentId: string,
-    o: ApplicationListOptions,
-    statuses?: readonly string[],
-    excludeStatuses?: readonly string[],
-    assignedMemberId?: string,
-  ): Promise<ApplicationPage> {
+  private async page(departmentId: string, o: ApplicationListOptions, scope: Scope): Promise<ApplicationPage> {
     const page = Math.max(1, o.page ?? 1);
     const pageSize = Math.min(100, Math.max(1, o.pageSize ?? 50));
     const { data, total } = await this.repo.list({
       departmentId,
-      statuses,
-      excludeStatuses,
-      assignedMemberId,
+      ...scope,
       status: o.status?.toLowerCase(),
       product: o.product?.toUpperCase(),
       country: o.country,

@@ -46,6 +46,22 @@ function options(req: Request) {
   };
 }
 
+// Only the fields the dialog sends; anything else is ignored.
+function manualDto(req: Request) {
+  const b = (req.body ?? {}) as Record<string, unknown>;
+  const pick = (k: string) => (k in b ? (b[k] === null ? null : typeof b[k] === 'string' ? (b[k] as string) : undefined) : undefined);
+  return {
+    fullName: pick('fullName') ?? undefined,
+    phone: pick('phone'),
+    email: pick('email'),
+    cvUrl: pick('cvUrl'),
+    homeLc: pick('homeLc'),
+    opportunityTitle: pick('opportunityTitle'),
+    product: pick('product') ?? undefined,
+    memberId: pick('memberId'),
+  };
+}
+
 export class ApplicationController {
   // GET /applications/:code
   static async applicants(req: Request, res: Response): Promise<void> {
@@ -84,6 +100,86 @@ export class ApplicationController {
       const keys = ['contacted', 'processGroup', 'moralInterview', 'technicalInterview', 'task', 'introVideo', 'notes'];
       const changes = Object.fromEntries(keys.filter((k) => k in b).map((k) => [k, b[k]]));
       res.json(toJson(await applicationUseCase.updateTracking(req.user!, String(req.params['id']), changes)));
+    } catch (err) {
+      handleError(res, err);
+    }
+  }
+
+  // GET /applications/:code/manual?linked=true
+  static async listManual(req: Request, res: Response): Promise<void> {
+    try {
+      const page = await applicationUseCase.listManual(req.user!, String(req.params['code']), {
+        ...options(req),
+        linked: req.query['linked'] === 'true',
+      });
+      res.json({ ...page, data: page.data.map(toJson) });
+    } catch (err) {
+      handleError(res, err);
+    }
+  }
+
+  // POST /applications/:code/manual
+  static async createManual(req: Request, res: Response): Promise<void> {
+    try {
+      res.status(201).json(toJson(await applicationUseCase.createManual(req.user!, String(req.params['code']), manualDto(req))));
+    } catch (err) {
+      handleError(res, err);
+    }
+  }
+
+  // PATCH /applications/item/:id/manual
+  static async updateManual(req: Request, res: Response): Promise<void> {
+    try {
+      res.json(toJson(await applicationUseCase.updateManual(req.user!, String(req.params['id']), manualDto(req))));
+    } catch (err) {
+      handleError(res, err);
+    }
+  }
+
+  // DELETE /applications/item/:id/manual
+  static async deleteManual(req: Request, res: Response): Promise<void> {
+    try {
+      await applicationUseCase.deleteManual(req.user!, String(req.params['id']));
+      res.status(204).end();
+    } catch (err) {
+      handleError(res, err);
+    }
+  }
+
+  // GET /applications/:code/linkable?search=
+  static async linkable(req: Request, res: Response): Promise<void> {
+    try {
+      const page = await applicationUseCase.listLinkable(req.user!, String(req.params['code']), options(req));
+      res.json({ ...page, data: page.data.map(toJson) });
+    } catch (err) {
+      handleError(res, err);
+    }
+  }
+
+  // GET /applications/item/:id/link-candidates
+  static async linkCandidates(req: Request, res: Response): Promise<void> {
+    try {
+      const list = await applicationUseCase.linkCandidates(req.user!, String(req.params['id']));
+      res.json({ data: list.map(toJson) });
+    } catch (err) {
+      handleError(res, err);
+    }
+  }
+
+  // POST /applications/item/:id/link  { manualId }
+  static async link(req: Request, res: Response): Promise<void> {
+    try {
+      const manualId = typeof req.body?.manualId === 'string' ? req.body.manualId : '';
+      res.json(toJson(await applicationUseCase.link(req.user!, String(req.params['id']), manualId)));
+    } catch (err) {
+      handleError(res, err);
+    }
+  }
+
+  // DELETE /applications/item/:id/link
+  static async unlink(req: Request, res: Response): Promise<void> {
+    try {
+      res.json(toJson(await applicationUseCase.unlink(req.user!, String(req.params['id']))));
     } catch (err) {
       handleError(res, err);
     }

@@ -6,7 +6,8 @@ export interface Application {
   id: string;
   departmentCode: 'IGV' | 'IGT';
   product: LeadProduct;
-  personId: string;
+  // Null for a manual applicant with no EXPA account
+  personId: string | null;
   fullName: string;
   email: string | null;
   phone: string | null;
@@ -30,6 +31,12 @@ export interface Application {
   assignedMember: { id: string; fullName: string } | null;
   assignedAt: string | null;
   tracking: ApplicationTracking;
+  // Added by hand for the offline process
+  manual: boolean;
+  // Manual applicant: the EXPA applicant it was linked to
+  linkedTo: { id: string; fullName: string } | null;
+  // EXPA applicant: the manual applicant linked to it
+  linkedManual: { id: string; fullName: string } | null;
   commentCount: number;
 }
 
@@ -70,3 +77,15 @@ export interface ApplicationTracking {
   introVideo: boolean;
   notes: string | null;
 }
+
+export interface ManualApplicantPayload {
+  fullName?: string;
+  phone?: string | null;
+  email?: string | null;
+  cvUrl?: string | null;
+  homeLc?: string | null;
+  opportunityTitle?: string | null;
+  product?: 'GTA' | 'GTE';
+  memberId?: string | null;
+}
+

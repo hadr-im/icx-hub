@@ -1,4 +1,11 @@
-import { ApplicationComment, ApplicationRecord, ApplicationTracking, ExpaApplication } from '../types/Application';
+import {
+  ApplicationComment,
+  ApplicationRecord,
+  ApplicationTracking,
+  ExpaApplication,
+  ManualApplicantInput,
+  PreLinkState,
+} from '../types/Application';
 
 export interface ApplicationListQuery {
   departmentId: string;
@@ -14,6 +21,16 @@ export interface ApplicationListQuery {
   lc?: string;
   /** GV project ("On the Map"). */
   project?: string;
+  /** true: only manual applicants; false: only EXPA ones; absent: both. */
+  manual?: boolean;
+  /** Manual list: linked (true) or still waiting (false). */
+  linked?: boolean;
+  /** Link dialog: EXPA applicants no manual applicant is linked to yet. */
+  withoutLinkedManual?: boolean;
+  /** Order by name instead of newest first. */
+  byName?: boolean;
+  /** My Applicants: leave out manual applicants already linked to EXPA. */
+  hideLinkedManual?: boolean;
   /** Only applicants assigned to this member (My Applicants). */
   assignedMemberId?: string;
   /** Approval date between these, inclusive. */
@@ -54,6 +71,26 @@ export interface IApplicationRepository {
   assignMember(id: string, memberId: string | null): Promise<ApplicationRecord>;
   updateTracking(id: string, changes: Partial<ApplicationTracking>): Promise<ApplicationRecord>;
 
-  listComments(applicationId: string): Promise<ApplicationComment[]>;
+  /** Comments on several rows at once (an EXPA applicant and its linked manual one). */
+  listComments(applicationIds: string[]): Promise<ApplicationComment[]>;
+
+  createManual(id: string, input: ManualApplicantInput): Promise<ApplicationRecord>;
+  updateManual(id: string, changes: Partial<Omit<ManualApplicantInput, 'departmentId' | 'addedById'>>): Promise<ApplicationRecord>;
+  delete(id: string): Promise<void>;
+
+  /*
+    Links a manual applicant to an EXPA one in one transaction: the EXPA
+    applicant keeps `pre` for Unlink and takes `apply` (the manual one's
+    member and tracking); the manual one points at it.
+  */
+  link(
+    expaId: string,
+    manualId: string,
+    pre: PreLinkState,
+    apply: { assignedMemberId: string | null; assignedAt: Date | null; tracking: ApplicationTracking },
+  ): Promise<ApplicationRecord>;
+  /** Reverses link(): the EXPA applicant gets `restore` back, the manual one is freed. */
+  unlink(expaId: string, manualId: string, restore: PreLinkState | null): Promise<ApplicationRecord>;
+  preLinkState(expaId: string): Promise<PreLinkState | null>;
   addComment(applicationId: string, authorId: string, body: string): Promise<ApplicationComment>;
 }

@@ -352,11 +352,17 @@ Moral Interview · Notes, plus Technical Interview and Task for GT, Introduction
 Shown read-only on Applicants, except on the viewer's own assigned rows. Comments on every
 applicant (a yellow corner with the count on the name, "Comments (n)" in the last column).
 
-**Manual applicants (offline process), agreed design, not built yet:** an offline EP is added by
-hand and tracked like the others. When they apply on EXPA, **Link applicant** on the EXPA row picks
-the manual one in a dialog (side-by-side confirmation); the manual applicant's tracking
-**replaces** the EXPA one's. The manual record is hidden, never deleted; **Unlink** restores both;
-linking is one-to-one, so re-linking returns the previously linked manual applicant to the list.
+**Manual applicants (offline process), built 2026-11-27.** Someone processed before applying
+is added by hand on **Manual Applicants** (TLs and VP of the department, the LCP and Admin add, edit
+and delete; members see them): full name, phone, email, CV link, IR group (LC), opportunity,
+product (IGT: GTa / GTe) and the member following them. They are assigned, tracked and commented on
+like EXPA applicants, and appear on the member's My Applicants. When they apply, **Link applicant**
+(top of Applicants and Manual Applicants) picks the EP by name from the EXPA applicants not linked
+yet, then the manual applicant by name, then Link: the manual applicant's member and tracking
+**replace** the EXPA one's, comments from both show together, and the manual one moves to the
+"Linked" tab (hidden, never deleted). **Unlink** there restores both; linking is one-to-one, so
+re-linking returns the previously linked manual applicant to the list. Deleting a manual applicant
+works only while it is not linked. No automatic matching.
 
 **Dashboards.** Applicants and approvals figures, Home LC / Home MC breakdowns, and the
 opportunity **backgrounds** (for GTa/GTe) on the department dashboards.

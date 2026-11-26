@@ -109,6 +109,7 @@ model User {
   leadComments         LeadComment[]        @relation("LeadCommentAuthor")
   assignedApplications Application[]        @relation("ApplicationMember")
   applicationComments  ApplicationComment[] @relation("ApplicationCommentAuthor")
+  addedApplications    Application[]        @relation("ApplicationAddedBy")
 
   @@index([status])
 }
@@ -305,7 +306,7 @@ model Application {
   product      Product
 
   /// The applicant (EXPA person)
-  personId      String
+  personId      String?
   fullName      String
   email         String?
   phone         String?
@@ -356,13 +357,25 @@ model Application {
   /// When the new-applicant email went out (null: not sent)
   notifiedAt DateTime?
 
-  comments  ApplicationComment[]
-  createdAt DateTime             @default(now())
-  updatedAt DateTime             @updatedAt
+  /// Added by hand for the offline process (spec §11), not synced from EXPA
+  manual       Boolean              @default(false)
+  addedById    String?
+  addedBy      User?                @relation("ApplicationAddedBy", fields: [addedById], references: [id])
+  /// Manual applicant: the EXPA application it was linked to once they applied
+  linkedToId   String?              @unique
+  linkedTo     Application?         @relation("ManualLink", fields: [linkedToId], references: [id])
+  linkedManual Application?         @relation("ManualLink")
+  /// EXPA applicant: its member and tracking from before a manual one was
+  /// linked, so Unlink can put them back
+  preLinkState Json?
+  comments     ApplicationComment[]
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
 
   @@index([departmentId, appliedAt])
   @@index([departmentId, status])
   @@index([assignedMemberId, appliedAt])
+  @@index([departmentId, manual])
   @@index([departmentId, homeMc])
   @@index([expaUpdatedAt])
 }

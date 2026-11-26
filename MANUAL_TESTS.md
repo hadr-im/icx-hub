@@ -364,3 +364,29 @@ meetings, a Closed won with openings, a Rejected one).
       search with small rounded corners; on a phone a filter icon opens a
       bottom sheet with each filter full width, and a dot on the icon when
       any filter is set
+
+---
+
+## Manual applicants (offline process)
+
+- [ ] Sidebar **Manual Applicants** (members under Personal, TL / VP / LCP /
+      Admin under Department)
+- [ ] TL / VP: **Add applicant** — full name (required), phone, email, CV link,
+      IR group (LC, with suggestions), opportunity, product (IGT: GTa / GTe,
+      required), member; **Edit** and **Delete** on each row
+- [ ] Members see the list but cannot add, edit or delete
+- [ ] The assigned member tracks them (same boxes as Applicants) and they show
+      on that member's **My Applicants** with status **Offline**
+- [ ] Comments work as on Applicants
+- [ ] **Link applicant** (top of Applicants and of Manual Applicants):
+      choose the EP by name (search), then the manual applicant by name, then
+      **Link**
+- [ ] After linking: the EP on Applicants has the manual applicant's member
+      and ticks; the manual one moves to the **Linked** tab; comments from both
+      show on the EP
+- [ ] Link the wrong person, then link the same EP to the right one: the wrong
+      one goes back to "Waiting to apply"
+- [ ] **Unlink** (Linked tab) puts both back as they were
+- [ ] A linked manual applicant cannot be deleted
+- [ ] Signing in to the EPs Tracking Tool no longer signs you out of ICX Hub
+      (and the other way round)

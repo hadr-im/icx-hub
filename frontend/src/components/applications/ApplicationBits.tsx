@@ -11,6 +11,8 @@ import type { LeadProduct } from '@/types/lead';
   is done, rose for every way an application ends without one.
 */
 const STATUS: Record<string, { label: string; tone: SoftBadgeTone }> = {
+  // A manual applicant: in the offline process, not on EXPA yet.
+  offline: { label: 'Offline', tone: 'bd' },
   open: { label: 'Open', tone: 'neutral' },
   applied: { label: 'Applied', tone: 'neutral' },
   accepted: { label: 'Accepted', tone: 'blue' },
@@ -35,7 +37,7 @@ export function StatusPill({ status }: { status: string }) {
 // Applicants stop at approval: from there they are on the Approved page.
 const APPROVED_OR_BEYOND = ['approved', 'realized', 'finished', 'completed'];
 export const APPLICANT_STATUSES = Object.keys(STATUS)
-  .filter((s) => !APPROVED_OR_BEYOND.includes(s))
+  .filter((s) => !APPROVED_OR_BEYOND.includes(s) && s !== 'offline')
   .map((value) => ({ value, label: statusLabel(value) }));
 export const APPROVED_STATUSES = APPROVED_OR_BEYOND.map((value) => ({
   value,

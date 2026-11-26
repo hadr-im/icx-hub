@@ -5,14 +5,34 @@ import {
   IApplicationRepository,
 } from '../../Domain/abstracts/IApplicationRepository';
 import { DepartmentCode, Product } from '../../Domain/enums/Department';
-import { ApplicationComment, ApplicationRecord, ApplicationTracking, ExpaApplication } from '../../Domain/types/Application';
+import {
+  ApplicationComment,
+  ApplicationRecord,
+  ApplicationTracking,
+  ExpaApplication,
+  ManualApplicantInput,
+  OFFLINE_STATUS,
+  PreLinkState,
+} from '../../Domain/types/Application';
 import { prisma } from '../Database/PrismaService';
 
 const INCLUDE = {
   department: { select: { code: true } },
   assignedMember: { select: { id: true, fullName: true } },
+  linkedTo: { select: { id: true, fullName: true } },
+  linkedManual: { select: { id: true, fullName: true, _count: { select: { comments: true } } } },
   _count: { select: { comments: true } },
 } satisfies Prisma.ApplicationInclude;
+
+const trackingOf = (t: ApplicationTracking) => ({
+  contacted: t.contacted,
+  processGroup: t.processGroup,
+  moralInterview: t.moralInterview,
+  technicalInterview: t.technicalInterview,
+  task: t.task,
+  introVideo: t.introVideo,
+  notes: t.notes,
+});
 
 type Row = Prisma.ApplicationGetPayload<{ include: typeof INCLUDE }>;
 
@@ -47,8 +67,9 @@ function expaFields(a: ExpaApplication & { departmentId: string }) {
 export class ApplicationRepository implements IApplicationRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
+  // EXPA applications only: manual ones say nothing about whether EXPA was imported.
   count(): Promise<number> {
-    return this.db.application.count();
+    return this.db.application.count({ where: { manual: false } });
   }
 
   async newestExpaUpdate(): Promise<Date | null> {
@@ -92,6 +113,9 @@ export class ApplicationRepository implements IApplicationRepository {
       ...(q.status ? { status: q.status } : {}),
       ...(q.product ? { product: q.product as Product } : {}),
       ...(q.assignedMemberId ? { assignedMemberId: q.assignedMemberId } : {}),
+      ...(q.manual !== undefined ? { manual: q.manual } : {}),
+      ...(q.linked !== undefined ? { linkedToId: q.linked ? { not: null } : null } : {}),
+      ...(q.withoutLinkedManual ? { linkedManual: { is: null } } : {}),
       ...(q.country ? { homeMc: q.country } : {}),
       ...(q.lc ? { homeLc: q.lc } : {}),
       ...(q.project ? { project: q.project } : {}),
@@ -104,18 +128,25 @@ export class ApplicationRepository implements IApplicationRepository {
           }
         : {}),
     };
+    const and: Prisma.ApplicationWhereInput[] = [];
+    // A linked manual applicant lives on as its EXPA application.
+    if (q.hideLinkedManual) and.push({ OR: [{ manual: false }, { linkedToId: null }] });
     if (q.search) {
-      where.OR = [
+      and.push({ OR: [
         { fullName: { contains: q.search, mode: 'insensitive' } },
         { email: { contains: q.search, mode: 'insensitive' } },
         { personId: q.search },
         { id: q.search },
         { opportunityId: q.search },
         { organisation: { contains: q.search, mode: 'insensitive' } },
-      ];
+        { phone: { contains: q.search } },
+      ] });
     }
+    if (and.length) where.AND = and;
     // Approved page: newest approval first; Applicants: newest application first.
-    const orderBy: Prisma.ApplicationOrderByWithRelationInput[] = q.statuses
+    const orderBy: Prisma.ApplicationOrderByWithRelationInput[] = q.byName
+      ? [{ fullName: 'asc' }]
+      : q.statuses
       ? [{ dateApproved: { sort: 'desc', nulls: 'last' } }, { appliedAt: 'desc' }]
       : [{ appliedAt: 'desc' }];
 
@@ -137,6 +168,7 @@ export class ApplicationRepository implements IApplicationRepository {
   ): Promise<ApplicationFilterOptions> {
     const where: Prisma.ApplicationWhereInput = {
       departmentId: scope.departmentId,
+      manual: false,
       ...(scope.statuses ? { status: { in: [...scope.statuses] } } : {}),
       ...(scope.excludeStatuses ? { NOT: { status: { in: [...scope.excludeStatuses] } } } : {}),
     };
@@ -184,13 +216,107 @@ export class ApplicationRepository implements IApplicationRepository {
     return this.toRecord(row);
   }
 
-  async listComments(applicationId: string): Promise<ApplicationComment[]> {
+  async listComments(applicationIds: string[]): Promise<ApplicationComment[]> {
     const rows = await this.db.applicationComment.findMany({
-      where: { applicationId },
+      where: { applicationId: { in: applicationIds } },
       orderBy: { createdAt: 'asc' },
       include: { author: { select: { id: true, fullName: true, avatarUrl: true } } },
     });
     return rows.map((r) => ({ id: r.id, applicationId: r.applicationId, author: r.author, body: r.body, createdAt: r.createdAt }));
+  }
+
+  async createManual(id: string, input: ManualApplicantInput): Promise<ApplicationRecord> {
+    const row = await this.db.application.create({
+      data: {
+        id,
+        manual: true,
+        status: OFFLINE_STATUS,
+        appliedAt: new Date(),
+        departmentId: input.departmentId,
+        product: input.product,
+        fullName: input.fullName,
+        phone: input.phone,
+        email: input.email,
+        cvUrl: input.cvUrl,
+        homeLc: input.homeLc,
+        opportunityTitle: input.opportunityTitle,
+        addedById: input.addedById,
+        assignedMemberId: input.assignedMemberId,
+        assignedAt: input.assignedMemberId ? new Date() : null,
+      },
+      include: INCLUDE,
+    });
+    return this.toRecord(row);
+  }
+
+  async updateManual(
+    id: string,
+    changes: Partial<Omit<ManualApplicantInput, 'departmentId' | 'addedById'>>,
+  ): Promise<ApplicationRecord> {
+    const { assignedMemberId, ...fields } = changes;
+    const row = await this.db.application.update({
+      where: { id },
+      data: {
+        ...fields,
+        ...(assignedMemberId !== undefined
+          ? { assignedMemberId, assignedAt: assignedMemberId ? new Date() : null }
+          : {}),
+      },
+      include: INCLUDE,
+    });
+    return this.toRecord(row);
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.db.application.delete({ where: { id } }); // comments cascade
+  }
+
+  async preLinkState(expaId: string): Promise<PreLinkState | null> {
+    const row = await this.db.application.findUnique({ where: { id: expaId }, select: { preLinkState: true } });
+    return (row?.preLinkState as PreLinkState | null) ?? null;
+  }
+
+  async link(
+    expaId: string,
+    manualId: string,
+    pre: PreLinkState,
+    apply: { assignedMemberId: string | null; assignedAt: Date | null; tracking: ApplicationTracking },
+  ): Promise<ApplicationRecord> {
+    const [, row] = await this.db.$transaction([
+      this.db.application.update({ where: { id: manualId }, data: { linkedToId: expaId } }),
+      this.db.application.update({
+        where: { id: expaId },
+        data: {
+          preLinkState: pre as unknown as Prisma.InputJsonValue,
+          assignedMemberId: apply.assignedMemberId,
+          assignedAt: apply.assignedAt,
+          ...trackingOf(apply.tracking),
+        },
+        include: INCLUDE,
+      }),
+    ]);
+    return this.toRecord(row);
+  }
+
+  async unlink(expaId: string, manualId: string, restore: PreLinkState | null): Promise<ApplicationRecord> {
+    const [, row] = await this.db.$transaction([
+      this.db.application.update({ where: { id: manualId }, data: { linkedToId: null } }),
+      this.db.application.update({
+        where: { id: expaId },
+        data: {
+          preLinkState: Prisma.DbNull,
+          ...(restore
+            ? {
+                assignedMemberId: restore.assignedMemberId,
+                assignedAt: restore.assignedAt ? new Date(restore.assignedAt) : null,
+                ...trackingOf(restore.tracking),
+              }
+            : {}),
+        },
+        include: INCLUDE,
+      }),
+    ]);
+    return this.toRecord(row);
   }
 
   async addComment(applicationId: string, authorId: string, body: string): Promise<ApplicationComment> {
@@ -236,7 +362,10 @@ export class ApplicationRepository implements IApplicationRepository {
         introVideo: r.introVideo,
         notes: r.notes,
       },
-      commentCount: r._count.comments,
+      commentCount: r._count.comments + (r.linkedManual?._count.comments ?? 0),
+      manual: r.manual,
+      linkedTo: r.linkedTo,
+      linkedManual: r.linkedManual ? { id: r.linkedManual.id, fullName: r.linkedManual.fullName } : null,
     };
   }
 }

@@ -11,12 +11,12 @@ export function CommentCorner({ count }: { count: number }) {
   if (!count) return null;
   return (
     <span
-      className="pointer-events-none absolute left-0 top-0 h-6 w-6 bg-amber-300 text-[11px] font-bold leading-none text-amber-950"
+      className="pointer-events-none absolute left-0 top-0 h-6 w-6 bg-amber-300 text-[10px] font-bold leading-none text-amber-950"
       style={{ clipPath: 'polygon(0 0, 100% 0, 0 100%)' }}
       aria-label={`${count} comment${count === 1 ? '' : 's'}`}
     >
       {/* Centred on the triangle's centroid, a third of the way along each edge (8px of 24). */}
-      <span className="absolute left-0 top-0 flex h-4 w-4 items-center justify-center">{count > 9 ? '9+' : count}</span>
+      <span className="absolute left-0 -top-px flex h-4 w-4 items-center justify-center">{count > 9 ? '9+' : count}</span>
     </span>
   );
 }
