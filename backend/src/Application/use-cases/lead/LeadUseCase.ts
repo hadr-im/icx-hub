@@ -87,7 +87,7 @@ export class LeadUseCase {
     const department = viewer.departmentCode!;
     const product = this.productFor(department, dto.product);
     const { phones, emails } = this.prepareContacts(dto.phones ?? [], dto.emails ?? []);
-    await this.assertNoContactConflicts(phones, emails);
+    await this.assertNoContactConflicts(caller.id, phones, emails);
 
     try {
       const record = await this.leads.create({
@@ -103,7 +103,7 @@ export class LeadUseCase {
       });
       return LeadMapper.toResponse(record, viewer);
     } catch (err) {
-      throw await this.translateContactRace(err, phones, emails);
+      throw await this.translateContactRace(caller.id, err, phones, emails);
     }
   }
 
@@ -241,7 +241,7 @@ export class LeadUseCase {
       const updated = await this.leads.update(id, changes);
       return LeadMapper.toResponse(updated, viewer);
     } catch (err) {
-      throw await this.translateContactRace(err, changes.phones ?? [], changes.emails ?? [], id);
+      throw await this.translateContactRace(viewer.id, err, changes.phones ?? [], changes.emails ?? [], id);
     }
   }
 
@@ -390,7 +390,8 @@ export class LeadUseCase {
       dto.phones ?? lead.phones,
       dto.emails ?? lead.emails,
     );
-    await this.assertNoContactConflicts(phones, emails, lead.id);
+    // Only the owner edits, so they are the one adding these.
+    await this.assertNoContactConflicts(lead.owner.id, phones, emails, lead.id);
 
     if (dto.phones !== undefined) changes.phones = phones;
     if (dto.emails !== undefined) changes.emails = emails;
@@ -556,6 +557,7 @@ export class LeadUseCase {
   }
 
   private async assertNoContactConflicts(
+    actorId: string,
     phones: ContactInput[],
     emails: ContactInput[],
     excludeLeadId?: string,
@@ -565,13 +567,15 @@ export class LeadUseCase {
       emails.map((e) => e.normalized),
       excludeLeadId,
     );
-    if (conflicts.length > 0) throw this.duplicateError(conflicts[0]!);
+    if (conflicts.length > 0) throw this.duplicateError(conflicts[0]!, actorId);
   }
 
-  // Spec §7.5's wording, exactly.
-  private duplicateError(c: ContactConflict): AppError {
+  // Spec §7.5's wording; "your CRM" when the lead is the person's own.
+  private duplicateError(c: ContactConflict, actorId: string): AppError {
     return new AppError(
-      `This lead already exists in ${c.departmentCode}, owned by ${c.ownerName}.`,
+      c.ownerId === actorId
+        ? 'This lead already exists in your CRM.'
+        : `This lead belongs to ${c.ownerName} in ${c.departmentCode} Department.`,
       409,
     );
   }
@@ -583,6 +587,7 @@ export class LeadUseCase {
     the winner's row exists.
   */
   private async translateContactRace(
+    actorId: string,
     err: unknown,
     phones: ContactInput[],
     emails: ContactInput[],
@@ -595,7 +600,7 @@ export class LeadUseCase {
       excludeLeadId,
     );
     return conflicts[0]
-      ? this.duplicateError(conflicts[0])
+      ? this.duplicateError(conflicts[0], actorId)
       : new AppError('This lead already exists.', 409);
   }
 

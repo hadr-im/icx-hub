@@ -142,7 +142,7 @@ export class LeadRepository implements ILeadRepository {
             id: true,
             customerName: true,
             department: { select: { code: true } },
-            owner: { select: { fullName: true } },
+            owner: { select: { id: true, fullName: true } },
           },
         },
       },
@@ -154,6 +154,7 @@ export class LeadRepository implements ILeadRepository {
       leadId: r.lead.id,
       customerName: r.lead.customerName,
       departmentCode: r.lead.department.code as DepartmentCode,
+      ownerId: r.lead.owner.id,
       ownerName: r.lead.owner.fullName,
     }));
   }

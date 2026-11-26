@@ -25,6 +25,7 @@ import { SuggestInput } from '@/components/ui/suggest-input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCreateLead, useDuplicateCheck } from '@/hooks/useLeads';
+import { useAuth } from '@/hooks/useAuth';
 import { ADDRESSES, contactErrors, IGT_PRODUCTS, LEAD_FIELDS } from '@/lib/leadOptions';
 import { DEPARTMENT_BRAND, type DepartmentCode } from '@/lib/departmentBrand';
 import { ProductPill } from './cells/LeadCells';
@@ -48,13 +49,14 @@ interface FormState {
 
 const EMPTY: FormState = { customerName: '', field: '', product: '', address: '', phones: [''], emails: [''] };
 
-function blockedMessage(c: ContactConflict) {
-  // One plain line: which contact, whose lead.
-  const what = c.kind === 'PHONE' ? 'This phone number' : 'This email';
-  return `${what} already belongs to “${c.customerName}” (${c.ownerName}, ${c.departmentCode}).`;
+function blockedMessage(c: ContactConflict, myId: string | undefined) {
+  // One plain line: your own lead, or whose and where.
+  if (c.ownerId === myId) return 'This lead already exists in your CRM.';
+  return `This lead belongs to ${c.ownerName} in ${c.departmentCode} Department.`;
 }
 
 export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps) {
+  const { user } = useAuth();
   const [form, setForm] = useState<FormState>(EMPTY);
   const [blocked, setBlocked] = useState<ContactConflict | null>(null);
   const [similar, setSimilar] = useState<SimilarLead[] | null>(null);
@@ -219,7 +221,7 @@ export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps)
           {showErrors && errors.contacts && <p className="-mt-1 text-xs text-destructive">{errors.contacts}</p>}
 
           {blocked && (
-            <p className="-mt-1 text-xs text-destructive">{blockedMessage(blocked)}</p>
+            <p className="-mt-1 text-xs text-destructive">{blockedMessage(blocked, user?.id)}</p>
           )}
 
           {similar && (

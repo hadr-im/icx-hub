@@ -184,7 +184,7 @@ Three things identify a lead: **name, phone numbers, emails.** The address is **
 | Any phone number | digits only, with a leading `216` dropped: `+216 98 779 977` = `98 779 977` = `98779977` |
 | Any email | case ignored |
 
-Message: *"This lead already exists in **{department}**, owned by **{member}**."*
+Message: *"This lead belongs to **{member}** in **{department}** Department."* — or *"This lead already exists in your CRM."* when it is the person's own lead.
 
 The database enforces this too, so two people saving at the same moment can't both get through.
 

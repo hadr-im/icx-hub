@@ -121,6 +121,7 @@ export interface ContactConflict {
   leadId: string;
   customerName: string;
   departmentCode: DepartmentCode;
+  ownerId: string;
   ownerName: string;
 }
 

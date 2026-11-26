@@ -440,3 +440,9 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 ## Duplicate contact message
 
 - [ ] Add lead with a phone already used → one plain red line under the fields: This phone number already belongs to "<lead>" (<owner>, <dept>). No box or background
+
+## Duplicate message wording
+
+- [ ] As amira, add a lead with her own phone 98 111 222 → "This lead already exists in your CRM."
+- [ ] As yasmine, same phone → "This lead belongs to Amira Haddad in IGV Department."
+- [ ] Same messages when adding the number to an existing lead from the table
