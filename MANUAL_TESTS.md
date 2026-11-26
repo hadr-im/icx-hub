@@ -327,3 +327,13 @@ meetings, a Closed won with openings, a Rejected one).
 - [ ] IGT also shows **Backgrounds**
 - [ ] Not on one member's Team view (applications aren't tied to members)
 - [ ] Periods apply: applicants by applied date, approvals by approval date
+
+---
+
+## Small changes (26 Nov)
+
+- [ ] **LCP / Admin:** the sidebar shows **Requests** and **Members** for the
+      department selected; approving / declining and editing members work
+      there, as for that department's VP
+- [ ] Pagination is always compact: `‹ 1 2 … 8 ›` (all numbers only up to 3 pages)
+- [ ] Mobile cards: larger name, sub-line, section labels and rows

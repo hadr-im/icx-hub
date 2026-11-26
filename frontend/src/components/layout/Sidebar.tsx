@@ -270,9 +270,9 @@ export function SidebarBody({ collapsed, onNavClick }: SidebarBodyProps) {
   */
   const hasOwnCrm = !isLcp && !!brand?.hasCrm;
   const isTeam = user?.role === 'TEAM_LEADER' || isVpLevel(user?.role);
-  // Requests and Members belong to a department's own VP, not to the LCP or
-  // Admin looking in from outside (spec §9).
-  const isDepartmentVp = user?.role === 'VP';
+  // Requests and Members: the department's VP, and the LCP and Admin for the
+  // department they have selected.
+  const isDepartmentVp = isVpLevel(user?.role);
 
   return (
     <TooltipProvider>

@@ -1,8 +1,8 @@
 /*
   Page controls for the list tables.
 
-  Shows a windowed range rather than every page number — at 30 pages a full
-  row of buttons wraps and stops being scannable. First and last are always
+  Shows a windowed range rather than every page number — "1 2 … 8" — so the
+  bar stays one short row, phones included. First and last are always
   reachable, with ellipses standing in for the gap.
 */
 
@@ -26,7 +26,7 @@ interface PaginationBarProps {
   and the current page with a neighbour either side.
 */
 function pageWindow(page: number, totalPages: number): (number | null)[] {
-  if (totalPages <= 7) {
+  if (totalPages <= 3) {
     return Array.from({ length: totalPages }, (_, i) => i + 1);
   }
 

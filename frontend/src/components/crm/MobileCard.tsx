@@ -56,11 +56,11 @@ export function MobileCard({
         <UserAvatar fullName={fullName} avatarUrl={avatarUrl ?? null} className="h-10 w-10 shrink-0" />
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-aiesec-blue">
+          <p className="truncate text-[15px] font-semibold text-aiesec-blue">
             {fullName}
           </p>
           {subline && (
-            <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{subline}</div>
+            <div className="mt-0.5 truncate text-xs text-muted-foreground">{subline}</div>
           )}
           {headerSub && (
             <div className="mt-0.5 text-[11px] text-muted-foreground">{headerSub}</div>
@@ -123,8 +123,8 @@ interface SectionProps {
 export function CardSection({ label, icon: Icon, children }: SectionProps) {
   return (
     <div className="py-2">
-      <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-aiesec-blue/80 mb-1">
-        {Icon && <Icon size={11} className="text-aiesec-blue/70" />}
+      <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-aiesec-blue/80 mb-1">
+        {Icon && <Icon size={12} className="text-aiesec-blue/70" />}
         {label}
       </p>
       <div className="divide-y divide-border/40">{children}</div>
@@ -148,7 +148,7 @@ interface InfoRowProps {
 export function CardInfoRow({ label, icon: Icon, value, copyValue }: InfoRowProps) {
   const isEmpty = value === null || value === undefined || value === '';
   return (
-    <div className="flex items-start justify-between gap-3 py-1.5 text-[12px]">
+    <div className="flex items-start justify-between gap-3 py-2 text-[13.5px]">
       <span className="text-muted-foreground shrink-0 flex items-center gap-1">
         {Icon && <Icon size={12} className="text-muted-foreground/70" />}
         {label}
@@ -182,7 +182,7 @@ export function CardBlockRow({
 }) {
   const isEmpty = value === null || value === undefined || value === '';
   return (
-    <div className="py-2 text-[12px]">
+    <div className="py-2 text-[13.5px]">
       <p className="mb-1 flex items-center gap-1 text-muted-foreground">
         {Icon && <Icon size={12} className="text-muted-foreground/70" />}
         {label}
