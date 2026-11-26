@@ -90,3 +90,18 @@ export function contactError(kind: 'phone' | 'email', value: string): string | n
   if (kind === 'phone') return cleanPhone(value).length === 8 ? null : 'Needs 8 digits';
   return EMAIL_RE.test(value.trim()) ? null : 'Not a valid email';
 }
+
+/**
+  contactError for each of a list, plus "already added" on a repeat of an
+  earlier entry (compared as the server does: digits for phones, lower case
+  for emails).
+*/
+export function contactErrors(kind: 'phone' | 'email', values: string[]): (string | null)[] {
+  const key = (v: string) => (kind === 'phone' ? cleanPhone(v) : v.trim().toLowerCase());
+  return values.map((v, i) => {
+    const error = contactError(kind, v);
+    if (error || !v.trim()) return error;
+    const repeat = values.slice(0, i).some((earlier) => earlier.trim() && key(earlier) === key(v));
+    return repeat ? (kind === 'phone' ? 'This number is already added' : 'This email is already added') : null;
+  });
+}

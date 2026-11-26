@@ -25,7 +25,7 @@ import { SuggestInput } from '@/components/ui/suggest-input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCreateLead, useDuplicateCheck } from '@/hooks/useLeads';
-import { ADDRESSES, contactError, IGT_PRODUCTS, LEAD_FIELDS } from '@/lib/leadOptions';
+import { ADDRESSES, contactErrors, IGT_PRODUCTS, LEAD_FIELDS } from '@/lib/leadOptions';
 import { DEPARTMENT_BRAND, type DepartmentCode } from '@/lib/departmentBrand';
 import { ProductPill } from './cells/LeadCells';
 import type { ContactConflict, LeadField, LeadProduct, SimilarLead } from '@/types/lead';
@@ -85,8 +85,8 @@ export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps)
     product: isIgt && !form.product ? 'Choose GTa or GTe' : null,
     contacts: phones.length + emails.length === 0 ? 'Add at least one phone number or email' : null,
   };
-  const phoneErrors = form.phones.map((p) => contactError('phone', p));
-  const emailErrors = form.emails.map((e) => contactError('email', e));
+  const phoneErrors = contactErrors('phone', form.phones);
+  const emailErrors = contactErrors('email', form.emails);
   const valid =
     Object.values(errors).every((e) => !e) && phoneErrors.every((e) => !e) && emailErrors.every((e) => !e);
 

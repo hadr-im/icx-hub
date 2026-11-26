@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { TruncatedText } from './TruncatedText';
 import { DateCell } from './DateCell';
-import { ADDRESSES, contactError } from '@/lib/leadOptions';
+import { ADDRESSES, contactErrors } from '@/lib/leadOptions';
 import { cn } from '@/lib/utils';
 
 const CLEAR = '__clear__';
@@ -227,7 +227,7 @@ export function MultiValueCell({ values, kind, onChange, disabled }: MultiValueC
 
   if (disabled) return firstOnly ?? EMPTY;
 
-  const errors = drafts.map((d) => contactError(kind, d));
+  const errors = contactErrors(kind, drafts);
   const filled = drafts.map((d) => d.trim()).filter(Boolean);
   const canSave = errors.every((e) => !e);
 

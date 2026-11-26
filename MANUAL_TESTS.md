@@ -425,3 +425,9 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 
 - [ ] Phone: Add lead / Add manual applicant fields use the smaller text; focusing a field on iPhone does not zoom the page
 - [ ] Phone: Manual Applicants and Applicants keep search, filters button and Add applicant / Link applicant on one row, like My CRM
+
+## Repeated phone / email in one lead
+
+- [ ] Add lead: type the same phone twice (also "98 111 222" vs "98111222") → "This number is already added" under the second; Add lead stays disabled until fixed
+- [ ] Same for emails, ignoring case → "This email is already added"
+- [ ] Table phone/email popover: a repeat shows the same message and Save is disabled
