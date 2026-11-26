@@ -15,7 +15,8 @@ export function CommentCorner({ count }: { count: number }) {
       style={{ clipPath: 'polygon(0 0, 100% 0, 0 100%)' }}
       aria-label={`${count} comment${count === 1 ? '' : 's'}`}
     >
-      <span className="absolute left-[2px] top-[1px]">{count > 9 ? '9+' : count}</span>
+      {/* Centred on the triangle's centroid, a third of the way along each edge (8px of 24). */}
+      <span className="absolute left-0 top-0 flex h-4 w-4 items-center justify-center">{count > 9 ? '9+' : count}</span>
     </span>
   );
 }
