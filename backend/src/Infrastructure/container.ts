@@ -17,12 +17,15 @@ import { AccountApprovalUseCase } from '../Application/use-cases/user/AccountApp
 import { MemberManagementUseCase } from '../Application/use-cases/user/MemberManagementUseCase';
 import { SignupOptionsUseCase } from '../Application/use-cases/user/SignupOptionsUseCase';
 import { DepartmentUseCase } from '../Application/use-cases/department/DepartmentUseCase';
+import { LeadRepository } from './repositories/LeadRepository';
+import { LeadUseCase } from '../Application/use-cases/lead/LeadUseCase';
 
 // ── Infrastructure ───────────────────────────────────────────────────────────
 const authRepository = new AuthRepository();
 const bcryptService = new BcryptService();
 const jwtService = new JwtService();
 const mailService = new MailService();
+const leadRepository = new LeadRepository();
 
 // ── Auth ─────────────────────────────────────────────────────────────────────
 export const authUseCase = new AuthUseCase(authRepository, bcryptService, jwtService, mailService);
@@ -37,5 +40,8 @@ export const memberManagementUseCase = new MemberManagementUseCase(authRepositor
 
 // ── Departments ──────────────────────────────────────────────────────────────
 export const departmentUseCase = new DepartmentUseCase(authRepository);
+
+// ── CRM ──────────────────────────────────────────────────────────────────────
+export const leadUseCase = new LeadUseCase(leadRepository, authRepository);
 
 export { jwtService };

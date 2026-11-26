@@ -56,6 +56,7 @@ model Department {
   code  DepartmentCode @unique
   name  String         @unique
   users User[]
+  leads Lead[]
 }
 
 model User {
@@ -102,6 +103,9 @@ model User {
 
   refreshTokens     RefreshToken[]
   passwordResetOtps PasswordResetOtp[]
+  ownedLeads        Lead[]        @relation("LeadOwner")
+  validatedLeads    Lead[]        @relation("LeadValidator")
+  leadComments      LeadComment[] @relation("LeadCommentAuthor")
 
   @@index([status])
 }
@@ -130,4 +134,154 @@ model PasswordResetOtp {
   createdAt DateTime @default(now())
 
   @@index([userId])
+}
+
+// ─── The CRM (spec §7) ──────────────────────────────────────────────────────
+
+enum Product {
+  GV
+  GTA
+  GTE
+}
+
+/// Spec §7.3, in the order the sheet lists them.
+enum LeadStatus {
+  STRANGER
+  CONTACTED
+  INTERESTED
+  SIGNED
+  REJECTED
+  NEXT_SALES_PEAK
+}
+
+enum LeadField {
+  COMPANY
+  STARTUP
+  TRAINING_CENTER
+  STORE
+  AGENCY
+  PRIVATE_UNIVERSITY
+  NGO
+  GYM
+  PUBLIC_ORG
+  ART_CLUB
+  SCHOOL
+  CULTURAL_CENTER
+}
+
+enum ImportantNote {
+  RESPONSIBLE_NOT_THERE
+  UNSURE_NEEDS_ANOTHER_MEETING
+  WRONG_NUMBER
+  NO_BUDGET
+  DID_NOT_PICK_UP
+  NOT_INTERESTED
+}
+
+enum ClosingStatus {
+  CLOSED_WON
+  CLOSED_LOST
+  CLOSING_WITHOUT_CONTINUING
+  FORM_SENT
+  FORM_FILLED
+}
+
+enum ContactKind {
+  PHONE
+  EMAIL
+}
+
+/// A sales lead: an organisation that might host incoming EPs.
+model Lead {
+  id           String     @id @default(uuid())
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id])
+  /// The person who added it. Only they edit it (spec §6).
+  ownerId      String
+  owner        User       @relation("LeadOwner", fields: [ownerId], references: [id])
+
+  // ── Identity: editable by the owner at any time ──
+  customerName String
+  /// customerName with case, accents, punctuation and spacing removed. What
+  /// the similar-name warning compares (spec §7.5); never shown.
+  nameKey      String
+  field        LeadField
+  /// GV for every IGV lead; GTA or GTE for an IGT lead, which is the one
+  /// CRM that shows the column.
+  product      Product
+  /// One of the listed places, or free text when it isn't listed.
+  address      String?
+  contacts     LeadContact[]
+
+  // ── Validation (spec §7.4) ──
+  validated     Boolean   @default(false)
+  validatedAt   DateTime?
+  validatedById String?
+  validatedBy   User?     @relation("LeadValidator", fields: [validatedById], references: [id])
+
+  // ── Tracking: locked until validated ──
+  status         LeadStatus     @default(STRANGER)
+  /// Set by the first cold call and never moved again (spec §7.2).
+  firstContactAt DateTime?
+  /// One-way: once true, never false again.
+  coldCall       Boolean        @default(false)
+  coldEmail      Boolean        @default(false)
+  linkedin       Boolean        @default(false)
+  /// The number of meetings is the length of this list, so the two can
+  /// never disagree.
+  meetingDates   DateTime[]
+  meetingsOutput String?
+  importantNote  ImportantNote?
+  notes          String?
+  closingStatus  ClosingStatus?
+  /// Set the first time a closing status is chosen, and kept.
+  closingDate    DateTime?
+  /// Required once the lead is Closed won.
+  openings       Int?
+
+  comments  LeadComment[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  /// My CRM: by owner, newest first.
+  @@index([ownerId, createdAt])
+  /// A department's CRM: newest first.
+  @@index([departmentId, createdAt])
+  /// "Waiting for validation" for BD and the VP.
+  @@index([departmentId, validated])
+  @@index([nameKey])
+}
+
+/// One phone number or e-mail address of a lead.
+///
+/// A table of its own rather than an array on the lead, for one reason: the
+/// unique index below. It is what makes "a duplicate lead must never exist"
+/// true even when two people save the same number at the same instant —
+/// a check in the code alone cannot promise that.
+model LeadContact {
+  id         String      @id @default(uuid())
+  leadId     String
+  lead       Lead        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  kind       ContactKind
+  /// As the member typed it, for display.
+  value      String
+  /// Digits only with any leading 216 removed, or the lower-cased address.
+  normalized String
+  /// Display order within its kind.
+  position   Int         @default(0)
+
+  @@unique([kind, normalized])
+  @@index([leadId])
+}
+
+model LeadComment {
+  id        String   @id @default(uuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation("LeadCommentAuthor", fields: [authorId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([leadId, createdAt])
 }
