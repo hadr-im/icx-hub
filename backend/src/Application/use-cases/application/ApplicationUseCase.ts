@@ -159,13 +159,14 @@ export class ApplicationUseCase {
     return this.repo.assignMember(id, memberId);
   }
 
+  // Comments: anyone who can see the applicant, on Applicants or Approved.
   async listComments(caller: ApplicationCaller, id: string): Promise<ApplicationComment[]> {
-    await this.loadApproved(caller, id);
+    await this.loadVisible(caller, id);
     return this.repo.listComments(id);
   }
 
   async addComment(caller: ApplicationCaller, id: string, body: string): Promise<ApplicationComment> {
-    await this.loadApproved(caller, id);
+    await this.loadVisible(caller, id);
     const text = body.trim();
     if (!text) throw new AppError('Write something first', 400);
     return this.repo.addComment(id, caller.id, text);
@@ -224,13 +225,15 @@ export class ApplicationUseCase {
     return id;
   }
 
-  // An approved-or-beyond application the caller may see on the Approved page.
-  private async loadApproved(caller: ApplicationCaller, id: string): Promise<ApplicationRecord> {
+  /*
+    An application the caller may see where it is listed: Approved for an
+    approved-or-beyond one (not members), Applicants for the rest.
+  */
+  private async loadVisible(caller: ApplicationCaller, id: string): Promise<ApplicationRecord> {
     const app = await this.repo.findById(id);
-    if (!app || !(APPROVED_STATUSES as readonly string[]).includes(app.status)) {
-      throw new AppError('Application not found', 404);
-    }
-    await this.department(caller, app.departmentCode, 'approved');
+    if (!app) throw new AppError('Application not found', 404);
+    const approved = (APPROVED_STATUSES as readonly string[]).includes(app.status);
+    await this.department(caller, app.departmentCode, approved ? 'approved' : 'applicants');
     return app;
   }
 }

@@ -313,6 +313,12 @@ meetings, a Closed won with openings, a Rejected one).
       assigned to you, until approval; you tick the boxes and write notes
 - [ ] Ticks show on Applicants for the TL straight after
 - [ ] Opportunity Provider sits right after Opportunity on both pages
+- [ ] Contact (Email, Phone, CV) comes right after the applicant columns
+- [ ] Tracking boxes show the "not allowed" cursor on rows not assigned to
+      you; on your own rows you can tick them on Applicants too
+- [ ] **Comments** on applicants (anyone who can see them, members too):
+      "Comments (3)" in the last column ("Comments" when none), and a yellow
+      triangle with the count in the name's top-left corner; same on Approved
 - [ ] Once approved, the EP leaves My Applicants and appears on Approved with
       the same member
 

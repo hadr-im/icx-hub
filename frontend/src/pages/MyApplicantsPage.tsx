@@ -14,7 +14,8 @@ import { useMyApplicants, useUpdateTracking } from '@/hooks/useApplications';
 import { useAuth } from '@/hooks/useAuth';
 import { canSwitchDepartment } from '@/types/auth';
 import { codeFromDepartmentId, DEPARTMENT_BRAND } from '@/lib/departmentBrand';
-import type { ApplicationFilters as Filters, ApplicationTracking } from '@/types/application';
+import type { Application, ApplicationFilters as Filters, ApplicationTracking } from '@/types/application';
+import { ApplicationComments } from '@/components/applications/ApplicationComments';
 
 export default function MyApplicantsPage() {
   const { user } = useAuth();
@@ -36,6 +37,7 @@ function MyApplicants({ code }: { code: 'IGV' | 'IGT' }) {
   const total = data?.total ?? 0;
 
   const { mutate: track } = useUpdateTracking();
+  const [commentApp, setCommentApp] = useState<Application | null>(null);
   const onTrack = useCallback(
     (id: string, changes: Partial<ApplicationTracking>) => track({ id, changes }),
     [track],
@@ -47,6 +49,7 @@ function MyApplicants({ code }: { code: 'IGV' | 'IGT' }) {
     isLoading,
     mine: true,
     onTrack,
+    onComment: setCommentApp,
     emptyMessage: 'No applicants assigned to you yet. Your team leader assigns them from Applicants.',
   };
 
@@ -75,6 +78,8 @@ function MyApplicants({ code }: { code: 'IGV' | 'IGT' }) {
         pageSize={data?.pageSize ?? 50}
         onPageChange={setPage}
       />
+
+      <ApplicationComments app={commentApp} onClose={() => setCommentApp(null)} />
     </div>
   );
 }

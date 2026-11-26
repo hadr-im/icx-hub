@@ -349,7 +349,14 @@ and **project** for IGV (On the Map, Green Leaders… from the opportunity's pro
 Approved) by the department's TLs and VP, the LCP and the Admin. **My Applicants** lists a member's
 assigned applicants until approval, with tracking only they tick: Contacted · Process Group ·
 Moral Interview · Notes, plus Technical Interview and Task for GT, Introduction Video for GV.
-Shown read-only on Applicants.
+Shown read-only on Applicants, except on the viewer's own assigned rows. Comments on every
+applicant (a yellow corner with the count on the name, "Comments (n)" in the last column).
+
+**Manual applicants (offline process), agreed design, not built yet:** an offline EP is added by
+hand and tracked like the others. When they apply on EXPA, **Link applicant** on the EXPA row picks
+the manual one in a dialog (side-by-side confirmation); the manual applicant's tracking
+**replaces** the EXPA one's. The manual record is hidden, never deleted; **Unlink** restores both;
+linking is one-to-one, so re-linking returns the previously linked manual applicant to the list.
 
 **Dashboards.** Applicants and approvals figures, Home LC / Home MC breakdowns, and the
 opportunity **backgrounds** (for GTa/GTe) on the department dashboards.

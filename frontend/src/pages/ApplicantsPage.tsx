@@ -13,12 +13,13 @@ import { PaginationBar } from '@/components/ui/pagination-bar';
 import { ApplicationFilters } from '@/components/applications/ApplicationFilters';
 import { ApplicantCards, ApplicantTable } from '@/components/applications/ApplicantTable';
 import { APPLICANT_STATUSES } from '@/components/applications/ApplicationBits';
-import { useApplicants, useAssignApplication } from '@/hooks/useApplications';
+import { useApplicants, useAssignApplication, useUpdateTracking } from '@/hooks/useApplications';
+import { ApplicationComments } from '@/components/applications/ApplicationComments';
 import { useDepartmentMembers } from '@/hooks/useDepartmentMembers';
 import { useAuth } from '@/hooks/useAuth';
 import { canSwitchDepartment } from '@/types/auth';
 import { codeFromDepartmentId, DEPARTMENT_BRAND } from '@/lib/departmentBrand';
-import type { ApplicationFilters as Filters } from '@/types/application';
+import type { Application, ApplicationFilters as Filters, ApplicationTracking } from '@/types/application';
 
 export default function ApplicantsPage() {
   const { user } = useAuth();
@@ -46,6 +47,11 @@ function Applicants({ code }: { code: 'IGV' | 'IGT' }) {
   const { mutate: assign } = useAssignApplication();
   const onAssign = useCallback((id: string, memberId: string | null) => assign({ id, memberId }), [assign]);
 
+  // Your own assigned applicants can be ticked right here too.
+  const { mutate: track } = useUpdateTracking();
+  const onTrack = useCallback((id: string, changes: Partial<ApplicationTracking>) => track({ id, changes }), [track]);
+  const [commentApp, setCommentApp] = useState<Application | null>(null);
+
   const tableProps = {
     code,
     rows,
@@ -54,6 +60,9 @@ function Applicants({ code }: { code: 'IGV' | 'IGT' }) {
     members,
     canAssign,
     onAssign,
+    onTrack,
+    currentUserId: user?.id,
+    onComment: setCommentApp,
   };
 
   return (
@@ -81,6 +90,8 @@ function Applicants({ code }: { code: 'IGV' | 'IGT' }) {
         pageSize={data?.pageSize ?? 50}
         onPageChange={setPage}
       />
+
+      <ApplicationComments app={commentApp} onClose={() => setCommentApp(null)} />
     </div>
   );
 }

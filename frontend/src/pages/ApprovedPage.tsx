@@ -5,7 +5,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { createColumnHelper } from '@tanstack/react-table';
-import { CalendarDays, MessageSquare, Target, User } from 'lucide-react';
+import { CalendarDays, Target, User } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { PaginationBar } from '@/components/ui/pagination-bar';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,6 +16,7 @@ import { MobileCard, CardInfoRow, CardSection } from '@/components/crm/MobileCar
 import { CommentSheet } from '@/components/comments/CommentSheet';
 import { ApplicationFilters } from '@/components/applications/ApplicationFilters';
 import { MemberCell } from '@/components/applications/MemberCell';
+import { CommentCorner, CommentsLink } from '@/components/applications/CommentMarks';
 import {
   APPROVED_STATUSES,
   CvLink,
@@ -49,23 +50,6 @@ const GROUPS: BandGroup[] = [
 
 // EXPA keeps one end date; it is the finish date or the completion date by status.
 const endIf = (a: Application, status: string) => (a.status === status ? a.experienceEndDate : null);
-
-function CommentsButton({ app, onOpen }: { app: Application; onOpen: (a: Application) => void }) {
-  return (
-    <button
-      type="button"
-      onClick={() => onOpen(app)}
-      className="inline-flex items-center gap-1.5 text-xs font-semibold underline text-foreground hover:text-aiesec-blue transition-colors"
-    >
-      View comments
-      {app.commentCount > 0 && (
-        <span className="no-underline inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-500 px-1 text-[9px] font-bold text-white">
-          {app.commentCount > 9 ? '9+' : app.commentCount}
-        </span>
-      )}
-    </button>
-  );
-}
 
 export default function ApprovedPage() {
   const { user } = useAuth();
@@ -103,7 +87,16 @@ function Approved({ code }: { code: 'IGV' | 'IGT' }) {
 
   const columns = useMemo(
     () => [
-      col.accessor('fullName', { header: 'Full Name', cell: (i) => <TruncatedText value={i.getValue()} className="text-sm font-semibold truncate max-w-44 block" />, meta: { sticky: 'left', minWidth: 200 } }),
+      col.accessor('fullName', {
+        header: 'Full Name',
+        cell: ({ row }) => (
+          <div className="relative flex w-full justify-center">
+            <CommentCorner count={row.original.commentCount} />
+            <TruncatedText value={row.original.fullName} className="text-sm font-semibold truncate max-w-44 block" />
+          </div>
+        ),
+        meta: { sticky: 'left', minWidth: 200 },
+      }),
       col.display({
         id: 'member',
         header: 'Member',
@@ -125,7 +118,7 @@ function Approved({ code }: { code: 'IGV' | 'IGT' }) {
       col.accessor('dateRealized', { id: 'rea', header: 'REA Date', cell: (i) => <DateCell value={i.getValue()} />, meta: { minWidth: 120 } }),
       col.display({ id: 'finish', header: 'Finish Date', cell: ({ row }) => <DateCell value={endIf(row.original, 'finished')} />, meta: { minWidth: 120 } }),
       col.display({ id: 'comp', header: 'Comp Date', cell: ({ row }) => <DateCell value={endIf(row.original, 'completed')} />, meta: { minWidth: 120 } }),
-      col.display({ id: 'comments', header: 'Comments', cell: ({ row }) => <CommentsButton app={row.original} onOpen={setCommentApp} />, meta: { minWidth: 140 } }),
+      col.display({ id: 'comments', header: 'Comments', cell: ({ row }) => <CommentsLink count={row.original.commentCount} onClick={() => setCommentApp(row.original)} />, meta: { minWidth: 140 } }),
     ],
     [members, canAssign, assign],
   );
@@ -168,9 +161,7 @@ function Approved({ code }: { code: 'IGV' | 'IGT' }) {
                 footer={
                   <div className="flex items-center justify-between gap-2">
                     <MemberCell app={a} members={members} canAssign={canAssign} onAssign={(memberId) => assign({ id: a.id, memberId })} />
-                    <button type="button" onClick={() => setCommentApp(a)} className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold hover:text-aiesec-blue">
-                      <MessageSquare size={13} /> Comments{a.commentCount > 0 ? ` (${a.commentCount})` : ''}
-                    </button>
+                    <CommentsLink count={a.commentCount} onClick={() => setCommentApp(a)} />
                   </div>
                 }
               >

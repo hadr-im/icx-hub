@@ -151,9 +151,11 @@ export function ToggleCell({ value, onChange, disabled, oneWay, label }: ToggleC
       aria-label={label}
       title={locked ? "A cold call can't be undone" : undefined}
       className={cn(
-        'border-2 border-foreground/40',
+        // The primitive marks itself data-disabled (not :disabled), so the
+        // not-allowed cursor has to be asked for on that attribute.
+        'border-2 border-foreground/40 data-disabled:cursor-not-allowed',
         // A recorded fact, not an unavailable control: full contrast, no pointer.
-        locked && 'cursor-default opacity-100 data-disabled:opacity-100',
+        locked && 'data-disabled:cursor-default opacity-100 data-disabled:opacity-100',
       )}
     />
   );
