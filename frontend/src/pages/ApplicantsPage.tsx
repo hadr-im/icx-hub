@@ -31,7 +31,7 @@ const col = createColumnHelper<Application>();
 
 const GROUPS: BandGroup[] = [
   { label: 'Applicant', tone: 1, columnIds: ['personId', 'fullName', 'homeLc', 'homeMc'] },
-  { label: 'Opportunity', tone: 2, columnIds: ['opportunityId', 'opportunity', 'product'] },
+  { label: 'Opportunity', tone: 2, columnIds: ['opportunityId', 'opportunity', 'product', 'organisation'] },
   { label: 'Contact', tone: 3, columnIds: ['email', 'phone', 'cv'] },
   { label: 'Backgrounds', tone: 4, columnIds: ['backgrounds'] },
   { label: 'Dates', tone: 5, columnIds: ['appliedAt', 'experienceEndDate', 'experienceStartDate'] },
@@ -47,6 +47,7 @@ const COLUMNS = [
   col.accessor('opportunityId', { header: 'Opp-id', cell: (i) => <ExpaLink id={i.getValue()} kind="opportunities" />, meta: { minWidth: 100 } }),
   col.accessor('opportunityTitle', { id: 'opportunity', header: 'Opportunity', cell: (i) => <TruncatedText value={i.getValue()} className="text-xs truncate max-w-52 block" />, meta: { minWidth: 220 } }),
   col.accessor('product', { header: 'Product', cell: (i) => <ProductBadge product={i.getValue()} />, meta: { minWidth: 90 } }),
+  col.accessor('organisation', { header: 'Opportunity Provider', cell: (i) => <TruncatedText value={i.getValue()} className="text-xs truncate max-w-44 block" />, meta: { minWidth: 190 } }),
   col.accessor('email', { header: 'Email', cell: (i) => <TruncatedText value={i.getValue()} className="text-xs truncate max-w-44 block" />, meta: { minWidth: 190 } }),
   col.accessor('phone', { header: 'Phone', cell: (i) => <span className="text-xs whitespace-nowrap tabular-nums">{i.getValue() ?? '—'}</span>, meta: { minWidth: 140 } }),
   col.accessor('cvUrl', { id: 'cv', header: 'CV', cell: (i) => <CvLink url={i.getValue()} />, meta: { minWidth: 110 } }),
@@ -121,6 +122,7 @@ function Applicants({ code }: { code: 'IGV' | 'IGT' }) {
                 </CardSection>
                 <CardSection label="Opportunity" icon={Target}>
                   <CardInfoRow label="Opportunity" value={a.opportunityTitle} />
+                  <CardInfoRow label="Provider" value={a.organisation} />
                   <CardInfoRow label="Opp-id" value={<ExpaLink id={a.opportunityId} kind="opportunities" />} />
                   <CardInfoRow label="Backgrounds" value={a.backgrounds.join(', ') || null} />
                 </CardSection>

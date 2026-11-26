@@ -282,7 +282,8 @@ meetings, a Closed won with openings, a Rejected one).
 
 ### Applicants
 - [ ] Columns in the sheet's order (no Application Id): ID · Full Name · Home LC ·
-      Home MC · Opp-id · Opportunity · Product · Email · Phone · Backgrounds ·
+      Home MC · Opp-id · Opportunity · Product · Opportunity Provider · Email ·
+      Phone · Backgrounds ·
       Applied At · Experience end/start date · Status (no Date Approved)
 - [ ] Only applications from **1 February 2026** on
 - [ ] Experience start / end dates are filled for everyone (the slot's dates

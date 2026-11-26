@@ -332,7 +332,7 @@ selected in the switcher. Not linked to CRM leads.
 | Approved | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ |
 
 **Applicants** (read-only, until approval — an approved EP moves to Approved, so it is never listed twice): ID · Full Name · Home LC · Home MC ·
-Opp-id · Opportunity · Product · Email · Phone · CV · Backgrounds · Applied At · Experience end date ·
+Opp-id · Opportunity · Product · Opportunity provider · Email · Phone · CV · Backgrounds · Applied At · Experience end date ·
 Experience start date · Status. (Experience dates fall back to the applied slot's dates until
 EXPA sets them at approval.)
 
