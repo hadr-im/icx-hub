@@ -1,5 +1,6 @@
 import * as nodemailer from 'nodemailer';
-import { IMailService } from '../../Application/abstracts/IMailService';
+import { IMailService, NewApplicantMail } from '../../Application/abstracts/IMailService';
+import { newApplicantHtml } from './newApplicantTemplate';
 
 /*
   Shared slate palette for all outgoing mail.
@@ -94,6 +95,20 @@ export class MailService implements IMailService {
 
   private get appUrl(): string {
     return process.env.FRONTEND_URL || 'http://localhost:5173';
+  }
+
+  isConfigured(): boolean {
+    return !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+  }
+
+  async sendNewApplicant(to: string[], applicant: NewApplicantMail): Promise<void> {
+    if (!to.length) return;
+    await this.transporter.sendMail({
+      from: this.from,
+      to: to.join(', '),
+      subject: `🚀 New ${applicant.product} Applicant! : ${applicant.fullName}`,
+      html: newApplicantHtml(applicant, escapeHtml),
+    });
   }
 
   async sendOtp(email: string, otp: string): Promise<void> {

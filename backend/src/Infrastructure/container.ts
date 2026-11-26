@@ -21,6 +21,10 @@ import { LeadRepository } from './repositories/LeadRepository';
 import { LeadUseCase } from '../Application/use-cases/lead/LeadUseCase';
 import { DashboardRepository } from './repositories/DashboardRepository';
 import { DashboardUseCase } from '../Application/use-cases/dashboard/DashboardUseCase';
+import { ApplicationRepository } from './repositories/ApplicationRepository';
+import { ExpaClient } from './expa/ExpaClient';
+import { ApplicationUseCase } from '../Application/use-cases/application/ApplicationUseCase';
+import { SyncApplicationsUseCase } from '../Application/use-cases/application/SyncApplicationsUseCase';
 
 // ── Infrastructure ───────────────────────────────────────────────────────────
 const authRepository = new AuthRepository();
@@ -29,6 +33,7 @@ const jwtService = new JwtService();
 const mailService = new MailService();
 const leadRepository = new LeadRepository();
 const dashboardRepository = new DashboardRepository();
+const applicationRepository = new ApplicationRepository();
 
 // ── Auth ─────────────────────────────────────────────────────────────────────
 export const authUseCase = new AuthUseCase(authRepository, bcryptService, jwtService, mailService);
@@ -49,5 +54,20 @@ export const leadUseCase = new LeadUseCase(leadRepository, authRepository);
 
 // ── Dashboards ───────────────────────────────────────────────────────────────
 export const dashboardUseCase = new DashboardUseCase(dashboardRepository, authRepository);
+
+// ── EXPA applications ────────────────────────────────────────────────────────
+export const applicationUseCase = new ApplicationUseCase(applicationRepository, authRepository);
+
+/*
+  Built on first use: the EXPA client needs its env vars, and an API that is
+  only serving pages should not refuse to start because EXPA is unset.
+*/
+let syncApplications: SyncApplicationsUseCase | null = null;
+export const syncApplicationsUseCase = {
+  execute(full = false) {
+    syncApplications ??= new SyncApplicationsUseCase(new ExpaClient(), applicationRepository, authRepository, mailService);
+    return syncApplications.execute(full);
+  },
+};
 
 export { jwtService };

@@ -1,12 +1,27 @@
 import { PrismaClient } from '@prisma/client';
 import { DashboardScope, IDashboardRepository } from '../../Domain/abstracts/IDashboardRepository';
-import { DashboardLeadRow } from '../../Domain/services/DashboardMath';
+import { DashboardApplicationRow, DashboardLeadRow } from '../../Domain/services/DashboardMath';
 import { DepartmentCode } from '../../Domain/enums/Department';
 import { ClosingStatus, LeadStatus } from '../../Domain/enums/Lead';
 import { prisma } from '../Database/PrismaService';
 
 export class DashboardRepository implements IDashboardRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
+
+  findApplicationRows(departmentIds: string[]): Promise<DashboardApplicationRow[]> {
+    return this.db.application.findMany({
+      where: { departmentId: { in: departmentIds } },
+      select: {
+        status: true,
+        homeLc: true,
+        homeMc: true,
+        backgrounds: true,
+        appliedAt: true,
+        dateApproved: true,
+        dateRealized: true,
+      },
+    });
+  }
 
   async findLeadRows(scope: DashboardScope): Promise<DashboardLeadRow[]> {
     const rows = await this.db.lead.findMany({

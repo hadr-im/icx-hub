@@ -1,4 +1,4 @@
-import { DashboardLeadRow } from '../services/DashboardMath';
+import { DashboardApplicationRow, DashboardLeadRow } from '../services/DashboardMath';
 
 export interface DashboardScope {
   departmentIds: string[];
@@ -12,4 +12,5 @@ export interface DashboardScope {
 */
 export interface IDashboardRepository {
   findLeadRows(scope: DashboardScope): Promise<DashboardLeadRow[]>;
+  findApplicationRows(departmentIds: string[]): Promise<DashboardApplicationRow[]>;
 }

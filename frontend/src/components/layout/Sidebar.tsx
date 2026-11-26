@@ -19,6 +19,8 @@ import {
   UserCheck,
   UserCog,
   PieChart,
+  Inbox,
+  BadgeCheck,
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Separator } from '@/components/ui/separator';
@@ -388,6 +390,22 @@ export function SidebarBody({ collapsed, onNavClick }: SidebarBodyProps) {
               */}
               {isAdmin(user?.role) && (
                 <NavItem to="/admin" icon={ShieldCheck} label="Admin" collapsed={collapsed} onClick={onNavClick} />
+              )}
+            </>
+          )}
+
+          {/*
+            Incoming applications from EXPA (spec §11), for IGV and IGT only:
+            Applicants for everyone there (read-only), Approved from Team
+            Leader up. The LCP and Admin see whichever department is selected.
+          */}
+          {brand?.hasCrm && (
+            <>
+              {!collapsed && <Separator className="bg-sidebar-border my-2" />}
+              <SectionLabel label="EXPA" collapsed={collapsed} />
+              <NavItem to="/applicants" icon={Inbox} label="Applicants" collapsed={collapsed} onClick={onNavClick} />
+              {(isTeam || isLcp) && (
+                <NavItem to="/approved" icon={BadgeCheck} label="Approved" collapsed={collapsed} onClick={onNavClick} />
               )}
             </>
           )}

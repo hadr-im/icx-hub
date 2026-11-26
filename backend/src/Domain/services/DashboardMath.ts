@@ -231,3 +231,44 @@ export function computeValidationStats(rows: DashboardLeadRow[], w?: DateWindow)
     byValidator: [...validators.values()].sort((a, b) => b.count - a.count),
   };
 }
+
+// ─── EXPA applications (spec §11) ───────────────────────────────────────────
+
+export interface DashboardApplicationRow {
+  status: string;
+  homeLc: string | null;
+  homeMc: string | null;
+  backgrounds: string[];
+  appliedAt: Date;
+  dateApproved: Date | null;
+  dateRealized: Date | null;
+}
+
+export interface ExpaStats {
+  applicants: number;
+  approvals: number;
+  realizations: number;
+  homeMcs: Count[];
+  homeLcs: Count[];
+  backgrounds: Count[];
+}
+
+const APPROVED_OR_BEYOND = new Set(['approved', 'realized', 'finished', 'completed']);
+const REALIZED_OR_BEYOND = new Set(['realized', 'finished', 'completed']);
+
+/*
+  Applications by when they were made; approvals and realisations by their
+  own dates, counting only those that still stand (a broken approval drops
+  out). The breakdowns describe the applicants in scope.
+*/
+export function computeExpaStats(rows: DashboardApplicationRow[], w?: DateWindow): ExpaStats {
+  const applied = rows.filter((r) => within(r.appliedAt, w));
+  return {
+    applicants: applied.length,
+    approvals: rows.filter((r) => APPROVED_OR_BEYOND.has(r.status) && within(r.dateApproved, w)).length,
+    realizations: rows.filter((r) => REALIZED_OR_BEYOND.has(r.status) && within(r.dateRealized, w)).length,
+    homeMcs: tally(applied.map((r) => r.homeMc)),
+    homeLcs: tally(applied.map((r) => r.homeLc)),
+    backgrounds: tally(applied.flatMap((r) => r.backgrounds)),
+  };
+}

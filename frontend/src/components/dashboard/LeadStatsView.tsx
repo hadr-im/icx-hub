@@ -24,9 +24,11 @@ interface LeadStatsViewProps {
   isError: boolean;
   isPeriod: boolean;
   children?: ReactNode;
+  // After everything else (the department's EXPA figures).
+  footer?: ReactNode;
 }
 
-export function LeadStatsView({ stats, isLoading, isError, isPeriod, children }: LeadStatsViewProps) {
+export function LeadStatsView({ stats, isLoading, isError, isPeriod, children, footer }: LeadStatsViewProps) {
   const props = { stats, isLoading, isPeriod };
   return (
     <div className="flex-1 overflow-auto px-4 md:px-6 py-6 space-y-6">
@@ -55,6 +57,8 @@ export function LeadStatsView({ stats, isLoading, isError, isPeriod, children }:
         <FieldBreakdownChart {...props} />
         <AddressBreakdownChart {...props} />
       </div>
+
+      {footer}
     </div>
   );
 }

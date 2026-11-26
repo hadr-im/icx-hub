@@ -1,5 +1,5 @@
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
   // "native" covers local development; rhel is the engine Vercel's Lambda
   // runtime needs, and is not inferred from the build machine.
   binaryTargets = ["native", "rhel-openssl-3.0.x"]
@@ -52,42 +52,43 @@ enum AccountStatus {
 // ─── Models ─────────────────────────────────────────────────────────────────
 
 model Department {
-  id    String         @id @default(uuid())
-  code  DepartmentCode @unique
-  name  String         @unique
-  users User[]
-  leads Lead[]
+  id           String         @id @default(uuid())
+  code         DepartmentCode @unique
+  name         String         @unique
+  users        User[]
+  leads        Lead[]
+  applications Application[]
 }
 
 model User {
-  id           String       @id @default(uuid())
-  email        String       @unique
+  id             String       @id @default(uuid())
+  email          String       @unique
   /// Null for OAuth-only accounts (no password set).
-  passwordHash String?
-  fullName     String
-  role         UserRole     @default(MEMBER)
-  provider     AuthProvider @default(LOCAL)
+  passwordHash   String?
+  fullName       String
+  role           UserRole     @default(MEMBER)
+  provider       AuthProvider @default(LOCAL)
   /// Null for LOCAL accounts.
-  googleId     String?      @unique
-  departmentId String?
-  department   Department?  @relation(fields: [departmentId], references: [id])
+  googleId       String?      @unique
+  departmentId   String?
+  department     Department?  @relation(fields: [departmentId], references: [id])
   /// The Team Leader this member belongs to. Always null in BD.
   teamLeaderId   String?
-  teamLeader     User?    @relation("MemberTL", fields: [teamLeaderId], references: [id])
-  managedMembers User[]   @relation("MemberTL")
+  teamLeader     User?        @relation("MemberTL", fields: [teamLeaderId], references: [id])
+  managedMembers User[]       @relation("MemberTL")
   /// Set when someone leaves. Their leads become reassignable (spec §7.6).
-  isDisabled   Boolean      @default(false)
-  avatarUrl    String?
+  isDisabled     Boolean      @default(false)
+  avatarUrl      String?
   /// Tunisian mobile, 8 digits, asked for at sign-up. Nullable only so the
   /// column can be added to a table that already has rows.
-  phone        String?
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  phone          String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 
   /// Accounts start PENDING and hold no privileges until approved. role,
   /// departmentId and teamLeaderId are the GRANTED values, written only on
   /// approval — never at sign-up.
-  status       AccountStatus @default(PENDING)
+  status AccountStatus @default(PENDING)
 
   /// What the user asked for at sign-up, kept as an audit trail of what was
   /// requested against what was granted.
@@ -101,11 +102,13 @@ model User {
   reviewedAt      DateTime?
   rejectionReason String?
 
-  refreshTokens     RefreshToken[]
-  passwordResetOtps PasswordResetOtp[]
-  ownedLeads        Lead[]        @relation("LeadOwner")
-  validatedLeads    Lead[]        @relation("LeadValidator")
-  leadComments      LeadComment[] @relation("LeadCommentAuthor")
+  refreshTokens        RefreshToken[]
+  passwordResetOtps    PasswordResetOtp[]
+  ownedLeads           Lead[]               @relation("LeadOwner")
+  validatedLeads       Lead[]               @relation("LeadValidator")
+  leadComments         LeadComment[]        @relation("LeadCommentAuthor")
+  assignedApplications Application[]        @relation("ApplicationMember")
+  applicationComments  ApplicationComment[] @relation("ApplicationCommentAuthor")
 
   @@index([status])
 }
@@ -220,34 +223,34 @@ model Lead {
   validatedBy   User?     @relation("LeadValidator", fields: [validatedById], references: [id])
 
   // ── Tracking: locked until validated ──
-  status         LeadStatus     @default(STRANGER)
+  status          LeadStatus     @default(STRANGER)
   /// When the status last changed; dates "signed in this period" etc.
   statusChangedAt DateTime?
   /// Set by the first cold call and never moved again (spec §7.2).
-  firstContactAt DateTime?
+  firstContactAt  DateTime?
   /// One-way: once true, never false again.
-  coldCall       Boolean        @default(false)
-  coldEmail      Boolean        @default(false)
+  coldCall        Boolean        @default(false)
+  coldEmail       Boolean        @default(false)
   /// When Cold Email was ticked; cleared if unticked. Dashboards only.
-  coldEmailAt    DateTime?
-  linkedin       Boolean        @default(false)
+  coldEmailAt     DateTime?
+  linkedin        Boolean        @default(false)
   /// When LinkedIn was ticked; cleared if unticked. Dashboards only.
-  linkedinAt     DateTime?
+  linkedinAt      DateTime?
   /// The number of meetings is the length of this list, so the two can
   /// never disagree.
-  meetingDates   DateTime[]
-  meetingsOutput String?
-  importantNote  ImportantNote?
-  notes          String?
-  closingStatus  ClosingStatus?
+  meetingDates    DateTime[]
+  meetingsOutput  String?
+  importantNote   ImportantNote?
+  notes           String?
+  closingStatus   ClosingStatus?
   /// Set the first time a closing status is chosen, and kept.
-  closingDate    DateTime?
+  closingDate     DateTime?
   /// Required once the lead is Closed won.
-  openings       Int?
+  openings        Int?
 
   comments  LeadComment[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
 
   /// My CRM: by owner, newest first.
   @@index([ownerId, createdAt])
@@ -290,4 +293,69 @@ model LeadComment {
   createdAt DateTime @default(now())
 
   @@index([leadId, createdAt])
+}
+
+/// An incoming application from EXPA (spec §11). Kept in step by the
+/// applications sync; only `assignedMemberId` / comments are ours.
+model Application {
+  /// EXPA application id
+  id           String     @id
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id])
+  product      Product
+
+  /// The applicant (EXPA person)
+  personId      String
+  fullName      String
+  email         String?
+  phone         String?
+  homeLc        String?
+  homeMc        String?
+  /// ISO 3166 alpha-2 of the home MC, for the flag
+  homeMcCountry String?
+  nationality   String?
+
+  opportunityId    String?
+  opportunityTitle String?
+  organisation     String?
+  backgrounds      String[]
+
+  /// EXPA current_status, lower-case (open, applied, approved, realized,
+  /// finished, completed, withdrawn, rejected…)
+  status              String
+  appliedAt           DateTime
+  dateApproved        DateTime?
+  dateRealized        DateTime?
+  experienceStartDate DateTime?
+  experienceEndDate   DateTime?
+  /// EXPA updated_at: the sync's watermark
+  expaUpdatedAt       DateTime?
+
+  /// Approved page: who in the department follows this EP
+  assignedMemberId String?
+  assignedMember   User?     @relation("ApplicationMember", fields: [assignedMemberId], references: [id])
+  assignedAt       DateTime?
+
+  /// When the new-applicant email went out (null: not sent)
+  notifiedAt DateTime?
+
+  comments  ApplicationComment[]
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+
+  @@index([departmentId, appliedAt])
+  @@index([departmentId, status])
+  @@index([expaUpdatedAt])
+}
+
+model ApplicationComment {
+  id            String      @id @default(uuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  authorId      String
+  author        User        @relation("ApplicationCommentAuthor", fields: [authorId], references: [id])
+  body          String
+  createdAt     DateTime    @default(now())
+
+  @@index([applicationId, createdAt])
 }

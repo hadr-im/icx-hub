@@ -48,8 +48,19 @@ export interface MemberStats {
   openings: number;
 }
 
+export interface ExpaStats {
+  applicants: number;
+  approvals: number;
+  realizations: number;
+  homeMcs: KeyCount[];
+  homeLcs: KeyCount[];
+  backgrounds: KeyCount[];
+}
+
 export interface DepartmentDashboard extends LeadStats {
   leaderboard: MemberStats[];
+  // Whole-department views only.
+  expa: ExpaStats | null;
 }
 
 export interface BdDashboard {

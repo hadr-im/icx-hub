@@ -5,8 +5,10 @@ import { canSwitchDepartment, UserRole } from '../../../Domain/enums/UserRole';
 import {
   computeLeaderboard,
   computeLeadStats,
+  computeExpaStats,
   computeValidationStats,
   DateWindow,
+  ExpaStats,
   LeadStats,
   MemberStats,
   ValidationStats,
@@ -27,6 +29,9 @@ export interface PeriodQuery {
 
 export interface DepartmentDashboard extends LeadStats {
   leaderboard: MemberStats[];
+  // EXPA figures for the whole department; null for one member's view,
+  // since applications are not tied to members (spec §11).
+  expa: ExpaStats | null;
 }
 
 export interface BdDashboard {
@@ -67,9 +72,16 @@ export class DashboardUseCase {
       throw new AppError(`You can't view the ${upper} dashboards`, 403);
     }
     const departmentId = await this.departmentId(upper);
-    const rows = await this.repo.findLeadRows({ departmentIds: [departmentId], ownerId: q.ownerId });
     const w = this.window(q);
-    return { ...computeLeadStats(rows, w), leaderboard: q.ownerId ? [] : computeLeaderboard(rows, w) };
+    const [rows, apps] = await Promise.all([
+      this.repo.findLeadRows({ departmentIds: [departmentId], ownerId: q.ownerId }),
+      q.ownerId ? Promise.resolve(null) : this.repo.findApplicationRows([departmentId]),
+    ]);
+    return {
+      ...computeLeadStats(rows, w),
+      leaderboard: q.ownerId ? [] : computeLeaderboard(rows, w),
+      expa: apps ? computeExpaStats(apps, w) : null,
+    };
   }
 
   async bd(caller: DashboardCaller, q: PeriodQuery & { department?: string }): Promise<BdDashboard> {

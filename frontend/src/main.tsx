@@ -34,6 +34,8 @@ const MyDashboardPage        = lazy(() => import('./pages/MyDashboardPage.tsx'))
 const TeamDashboardPage      = lazy(() => import('./pages/TeamDashboardPage.tsx'))
 const GlobalDashboardPage    = lazy(() => import('./pages/GlobalDashboardPage.tsx'))
 const BdDashboardPage        = lazy(() => import('./pages/BdDashboardPage.tsx'))
+const ApplicantsPage         = lazy(() => import('./pages/ApplicantsPage.tsx'))
+const ApprovedPage           = lazy(() => import('./pages/ApprovedPage.tsx'))
 // Delivered by later build steps (spec §14); the routes are real already.
 const ComingSoonPage         = lazy(() => import('./pages/ComingSoonPage.tsx'))
 
@@ -133,7 +135,10 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="/crm/:code" element={<DepartmentCrmPage />} />
                 <Route path="/bd/dashboard" element={<BdDashboardPage />} />
 
+                {/* EXPA (spec §11). The pages send BD and anyone without IGV/IGT home. */}
+                <Route path="/applicants" element={<ApplicantsPage />} />
                 <Route element={<RoleRoute allowed={['TEAM_LEADER', 'VP', 'LCP', 'ADMIN']} />}>
+                  <Route path="/approved" element={<ApprovedPage />} />
                   <Route path="/team/dashboard" element={<TeamDashboardPage />} />
                 </Route>
 

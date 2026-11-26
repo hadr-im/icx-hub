@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { DateRangePresetFilter } from '@/components/dashboard/DateRangePresetFilter';
 import { LeadStatsView } from '@/components/dashboard/LeadStatsView';
 import { LeaderboardChart } from '@/components/dashboard/LeaderboardChart';
+import { ExpaSection } from '@/components/dashboard/ExpaSection';
 import { useDepartmentDashboard } from '@/hooks/useDashboards';
 import { usePeriod } from '@/hooks/usePeriod';
 import { useAuth } from '@/hooks/useAuth';
@@ -38,7 +39,13 @@ function GlobalDashboard({ code }: { code: 'IGV' | 'IGT' }) {
           />
         }
       />
-      <LeadStatsView stats={data} isLoading={isLoading} isError={isError} isPeriod={isPeriod}>
+      <LeadStatsView
+        stats={data}
+        isLoading={isLoading}
+        isError={isError}
+        isPeriod={isPeriod}
+        footer={<ExpaSection expa={data?.expa} isLoading={isLoading} isPeriod={isPeriod} showBackgrounds={code === 'IGT'} />}
+      >
         <LeaderboardChart data={data?.leaderboard} isLoading={isLoading} />
       </LeadStatsView>
     </div>

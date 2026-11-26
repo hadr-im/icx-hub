@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { DateRangePresetFilter } from '@/components/dashboard/DateRangePresetFilter';
 import { LeadStatsView } from '@/components/dashboard/LeadStatsView';
+import { ExpaSection } from '@/components/dashboard/ExpaSection';
 import { MemberPicker } from '@/components/team/MemberPicker';
 import { useDepartmentDashboard } from '@/hooks/useDashboards';
 import { useTeamPickerMembers } from '@/hooks/useTeamPickerMembers';
@@ -79,7 +80,17 @@ function TeamDashboard({ code }: { code: 'IGV' | 'IGT' }) {
         </div>
       </div>
 
-      <LeadStatsView stats={data} isLoading={isLoading} isError={isError} isPeriod={isPeriod} />
+      <LeadStatsView
+        stats={data}
+        isLoading={isLoading}
+        isError={isError}
+        isPeriod={isPeriod}
+        footer={
+          selected ? null : (
+            <ExpaSection expa={data?.expa} isLoading={isLoading} isPeriod={isPeriod} showBackgrounds={code === 'IGT'} />
+          )
+        }
+      />
     </div>
   );
 }

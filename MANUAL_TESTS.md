@@ -264,3 +264,57 @@ meetings, a Closed won with openings, a Rejected one).
 - [ ] Un-validating a lead removes it from the validated counts
 - [ ] Status and Closings rings for the leads in scope
 - [ ] An IGV/IGT member, TL or VP typing /bd/dashboard is sent back home
+
+---
+
+## Step 5: EXPA (Applicants, Approved)
+
+> Restart the API first (`npm run dev` in `backend/`). The 761 applications of
+> the season are already imported. New-applicant emails need SMTP in
+> `backend/.env` (see below); without it the sync still runs, it just sends
+> nothing.
+
+### Sidebar
+- [ ] IGV / IGT member: **EXPA → Applicants**
+- [ ] TL, VP, LCP, Admin: **EXPA → Applicants** and **Approved**
+- [ ] BD sees no EXPA section; typing /applicants sends BD home
+
+### Applicants
+- [ ] Columns in the sheet's order: Application Id · ID · Full Name · Home LC ·
+      Home MC · Opp-id · Opportunity · Product · Email · Phone · Backgrounds ·
+      Applied At · Experience end/start date · Date Approved · Status
+- [ ] IGV shows GV only; IGT shows GTa and GTe, with a product filter
+- [ ] **Nobody approved or beyond** appears here (they're on Approved); the
+      status filter doesn't offer Approved / Realised / Finished / Completed
+- [ ] EP id and Opp-id open the person / opportunity on EXPA
+- [ ] Search finds by name, EP id, application id, email, provider
+- [ ] Read-only for everyone
+- [ ] LCP / Admin: switching IGV ↔ IGT switches the list
+
+### Approved
+- [ ] Columns: Full Name · Member · Status · EP ID · Approval Date · Home LC ·
+      Home MC (with flag) · Opportunity · Product · Opportunity Provider ·
+      Start · REA · Finish · Comp date · Comments
+- [ ] Member is the chip with initials; **TL / VP** of the department get a
+      dropdown (their department's members) with "Unassign"; "on <date>"
+      shows under it
+- [ ] LCP / Admin see the chip but cannot change it
+- [ ] **View comments** opens the side panel; comment count updates
+- [ ] Members typing /approved are sent home
+
+### Sync & email
+- [ ] In cron-job.org: `POST https://<api>/api/cron/sync-applications` every
+      30 min, header `Authorization: Bearer <CRON_SECRET from backend/.env>`
+- [ ] A new application on EXPA shows up within 30 minutes
+- [ ] With SMTP set, the department's **TLs and VP** get the purple "New
+      applicant" email (GV → IGV, GTa/GTe → IGT), with a link to EXPA and a
+      note that it's already on the Applicants page
+- [ ] An applicant who gets approved moves from Applicants to Approved at
+      the next sync
+
+### Dashboards
+- [ ] Team (whole team) and Global show an **EXPA** section: Applicants,
+      Approvals, Realisations, then Home MC and Home LC rings
+- [ ] IGT also shows **Backgrounds**
+- [ ] Not on one member's Team view (applications aren't tied to members)
+- [ ] Periods apply: applicants by applied date, approvals by approval date

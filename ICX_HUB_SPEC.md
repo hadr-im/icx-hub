@@ -306,13 +306,42 @@ worked yet.
 
 ---
 
-## 11. EXPA (deferred, designed later)
+## 11. EXPA: Applicants & Approved (designed 2026-11-26)
 
-- **Approved:** incoming approvals, **from EXPA**. Seen by TL and VP (see §9).
-- **Applicants:** a new page, **from EXPA**. Everyone except BD; members view only (see §9).
-- Under Process: **removed**.
+**Source.** One sync of our LC's incoming applications from EXPA (`allOpportunityApplication`,
+`opportunity_committee` = our LC), modelled on the Google Sheets "ICX applicants" script:
+applications created from the season start (env `EXPA_APPLICATIONS_FROM`, default 2026-01-01),
+skipping applicants whose **home LC is our own LC**. A person whose name contains "deleted" is
+shown as **Withdrawn**. Product from the opportunity's programme (7 GV · 8 GTa · 9 GTe), so
+**GV → IGV, GTa/GTe → IGT**.
 
-The EXPA client and request log are kept for this. Lead sync and sheet enrichment are not.
+**Schedule.** A cron job (cron-job.org) every **30 minutes**, with a **watermark**: only
+applications EXPA has touched (`last_interaction`) since the newest `updated_at` we hold, less a
+small overlap. `?full=1` re-sweeps the season. Protected by `CRON_SECRET`.
+
+**New-applicant email.** Each application seen for the first time sends the script's email
+template to the **team leaders and the VP of the department** that owns its product (GV → IGV,
+GTa/GTe → IGT). The very first import sends nothing (it would mail the whole season).
+
+**Visibility.** IGV sees GV only, IGT sees GTa and GTe; the LCP and the Admin see the department
+selected in the switcher. Not linked to CRM leads.
+
+| Page | Member | TL | VP | LCP | Admin | BD |
+|---|---|---|---|---|---|---|
+| Applicants | view | view | view | view | view | ✗ |
+| Approved | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ |
+
+**Applicants** (read-only, until approval — an approved EP moves to Approved, so it is never listed twice): Application Id · ID · Full Name · Home LC · Home MC ·
+Opp-id · Opportunity · Product · Email · Phone · Backgrounds · Applied At · Experience end date ·
+Experience start date · Date Approved · Status.
+
+**Approved** (approved / realized / finished / completed): Full Name · Member (assigned on) ·
+Status · EP ID · Approval date · Home LC · Home MC (with the country's flag) · Opportunity ·
+Product · Opportunity provider · Start date · REA date · Finish date · Comp date · Comments.
+The member is assigned by the department's TLs and VP; comments as on leads.
+
+**Dashboards.** Applicants and approvals figures, Home LC / Home MC breakdowns, and the
+opportunity **backgrounds** (for GTa/GTe) on the department dashboards.
 
 ---
 
@@ -335,10 +364,7 @@ The EXPA client and request log are kept for this. Lead sync and sheet enrichmen
 | Topic | When |
 |---|---|
 | Data completion rules (§10.1) | Before the admin dashboard is built, which is the last step |
-| Approved page design (§11) | Its own design session |
-| Applicants page design (§11) | Its own design session |
 | Importing the old Google Sheet | Only if you ask for it |
-| Dashboards, more to add (asked 2026-11-26): **approvals**, **applicants** and **entity / LC breakdown** (from EXPA), and a **background for GTa / GTe** | With step 5 (EXPA) |
 
 ## 14. Build order
 
