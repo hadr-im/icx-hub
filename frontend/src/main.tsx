@@ -36,6 +36,7 @@ const GlobalDashboardPage    = lazy(() => import('./pages/GlobalDashboardPage.ts
 const BdDashboardPage        = lazy(() => import('./pages/BdDashboardPage.tsx'))
 const ApplicantsPage         = lazy(() => import('./pages/ApplicantsPage.tsx'))
 const ApprovedPage           = lazy(() => import('./pages/ApprovedPage.tsx'))
+const MyApplicantsPage       = lazy(() => import('./pages/MyApplicantsPage.tsx'))
 // Delivered by later build steps (spec §14); the routes are real already.
 const ComingSoonPage         = lazy(() => import('./pages/ComingSoonPage.tsx'))
 
@@ -123,6 +124,7 @@ createRoot(document.getElementById('root')!).render(
                 */}
                 <Route element={<RoleRoute allowed={['MEMBER', 'TEAM_LEADER', 'VP']} />}>
                   <Route path="/crm"       element={<MyCrmPage />} />
+                  <Route path="/my-applicants" element={<MyApplicantsPage />} />
                   <Route path="/dashboard" element={<MyDashboardPage />} />
                 </Route>
 

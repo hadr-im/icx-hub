@@ -1,4 +1,4 @@
-import { ApplicationComment, ApplicationRecord, ExpaApplication } from '../types/Application';
+import { ApplicationComment, ApplicationRecord, ApplicationTracking, ExpaApplication } from '../types/Application';
 
 export interface ApplicationListQuery {
   departmentId: string;
@@ -14,6 +14,8 @@ export interface ApplicationListQuery {
   lc?: string;
   /** GV project ("On the Map"). */
   project?: string;
+  /** Only applicants assigned to this member (My Applicants). */
+  assignedMemberId?: string;
   /** Approval date between these, inclusive. */
   approvedFrom?: Date;
   approvedTo?: Date;
@@ -50,6 +52,7 @@ export interface IApplicationRepository {
   list(query: ApplicationListQuery): Promise<{ data: ApplicationRecord[]; total: number }>;
   findById(id: string): Promise<ApplicationRecord | null>;
   assignMember(id: string, memberId: string | null): Promise<ApplicationRecord>;
+  updateTracking(id: string, changes: Partial<ApplicationTracking>): Promise<ApplicationRecord>;
 
   listComments(applicationId: string): Promise<ApplicationComment[]>;
   addComment(applicationId: string, authorId: string, body: string): Promise<ApplicationComment>;

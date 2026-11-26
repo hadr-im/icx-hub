@@ -303,6 +303,19 @@ meetings, a Closed won with openings, a Rejected one).
 - [ ] Read-only for everyone
 - [ ] LCP / Admin: switching IGV ↔ IGT switches the list
 
+### Assigning & tracking applicants
+- [ ] Applicants has a **Member** column: TLs / VP (and LCP / Admin) get the
+      member dropdown; members see the chip only
+- [ ] **Tracking** band at the end: Contacted · Process Group · Moral
+      Interview · Technical Interview + Task (IGT) or Introduction Video (IGV)
+      · Notes — read-only on Applicants
+- [ ] Sidebar **My Applicants** (members, TLs, VPs): only the applicants
+      assigned to you, until approval; you tick the boxes and write notes
+- [ ] Ticks show on Applicants for the TL straight after
+- [ ] Opportunity Provider sits right after Opportunity on both pages
+- [ ] Once approved, the EP leaves My Applicants and appears on Approved with
+      the same member
+
 ### Approved
 - [ ] Columns: Full Name · Member · Status · EP ID · Approval Date · Home LC ·
       Home MC (with flag) · Opportunity · Product · Opportunity Provider ·

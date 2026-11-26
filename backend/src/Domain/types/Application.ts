@@ -54,8 +54,27 @@ export interface ApplicationRecord {
   experienceEndDate: Date | null;
   assignedMember: { id: string; fullName: string } | null;
   assignedAt: Date | null;
+  tracking: ApplicationTracking;
   commentCount: number;
 }
+
+/*
+  What the assigned member ticks while the applicant is in process (spec §11).
+  Technical interview and task belong to GT, the introduction video to GV;
+  the others to both.
+*/
+export interface ApplicationTracking {
+  contacted: boolean;
+  processGroup: boolean;
+  moralInterview: boolean;
+  technicalInterview: boolean;
+  task: boolean;
+  introVideo: boolean;
+  notes: string | null;
+}
+
+export const GT_ONLY_TRACKING = ['technicalInterview', 'task'] as const;
+export const GV_ONLY_TRACKING = ['introVideo'] as const;
 
 export interface ApplicationComment {
   id: string;

@@ -21,6 +21,7 @@ import {
   PieChart,
   Inbox,
   BadgeCheck,
+  ClipboardList,
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Separator } from '@/components/ui/separator';
@@ -365,6 +366,8 @@ export function SidebarBody({ collapsed, onNavClick }: SidebarBodyProps) {
               {personalNav().map((item) => (
                 <NavItem key={item.to} {...item} collapsed={collapsed} onClick={onNavClick} />
               ))}
+              {/* The applicants assigned to you, to track (spec §11). */}
+              <NavItem to="/my-applicants" icon={ClipboardList} label="My Applicants" collapsed={collapsed} onClick={onNavClick} />
               {/* Members see EXPA applicants here; from TL up, under Department. */}
               {!isTeam && (
                 <NavItem to="/applicants" icon={Inbox} label="Applicants" collapsed={collapsed} onClick={onNavClick} />

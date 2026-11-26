@@ -1,5 +1,11 @@
 import { apiClient } from './apiClient';
-import type { Application, ApplicationFilterOptions, ApplicationFilters, ApplicationPage } from '@/types/application';
+import type {
+  Application,
+  ApplicationFilterOptions,
+  ApplicationFilters,
+  ApplicationPage,
+  ApplicationTracking,
+} from '@/types/application';
 import type { LeadComment } from '@/types/lead';
 
 export const APPLICATION_PAGE_SIZE = 50;
@@ -15,6 +21,16 @@ export const applicationService = {
     const { data } = await apiClient.get<ApplicationPage>(`/applications/${code}/approved`, {
       params: { ...filters, page, pageSize: APPLICATION_PAGE_SIZE },
     });
+    return data;
+  },
+  async mine(code: string, filters: ApplicationFilters, page: number): Promise<ApplicationPage> {
+    const { data } = await apiClient.get<ApplicationPage>(`/applications/${code}/mine`, {
+      params: { ...filters, page, pageSize: APPLICATION_PAGE_SIZE },
+    });
+    return data;
+  },
+  async updateTracking(id: string, changes: Partial<ApplicationTracking>): Promise<Application> {
+    const { data } = await apiClient.patch<Application>(`/applications/item/${id}/tracking`, changes);
     return data;
   },
   async filterOptions(code: string, page: 'applicants' | 'approved'): Promise<ApplicationFilterOptions> {

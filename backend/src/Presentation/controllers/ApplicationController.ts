@@ -67,6 +67,28 @@ export class ApplicationController {
     }
   }
 
+  // GET /applications/:code/mine
+  static async mine(req: Request, res: Response): Promise<void> {
+    try {
+      const page = await applicationUseCase.listMine(req.user!, String(req.params['code']), options(req));
+      res.json({ ...page, data: page.data.map(toJson) });
+    } catch (err) {
+      handleError(res, err);
+    }
+  }
+
+  // PATCH /applications/item/:id/tracking  { contacted?, processGroup?, …, notes? }
+  static async tracking(req: Request, res: Response): Promise<void> {
+    try {
+      const b = (req.body ?? {}) as Record<string, unknown>;
+      const keys = ['contacted', 'processGroup', 'moralInterview', 'technicalInterview', 'task', 'introVideo', 'notes'];
+      const changes = Object.fromEntries(keys.filter((k) => k in b).map((k) => [k, b[k]]));
+      res.json(toJson(await applicationUseCase.updateTracking(req.user!, String(req.params['id']), changes)));
+    } catch (err) {
+      handleError(res, err);
+    }
+  }
+
   // GET /applications/:code/options?page=applicants|approved
   static async options(req: Request, res: Response): Promise<void> {
     try {

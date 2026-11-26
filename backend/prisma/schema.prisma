@@ -342,6 +342,17 @@ model Application {
   assignedMember   User?     @relation("ApplicationMember", fields: [assignedMemberId], references: [id])
   assignedAt       DateTime?
 
+  /// Tracking by the assigned member (spec §11), before approval.
+  /// Both products: contacted · process group · moral interview · notes.
+  /// GT only: technical interview · task. GV only: introduction video.
+  contacted          Boolean @default(false)
+  processGroup       Boolean @default(false)
+  moralInterview     Boolean @default(false)
+  technicalInterview Boolean @default(false)
+  task               Boolean @default(false)
+  introVideo         Boolean @default(false)
+  notes              String?
+
   /// When the new-applicant email went out (null: not sent)
   notifiedAt DateTime?
 
@@ -351,6 +362,7 @@ model Application {
 
   @@index([departmentId, appliedAt])
   @@index([departmentId, status])
+  @@index([assignedMemberId, appliedAt])
   @@index([departmentId, homeMc])
   @@index([expaUpdatedAt])
 }

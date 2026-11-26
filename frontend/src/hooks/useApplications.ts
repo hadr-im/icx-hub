@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { toast } from 'sonner';
 import { applicationService } from '@/services/applicationService';
 import { apiMessage } from '@/services/leadService';
-import type { ApplicationFilters } from '@/types/application';
+import type { Application, ApplicationFilters, ApplicationPage, ApplicationTracking } from '@/types/application';
 
 export function useApplicants(code: string | null, filters: ApplicationFilters, page: number) {
   return useQuery({
@@ -19,6 +19,47 @@ export function useApproved(code: string | null, filters: ApplicationFilters, pa
     queryFn: () => applicationService.approved(code!, filters, page),
     enabled: !!code,
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useMyApplicants(code: string | null, filters: ApplicationFilters, page: number) {
+  return useQuery({
+    queryKey: ['applications', 'mine', code, filters, page],
+    queryFn: () => applicationService.mine(code!, filters, page),
+    enabled: !!code,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/*
+  A tick or a note on an assigned applicant. Optimistic, so the box stays
+  ticked while the request is in flight; rolled back with the API's reason.
+*/
+export function useUpdateTracking() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, changes }: { id: string; changes: Partial<ApplicationTracking> }) =>
+      applicationService.updateTracking(id, changes),
+    onMutate: async ({ id, changes }) => {
+      await queryClient.cancelQueries({ queryKey: ['applications'] });
+      const previous = queryClient.getQueriesData<ApplicationPage>({ queryKey: ['applications'] });
+      queryClient.setQueriesData<ApplicationPage>({ queryKey: ['applications'] }, (old) =>
+        old?.data
+          ? {
+              ...old,
+              data: old.data.map((a: Application) =>
+                a.id === id ? { ...a, tracking: { ...a.tracking, ...changes } } : a,
+              ),
+            }
+          : old,
+      );
+      return { previous };
+    },
+    onError: (err, _v, ctx) => {
+      ctx?.previous.forEach(([key, data]) => queryClient.setQueryData(key, data));
+      toast.error(apiMessage(err, "We couldn't save that."));
+    },
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: ['applications'] }),
   });
 }
 

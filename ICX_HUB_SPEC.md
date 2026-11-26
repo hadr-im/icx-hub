@@ -345,6 +345,12 @@ The member is assigned by the department's TLs and VP, and by the LCP and Admin;
 and **project** for IGV (On the Map, Green Leaders… from the opportunity's project) or
 **product** for IGT.
 
+**Assigning & tracking.** One member per application, assigned from Applicants (and kept on
+Approved) by the department's TLs and VP, the LCP and the Admin. **My Applicants** lists a member's
+assigned applicants until approval, with tracking only they tick: Contacted · Process Group ·
+Moral Interview · Notes, plus Technical Interview and Task for GT, Introduction Video for GV.
+Shown read-only on Applicants.
+
 **Dashboards.** Applicants and approvals figures, Home LC / Home MC breakdowns, and the
 opportunity **backgrounds** (for GTa/GTe) on the department dashboards.
 

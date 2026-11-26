@@ -34,10 +34,20 @@ const router = Router();
  *     tags: [Applications]
  *     summary: Approved, realized, finished and completed EPs (TL, VP, LCP, Admin)
  *     security: [{ bearerAuth: [] }]
+ * /applications/{code}/mine:
+ *   get:
+ *     tags: [Applications]
+ *     summary: My Applicants — applicants assigned to the caller, until approval
+ *     security: [{ bearerAuth: [] }]
+ * /applications/item/{id}/tracking:
+ *   patch:
+ *     tags: [Applications]
+ *     summary: Tracking by the assigned member (contacted, processGroup, moralInterview, technicalInterview·GT, task·GT, introVideo·GV, notes)
+ *     security: [{ bearerAuth: [] }]
  * /applications/item/{id}/member:
  *   put:
  *     tags: [Applications]
- *     summary: Assign the member who follows an approved EP (department TL / VP)
+ *     summary: Assign the member who follows an applicant or approved EP (TL / VP of the department, LCP, Admin)
  *     security: [{ bearerAuth: [] }]
  * /applications/item/{id}/comments:
  *   get:
@@ -50,10 +60,12 @@ const router = Router();
  *     security: [{ bearerAuth: [] }]
  */
 router.put('/item/:id/member', authMiddleware, ApplicationController.assign);
+router.patch('/item/:id/tracking', authMiddleware, ApplicationController.tracking);
 router.get('/item/:id/comments', authMiddleware, ApplicationController.comments);
 router.post('/item/:id/comments', authMiddleware, ApplicationController.addComment);
 router.get('/:code/approved', authMiddleware, ApplicationController.approved);
 router.get('/:code/options', authMiddleware, ApplicationController.options);
+router.get('/:code/mine', authMiddleware, ApplicationController.mine);
 router.get('/:code', authMiddleware, ApplicationController.applicants);
 
 export default router;

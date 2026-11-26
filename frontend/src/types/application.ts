@@ -29,6 +29,7 @@ export interface Application {
   experienceEndDate: string | null;
   assignedMember: { id: string; fullName: string } | null;
   assignedAt: string | null;
+  tracking: ApplicationTracking;
   commentCount: number;
 }
 
@@ -56,4 +57,16 @@ export interface ApplicationFilterOptions {
   countries: { name: string; country: string | null; count: number }[];
   lcs: { name: string; mc: string | null; count: number }[];
   projects: { name: string; count: number }[];
+}
+
+// What the assigned member ticks (spec §11). Technical interview and task
+// are GT's; the introduction video is GV's.
+export interface ApplicationTracking {
+  contacted: boolean;
+  processGroup: boolean;
+  moralInterview: boolean;
+  technicalInterview: boolean;
+  task: boolean;
+  introVideo: boolean;
+  notes: string | null;
 }

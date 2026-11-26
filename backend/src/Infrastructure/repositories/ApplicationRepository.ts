@@ -5,7 +5,7 @@ import {
   IApplicationRepository,
 } from '../../Domain/abstracts/IApplicationRepository';
 import { DepartmentCode, Product } from '../../Domain/enums/Department';
-import { ApplicationComment, ApplicationRecord, ExpaApplication } from '../../Domain/types/Application';
+import { ApplicationComment, ApplicationRecord, ApplicationTracking, ExpaApplication } from '../../Domain/types/Application';
 import { prisma } from '../Database/PrismaService';
 
 const INCLUDE = {
@@ -91,6 +91,7 @@ export class ApplicationRepository implements IApplicationRepository {
       ...(q.excludeStatuses ? { NOT: { status: { in: [...q.excludeStatuses] } } } : {}),
       ...(q.status ? { status: q.status } : {}),
       ...(q.product ? { product: q.product as Product } : {}),
+      ...(q.assignedMemberId ? { assignedMemberId: q.assignedMemberId } : {}),
       ...(q.country ? { homeMc: q.country } : {}),
       ...(q.lc ? { homeLc: q.lc } : {}),
       ...(q.project ? { project: q.project } : {}),
@@ -178,6 +179,11 @@ export class ApplicationRepository implements IApplicationRepository {
     return this.toRecord(row);
   }
 
+  async updateTracking(id: string, changes: Partial<ApplicationTracking>): Promise<ApplicationRecord> {
+    const row = await this.db.application.update({ where: { id }, data: changes, include: INCLUDE });
+    return this.toRecord(row);
+  }
+
   async listComments(applicationId: string): Promise<ApplicationComment[]> {
     const rows = await this.db.applicationComment.findMany({
       where: { applicationId },
@@ -221,6 +227,15 @@ export class ApplicationRepository implements IApplicationRepository {
       experienceEndDate: r.experienceEndDate,
       assignedMember: r.assignedMember,
       assignedAt: r.assignedAt,
+      tracking: {
+        contacted: r.contacted,
+        processGroup: r.processGroup,
+        moralInterview: r.moralInterview,
+        technicalInterview: r.technicalInterview,
+        task: r.task,
+        introVideo: r.introVideo,
+        notes: r.notes,
+      },
       commentCount: r._count.comments,
     };
   }

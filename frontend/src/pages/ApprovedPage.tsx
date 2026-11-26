@@ -5,18 +5,17 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { createColumnHelper } from '@tanstack/react-table';
-import { CalendarDays, MessageSquare, Target, User, UserPlus } from 'lucide-react';
+import { CalendarDays, MessageSquare, Target, User } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { PaginationBar } from '@/components/ui/pagination-bar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
-import { initialsFor } from '@/components/layout/UserAvatar';
 import { BandedTable, type BandGroup } from '@/components/ui/banded-table';
 import { TruncatedText } from '@/components/crm/cells/TruncatedText';
 import { DateCell } from '@/components/crm/cells/DateCell';
 import { MobileCard, CardInfoRow, CardSection } from '@/components/crm/MobileCard';
 import { CommentSheet } from '@/components/comments/CommentSheet';
 import { ApplicationFilters } from '@/components/applications/ApplicationFilters';
+import { MemberCell } from '@/components/applications/MemberCell';
 import {
   APPROVED_STATUSES,
   CvLink,
@@ -43,107 +42,13 @@ const GROUPS: BandGroup[] = [
   { label: 'EP', tone: 1, columnIds: ['fullName'] },
   { label: 'Follow-up', tone: 2, columnIds: ['member', 'status'] },
   { label: 'EP Data', tone: 3, columnIds: ['personId', 'cv', 'dateApproved', 'homeLc', 'homeMc'] },
-  { label: 'Opportunity', tone: 4, columnIds: ['opportunity', 'product', 'organisation'] },
+  { label: 'Opportunity', tone: 4, columnIds: ['opportunity', 'organisation', 'product'] },
   { label: 'Dates', tone: 5, columnIds: ['start', 'rea', 'finish', 'comp'] },
   { label: 'Comments', tone: 1, columnIds: ['comments'] },
 ];
 
 // EXPA keeps one end date; it is the finish date or the completion date by status.
 const endIf = (a: Application, status: string) => (a.status === status ? a.experienceEndDate : null);
-
-interface Member {
-  id: string;
-  fullName: string;
-}
-
-// The member's initials in a small blue disc, as on the outgoing app's Approved page.
-function Initials({ name }: { name: string }) {
-  return (
-    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-aiesec-blue/10 text-aiesec-blue font-semibold text-[9px]">
-      {initialsFor(name)}
-    </span>
-  );
-}
-
-/*
-  Who follows the EP, and since when. The department's TLs and VP pick from
-  a compact select (the outgoing app's member picker); everyone else sees
-  the same chip without the menu.
-*/
-function MemberCell({
-  app,
-  members,
-  canAssign,
-  onAssign,
-}: {
-  app: Application;
-  members: Member[];
-  canAssign: boolean;
-  onAssign: (memberId: string | null) => void;
-}) {
-  const since = app.assignedAt ? (
-    <span className="text-[10px] text-muted-foreground">
-      on <DateCell value={app.assignedAt} />
-    </span>
-  ) : null;
-  const current = app.assignedMember;
-
-  if (!canAssign) {
-    return current ? (
-      <span className="flex flex-col items-center gap-0.5">
-        <span className="inline-flex h-7 max-w-48 items-center gap-1.5 rounded-lg border px-2">
-          <Initials name={current.fullName} />
-          <span className="truncate text-xs font-medium text-foreground">{current.fullName}</span>
-        </span>
-        {since}
-      </span>
-    ) : (
-      <span className="text-muted-foreground text-xs">—</span>
-    );
-  }
-
-  return (
-    <span className="flex flex-col items-center gap-0.5">
-      <Select value={current?.id ?? ''} onValueChange={(v) => onAssign(!v || v === '__none__' ? null : String(v))}>
-        <SelectTrigger
-          className="h-7 w-auto min-w-32 max-w-48 border rounded-lg px-2 gap-1.5 bg-transparent focus:ring-1 focus:ring-aiesec-blue/30"
-          aria-label="Assigned member"
-        >
-          {current ? (
-            <div className="flex items-center gap-1.5 overflow-hidden flex-1 min-w-0">
-              <Initials name={current.fullName} />
-              <span className="truncate text-xs font-medium text-foreground">{current.fullName}</span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-1.5 text-muted-foreground flex-1">
-              <UserPlus size={12} strokeWidth={1.8} />
-              <span className="text-xs">Assign</span>
-            </div>
-          )}
-        </SelectTrigger>
-        <SelectContent className="w-auto! min-w-40">
-          {members.map((m) => (
-            <SelectItem key={m.id} value={m.id} label={m.fullName}>
-              <div className="flex items-center gap-2">
-                <Initials name={m.fullName} />
-                <span className="text-sm">{m.fullName}</span>
-              </div>
-            </SelectItem>
-          ))}
-          {members.length === 0 && (
-            <div className="px-3 py-3 text-xs text-muted-foreground text-center">No members found</div>
-          )}
-          {current && (
-            <SelectItem value="__none__" label="Unassign">
-              <span className="text-sm text-muted-foreground">Unassign</span>
-            </SelectItem>
-          )}
-        </SelectContent>
-      </Select>
-      {since}
-    </span>
-  );
-}
 
 function CommentsButton({ app, onOpen }: { app: Application; onOpen: (a: Application) => void }) {
   return (
@@ -214,8 +119,8 @@ function Approved({ code }: { code: 'IGV' | 'IGT' }) {
       col.accessor('homeLc', { header: 'Home LC', cell: (i) => <TruncatedText value={i.getValue()} className="text-xs truncate max-w-40 block" />, meta: { minWidth: 170 } }),
       col.display({ id: 'homeMc', header: 'Home MC', cell: ({ row }) => <MemberCommittee name={row.original.homeMc} country={row.original.homeMcCountry} />, meta: { minWidth: 160 } }),
       col.accessor('opportunityTitle', { id: 'opportunity', header: 'Opportunity', cell: (i) => <TruncatedText value={i.getValue()} className="text-xs truncate max-w-52 block" />, meta: { minWidth: 220 } }),
-      col.accessor('product', { header: 'Product', cell: (i) => <ProductBadge product={i.getValue()} />, meta: { minWidth: 90 } }),
       col.accessor('organisation', { header: 'Opportunity Provider', cell: (i) => <TruncatedText value={i.getValue()} className="text-xs truncate max-w-44 block" />, meta: { minWidth: 190 } }),
+      col.accessor('product', { header: 'Product', cell: (i) => <ProductBadge product={i.getValue()} />, meta: { minWidth: 90 } }),
       col.accessor('experienceStartDate', { id: 'start', header: 'Start Date', cell: (i) => <DateCell value={i.getValue()} />, meta: { minWidth: 120 } }),
       col.accessor('dateRealized', { id: 'rea', header: 'REA Date', cell: (i) => <DateCell value={i.getValue()} />, meta: { minWidth: 120 } }),
       col.display({ id: 'finish', header: 'Finish Date', cell: ({ row }) => <DateCell value={endIf(row.original, 'finished')} />, meta: { minWidth: 120 } }),
