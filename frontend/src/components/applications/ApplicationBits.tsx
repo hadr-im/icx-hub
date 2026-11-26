@@ -1,5 +1,6 @@
 // Small pieces the Applicants and Approved pages share.
 
+import { FileText } from 'lucide-react';
 import { SoftBadge, type SoftBadgeTone } from '@/components/ui/soft-badge';
 import { ProductPill } from '@/components/crm/cells/LeadCells';
 import type { LeadProduct } from '@/types/lead';
@@ -67,6 +68,21 @@ export function MemberCommittee({ name, country }: { name: string | null; countr
       )}
       <span className="truncate max-w-32">{name}</span>
     </span>
+  );
+}
+
+// The applicant's CV on EXPA, in a new tab.
+export function CvLink({ url }: { url: string | null }) {
+  if (!url) return <span className="text-muted-foreground text-xs">—</span>;
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1 text-xs font-medium text-aiesec-blue hover:underline"
+    >
+      <FileText size={13} /> Open CV
+    </a>
   );
 }
 

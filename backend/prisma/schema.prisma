@@ -309,6 +309,9 @@ model Application {
   fullName      String
   email         String?
   phone         String?
+  /// The CV sent with the application (else the profile CV): a stable EXPA
+  /// link that redirects to a fresh download
+  cvUrl         String?
   homeLc        String?
   homeMc        String?
   /// ISO 3166 alpha-2 of the home MC, for the flag

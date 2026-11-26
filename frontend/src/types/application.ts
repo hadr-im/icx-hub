@@ -10,6 +10,8 @@ export interface Application {
   fullName: string;
   email: string | null;
   phone: string | null;
+  // EXPA link that opens the CV (redirects to a fresh download)
+  cvUrl: string | null;
   homeLc: string | null;
   homeMc: string | null;
   homeMcCountry: string | null;

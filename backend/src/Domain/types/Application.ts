@@ -8,6 +8,7 @@ export interface ExpaApplication {
   fullName: string;
   email: string | null;
   phone: string | null;
+  cvUrl: string | null;
   homeLcId: string | null;
   homeLc: string | null;
   homeMc: string | null;
@@ -36,6 +37,7 @@ export interface ApplicationRecord {
   fullName: string;
   email: string | null;
   phone: string | null;
+  cvUrl: string | null;
   homeLc: string | null;
   homeMc: string | null;
   homeMcCountry: string | null;

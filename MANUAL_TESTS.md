@@ -291,6 +291,8 @@ meetings, a Closed won with openings, a Rejected one).
 - [ ] **Nobody approved or beyond** appears here (they're on Approved); the
       status filter doesn't offer Approved / Realised / Finished / Completed
 - [ ] EP id and Opp-id open the person / opportunity on EXPA
+- [ ] **CV** column (Applicants: with Email and Phone; Approved: next to EP
+      ID; also on the mobile cards): **Open CV** opens the PDF in a new tab
 - [ ] Search finds by name, EP id, application id, email, provider
 - [ ] **Country** dropdown (with counts); choosing one shows an **LC**
       dropdown with that country's LCs only; changing country resets the LC

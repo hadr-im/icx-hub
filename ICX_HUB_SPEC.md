@@ -332,12 +332,12 @@ selected in the switcher. Not linked to CRM leads.
 | Approved | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ |
 
 **Applicants** (read-only, until approval — an approved EP moves to Approved, so it is never listed twice): Application Id · ID · Full Name · Home LC · Home MC ·
-Opp-id · Opportunity · Product · Email · Phone · Backgrounds · Applied At · Experience end date ·
+Opp-id · Opportunity · Product · Email · Phone · CV · Backgrounds · Applied At · Experience end date ·
 Experience start date · Status. (Experience dates fall back to the applied slot's dates until
 EXPA sets them at approval.)
 
 **Approved** (approved / realized / finished / completed): Full Name · Member (assigned on) ·
-Status · EP ID · Approval date · Home LC · Home MC (with the country's flag) · Opportunity ·
+Status · EP ID · CV · Approval date · Home LC · Home MC (with the country's flag) · Opportunity ·
 Product · Opportunity provider · Start date · REA date · Finish date · Comp date · Comments.
 The member is assigned by the department's TLs and VP, and by the LCP and Admin; comments as on leads.
 

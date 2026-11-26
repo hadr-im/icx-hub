@@ -16,6 +16,7 @@ import { MobileCard, CardInfoRow, CardSection } from '@/components/crm/MobileCar
 import { ApplicationFilters } from '@/components/applications/ApplicationFilters';
 import {
   APPLICANT_STATUSES,
+  CvLink,
   ExpaLink,
   MemberCommittee,
   ProductBadge,
@@ -31,7 +32,7 @@ const col = createColumnHelper<Application>();
 const GROUPS: BandGroup[] = [
   { label: 'Applicant', tone: 1, columnIds: ['id', 'personId', 'fullName', 'homeLc', 'homeMc'] },
   { label: 'Opportunity', tone: 2, columnIds: ['opportunityId', 'opportunity', 'product'] },
-  { label: 'Contact', tone: 3, columnIds: ['email', 'phone'] },
+  { label: 'Contact', tone: 3, columnIds: ['email', 'phone', 'cv'] },
   { label: 'Backgrounds', tone: 4, columnIds: ['backgrounds'] },
   { label: 'Dates', tone: 5, columnIds: ['appliedAt', 'experienceEndDate', 'experienceStartDate'] },
   { label: 'Status', tone: 1, columnIds: ['status'] },
@@ -49,6 +50,7 @@ const COLUMNS = [
   col.accessor('product', { header: 'Product', cell: (i) => <ProductBadge product={i.getValue()} />, meta: { minWidth: 90 } }),
   col.accessor('email', { header: 'Email', cell: (i) => <TruncatedText value={i.getValue()} className="text-xs truncate max-w-44 block" />, meta: { minWidth: 190 } }),
   col.accessor('phone', { header: 'Phone', cell: (i) => <span className="text-xs whitespace-nowrap tabular-nums">{i.getValue() ?? '—'}</span>, meta: { minWidth: 140 } }),
+  col.accessor('cvUrl', { id: 'cv', header: 'CV', cell: (i) => <CvLink url={i.getValue()} />, meta: { minWidth: 110 } }),
   col.accessor('backgrounds', { header: 'Backgrounds', cell: (i) => <TruncatedText value={i.getValue().join(', ') || null} className="text-xs truncate max-w-52 block" />, meta: { minWidth: 220 } }),
   col.accessor('appliedAt', { header: 'Applied At', cell: (i) => <DateCell value={i.getValue()} />, meta: { minWidth: 120 } }),
   col.accessor('experienceEndDate', { header: 'Experience end date', cell: (i) => <DateCell value={i.getValue()} />, meta: { minWidth: 160 } }),
@@ -116,6 +118,7 @@ function Applicants({ code }: { code: 'IGV' | 'IGT' }) {
                   <CardInfoRow label="Home MC" value={<MemberCommittee name={a.homeMc} country={a.homeMcCountry} />} />
                   <CardInfoRow label="Email" icon={Mail} value={a.email} copyValue={a.email} />
                   <CardInfoRow label="Phone" icon={Phone} value={a.phone} copyValue={a.phone} />
+                  <CardInfoRow label="CV" value={a.cvUrl ? <CvLink url={a.cvUrl} /> : null} />
                 </CardSection>
                 <CardSection label="Opportunity" icon={Target}>
                   <CardInfoRow label="Opportunity" value={a.opportunityTitle} />

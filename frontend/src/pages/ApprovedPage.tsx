@@ -19,6 +19,7 @@ import { CommentSheet } from '@/components/comments/CommentSheet';
 import { ApplicationFilters } from '@/components/applications/ApplicationFilters';
 import {
   APPROVED_STATUSES,
+  CvLink,
   ExpaLink,
   MemberCommittee,
   ProductBadge,
@@ -41,7 +42,7 @@ const col = createColumnHelper<Application>();
 const GROUPS: BandGroup[] = [
   { label: 'EP', tone: 1, columnIds: ['fullName'] },
   { label: 'Follow-up', tone: 2, columnIds: ['member', 'status'] },
-  { label: 'EP Data', tone: 3, columnIds: ['personId', 'dateApproved', 'homeLc', 'homeMc'] },
+  { label: 'EP Data', tone: 3, columnIds: ['personId', 'cv', 'dateApproved', 'homeLc', 'homeMc'] },
   { label: 'Opportunity', tone: 4, columnIds: ['opportunity', 'product', 'organisation'] },
   { label: 'Dates', tone: 5, columnIds: ['start', 'rea', 'finish', 'comp'] },
   { label: 'Comments', tone: 1, columnIds: ['comments'] },
@@ -208,6 +209,7 @@ function Approved({ code }: { code: 'IGV' | 'IGT' }) {
       }),
       col.accessor('status', { header: 'Status', cell: (i) => <StatusPill status={i.getValue()} />, meta: { minWidth: 120 } }),
       col.accessor('personId', { header: 'EP ID', cell: (i) => <ExpaLink id={i.getValue()} kind="people" />, meta: { minWidth: 100 } }),
+      col.accessor('cvUrl', { id: 'cv', header: 'CV', cell: (i) => <CvLink url={i.getValue()} />, meta: { minWidth: 110 } }),
       col.accessor('dateApproved', { header: 'Approval Date', cell: (i) => <DateCell value={i.getValue()} />, meta: { minWidth: 130 } }),
       col.accessor('homeLc', { header: 'Home LC', cell: (i) => <TruncatedText value={i.getValue()} className="text-xs truncate max-w-40 block" />, meta: { minWidth: 170 } }),
       col.display({ id: 'homeMc', header: 'Home MC', cell: ({ row }) => <MemberCommittee name={row.original.homeMc} country={row.original.homeMcCountry} />, meta: { minWidth: 160 } }),
@@ -269,6 +271,7 @@ function Approved({ code }: { code: 'IGV' | 'IGT' }) {
               >
                 <CardSection label="EP" icon={User}>
                   <CardInfoRow label="EP ID" value={<ExpaLink id={a.personId} kind="people" />} copyValue={a.personId} />
+                  <CardInfoRow label="CV" value={a.cvUrl ? <CvLink url={a.cvUrl} /> : null} />
                   <CardInfoRow label="Home LC" value={a.homeLc} />
                   <CardInfoRow label="Home MC" value={<MemberCommittee name={a.homeMc} country={a.homeMcCountry} />} />
                 </CardSection>

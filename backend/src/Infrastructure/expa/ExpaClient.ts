@@ -42,11 +42,13 @@ const APPLICATIONS_QUERY = `
         experience_end_date
         current_status
         slot { start_date end_date }
+        cv { url }
         person {
           id
           full_name
           email
           phone
+          cv_url
           home_lc { id full_name }
           home_mc { full_name country_code }
           nationalities_ids
@@ -81,11 +83,13 @@ interface RawApplication {
   experience_end_date: string | null;
   current_status: string;
   slot: { start_date: string | null; end_date: string | null } | null;
+  cv: { url: string | null } | null;
   person: {
     id: string | number;
     full_name: string | null;
     email: string | null;
     phone: string | null;
+    cv_url: string | null;
     home_lc: { id: string | number; full_name: string | null } | null;
     home_mc: { full_name: string | null; country_code: string | null } | null;
     nationalities_ids: (string | number)[] | null;
@@ -182,6 +186,8 @@ export class ExpaClient implements IExpaClient {
       fullName,
       email: raw.person.email || null,
       phone: raw.person.phone || null,
+      // The CV sent with this application, else the one on the profile.
+      cvUrl: raw.cv?.url || raw.person.cv_url || null,
       homeLcId,
       homeLc: raw.person.home_lc?.full_name || null,
       homeMc: raw.person.home_mc?.full_name || null,
