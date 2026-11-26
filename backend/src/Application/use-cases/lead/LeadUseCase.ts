@@ -40,6 +40,7 @@ export interface LeadListOptions {
   status?: string;
   field?: string;
   validated?: boolean;
+  address?: string;
   page?: number;
   pageSize?: number;
 }
@@ -156,6 +157,7 @@ export class LeadUseCase {
       status: options.status as never,
       field: options.field as never,
       validated: options.validated,
+      address: options.address?.trim() || undefined,
       page,
       pageSize,
     });
@@ -191,6 +193,7 @@ export class LeadUseCase {
       status: options.status as never,
       field: options.field as never,
       validated: options.validated,
+      address: options.address?.trim() || undefined,
       page,
       pageSize,
     });

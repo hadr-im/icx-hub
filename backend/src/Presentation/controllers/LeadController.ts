@@ -37,6 +37,7 @@ export class LeadController {
         status: oneOf(LeadStatus, q['status']),
         field: oneOf(LeadField, q['field']),
         validated,
+        address: str(q['address']),
         page: int(q['page']),
         pageSize: int(q['pageSize']),
       });
@@ -56,6 +57,7 @@ export class LeadController {
         status: oneOf(LeadStatus, q['status']),
         field: oneOf(LeadField, q['field']),
         validated,
+        address: str(q['address']),
         ownerId: str(q['ownerId']),
         ownerLeft: q['ownerLeft'] === 'true' || undefined,
         page: int(q['page']),

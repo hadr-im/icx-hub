@@ -62,6 +62,7 @@ export class LeadRepository implements ILeadRepository {
       ...(query.field ? { field: query.field } : {}),
       ...(query.validated !== undefined ? { validated: query.validated } : {}),
       ...(query.ownerLeft ? { owner: { isDisabled: true } } : {}),
+      ...(query.address ? { address: { equals: query.address, mode: 'insensitive' as const } } : {}),
     };
 
     if (query.search) {

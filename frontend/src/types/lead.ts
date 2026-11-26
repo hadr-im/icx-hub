@@ -73,6 +73,7 @@ export interface LeadFilters {
   status?: LeadStatus;
   field?: LeadField;
   validated?: 'true' | 'false';
+  address?: string;
   // Department views only
   ownerId?: string;
   ownerLeft?: 'true';

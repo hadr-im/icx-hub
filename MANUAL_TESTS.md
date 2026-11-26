@@ -145,42 +145,56 @@ You'll want: an IGV member with a few leads, an IGV team leader, the IGV VP,
 a BD manager, and the LCP. To test reassignment, disable a member from
 **Members** (VP) once they have leads.
 
-### Who sees which CRM
-- [ ] **TL / VP of IGV:** sidebar *Department CRM* opens **/crm/igv**, every
-      IGV lead, with a **Member Name** for each
-- [ ] Only **My CRM** *or* **Department CRM** is highlighted in the sidebar,
-      never both
-- [ ] They can edit **only their own** leads there; other members' leads are
-      read-only, but **View comments** works and they can post
-- [ ] Typing **/crm/igt** as an IGV TL sends you back to your home page
-- [ ] **A member** typing /crm/igv is sent back to My CRM
-- [ ] **BD manager:** IGV CRM and IGT CRM both open; every lead has a
-      **validation checkbox**; nothing else is editable
-- [ ] **VP IGV:** validation checkbox on IGV leads (not on their own)
-- [ ] **LCP:** switching department in the sidebar opens that department's CRM
-      (IGV → /crm/igv, IGT → /crm/igt, BD → BD dashboard); validation checkbox
-      everywhere
-- [ ] **Admin:** sees both CRMs, but **no** validation checkbox
+### Team CRM (TL, VP, LCP, Admin)
+- [ ] The sidebar entry is called **Team CRM** (not "Department CRM"); only one
+      of My CRM / Team CRM is highlighted at a time
+- [ ] It opens with **Viewing member:** and an empty dropdown, and a "Pick a
+      member" message
+- [ ] The dropdown lists, with each person's position beside the name:
+  - [ ] **Admin / LCP:** the VP, the team leaders and the members
+  - [ ] **VP:** the team leaders and the members
+  - [ ] **TL:** the team leaders and the members (not themselves)
+  - [ ] anyone who **left** but still has leads, at the end, tagged **Left**
+- [ ] Picking a name shows their CRM and the number of leads, plus the filters:
+      search, status, field, validation, **address**
+- [ ] There is **no Member Name column** (also gone from My CRM)
+- [ ] Switching to another member clears the filters
+- [ ] Refreshing keeps the chosen member (it's in the URL)
+- [ ] Other people's leads are read-only, but **View comments** works and you
+      can post
+- [ ] Typing **/crm/igt** as an IGV TL sends you back to your home page; a
+      member typing /crm/igv is sent back to My CRM
+- [ ] **LCP:** switching department in the sidebar opens that department's
+      Team CRM (BD → BD dashboard)
 
-### Validating from the department CRM
-- [ ] BD / VP / LCP see a **Waiting for validation** card with the number;
-      clicking it shows only those leads, clicking again shows all
-- [ ] Ticking the checkbox validates: the row turns normal and the count drops
-- [ ] Unticking un-validates: the row greys again, nothing is lost
-- [ ] The owner's My CRM shows the change after a refresh
+### Validating
+- [ ] **VP** (own department) and **LCP**: a validation checkbox on the
+      member's leads and a **Waiting for validation** card for that member;
+      clicking the card shows only those leads, clicking again shows all
+- [ ] **Admin** and **TL**: no checkbox, no card
+- [ ] Ticking validates (row turns normal, count drops); unticking greys it
+      again and nothing is lost
 
-### Filters
-- [ ] **All members** lists everyone with leads in the department, with their
-      lead count; picking one shows only their leads
-- [ ] Once someone has left, **Left the team (N)** appears at the top of that
-      list and shows only leavers' leads
+### BD's IGV CRM / IGT CRM (unchanged review view)
+- [ ] BD manager sees **every** lead of the department at once, with the
+      **Member Name** column, an **All members** filter (with **Left the team
+      (N)**), and the department's **Waiting for validation** card
+- [ ] Every lead has a validation checkbox; nothing else is editable
+
+### Address filter
+- [ ] My CRM and Team CRM both have **All addresses**; picking a place shows
+      only leads at that place
 
 ### Reassigning (someone left)
-- [ ] Disable a member who has leads (Members page). In the department CRM
-      their rows say **Left · Reassign** (TL / VP) or just **Left** (BD, LCP)
-- [ ] **Reassign** opens a dialog: pick an active member of the department
+- [ ] Disable a member who has leads (Members page). In Team CRM pick them
+      (tagged **Left**): a **Reassign their leads** button appears for the TL
+      and VP of that department, not for the LCP / Admin
+- [ ] In BD's view their rows just say **Left**
+- [ ] **Reassign their leads** opens a dialog: pick an active member of the
+      department
 - [ ] **Move all N of …'s leads** is ticked by default and moves every one of
       them; unticked moves just this lead
+- [ ] Moving all of them switches the view to the new owner
 - [ ] After moving, the leads show the new owner, keep their validation,
       tracking and comments, and appear in the new owner's **My CRM**, editable
 - [ ] People from the other department are not offered

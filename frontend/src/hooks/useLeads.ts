@@ -14,19 +14,26 @@ export function useMyLeads(filters: LeadFilters, page: number) {
   });
 }
 
-export function useDepartmentLeads(code: string, filters: LeadFilters, page: number) {
+export function useDepartmentLeads(code: string, filters: LeadFilters, page: number, enabled = true) {
   return useQuery({
     queryKey: ['leads', 'department', code, filters, page],
     queryFn: () => leadService.listDepartment(code, filters, page),
-    placeholderData: keepPreviousData,
+    enabled,
+    // Keep the old page on screen while the next loads — but never another
+    // member's leads under this member's name.
+    placeholderData: (prev, prevQuery) =>
+      prevQuery?.queryKey[3] && (prevQuery.queryKey[3] as LeadFilters).ownerId === filters.ownerId ? prev : undefined,
   });
 }
 
-// One number for the header: how many of this department's leads wait.
-export function useWaitingCount(code: string | null) {
+// One number for the header: how many leads wait — the department's, or one member's.
+export function useWaitingCount(code: string | null, ownerId?: string | null) {
   return useQuery({
-    queryKey: ['leads', 'department', code, 'waiting'],
-    queryFn: () => leadService.listDepartment(code!, { validated: 'false' }, 1).then((p) => p.total),
+    queryKey: ['leads', 'department', code, 'waiting', ownerId ?? 'all'],
+    queryFn: () =>
+      leadService
+        .listDepartment(code!, { validated: 'false', ...(ownerId ? { ownerId } : {}) }, 1)
+        .then((p) => p.total),
     enabled: !!code,
   });
 }

@@ -24,13 +24,22 @@ interface LeadWorkspaceProps {
   data: LeadPage | undefined;
   isLoading: boolean;
   showProduct: boolean;
+  showOwner?: boolean;
   emptyMessage: string;
   onPageChange: (page: number) => void;
   // Department views: how many leads each owner has, for "move all N".
   owners?: LeadOwner[];
 }
 
-export function LeadWorkspace({ data, isLoading, showProduct, emptyMessage, onPageChange, owners = [] }: LeadWorkspaceProps) {
+export function LeadWorkspace({
+  data,
+  isLoading,
+  showProduct,
+  showOwner = false,
+  emptyMessage,
+  onPageChange,
+  owners = [],
+}: LeadWorkspaceProps) {
   const leads = data?.data ?? [];
 
   const [commentLead, setCommentLead] = useState<Lead | null>(null);
@@ -85,7 +94,14 @@ export function LeadWorkspace({ data, isLoading, showProduct, emptyMessage, onPa
   return (
     <>
       <div className="hidden md:flex flex-col flex-1 min-h-0 px-4 md:px-6 py-4">
-        <LeadTable leads={leads} isLoading={isLoading} showProduct={showProduct} emptyMessage={emptyMessage} {...handlers} />
+        <LeadTable
+          leads={leads}
+          isLoading={isLoading}
+          showProduct={showProduct}
+          showOwner={showOwner}
+          emptyMessage={emptyMessage}
+          {...handlers}
+        />
       </div>
 
       <div className="md:hidden flex-1 overflow-auto px-4 py-4">

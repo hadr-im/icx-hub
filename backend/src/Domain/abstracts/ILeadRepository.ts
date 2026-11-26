@@ -57,6 +57,8 @@ export interface LeadListQuery {
   status?: LeadStatus;
   field?: LeadField;
   validated?: boolean;
+  /** A listed place or a typed one; matched whole, case ignored. */
+  address?: string;
   /** Only leads whose owner has left (account disabled), for reassignment. */
   ownerLeft?: boolean;
   page: number;

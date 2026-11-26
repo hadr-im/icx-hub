@@ -60,6 +60,11 @@ interface LeadTableProps extends LeadTableHandlers {
   isLoading: boolean;
   /** The IGT CRM's extra column (spec §7.1, 5b). */
   showProduct: boolean;
+  /*
+    Member Name. Only where leads of several people are mixed (BD's review
+    pages); My CRM and Team CRM already say whose leads they are.
+  */
+  showOwner?: boolean;
   emptyMessage?: string;
 }
 
@@ -88,7 +93,8 @@ const COLUMN_GROUPS: ColumnGroup[] = [
 
 const MEMBER_WIDTH = 150;
 const CUSTOMER_WIDTH = 200;
-const STICKY_OFFSET: Record<string, number> = { member: 0, customerName: MEMBER_WIDTH };
+const stickyOffsets = (showOwner: boolean): Record<string, number> =>
+  showOwner ? { member: 0, customerName: MEMBER_WIDTH } : { customerName: 0 };
 
 const col = createColumnHelper<Lead>();
 
@@ -98,17 +104,21 @@ function tracking(lead: Lead, node: (editable: boolean) => React.ReactNode) {
   return node(lead.permissions.canEdit);
 }
 
-function buildColumns(h: LeadTableHandlers, showProduct: boolean): ColumnDef<Lead, any>[] {
+function buildColumns(h: LeadTableHandlers, showProduct: boolean, showOwner: boolean): ColumnDef<Lead, any>[] {
   const { onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete } = h;
 
   return [
     // ── Frozen ──
-    col.display({
-      id: 'member',
-      header: 'Member Name',
-      cell: ({ row }) => <OwnerCell lead={row.original} onReassign={onReassign} />,
-      meta: { sticky: 'left', minWidth: MEMBER_WIDTH },
-    }),
+    ...(showOwner
+      ? [
+          col.display({
+            id: 'member',
+            header: 'Member Name',
+            cell: ({ row }) => <OwnerCell lead={row.original} onReassign={onReassign} />,
+            meta: { sticky: 'left', minWidth: MEMBER_WIDTH },
+          }),
+        ]
+      : []),
     col.accessor('customerName', {
       id: 'customerName',
       header: 'Customer Name',
@@ -496,6 +506,7 @@ export function LeadTable({
   leads,
   isLoading,
   showProduct,
+  showOwner = false,
   emptyMessage = 'No leads yet. Add your first one.',
   onUpdate,
   onRename,
@@ -507,9 +518,14 @@ export function LeadTable({
 }: LeadTableProps) {
   const columns = useMemo(
     () =>
-      buildColumns({ onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete }, showProduct),
-    [onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete, showProduct],
+      buildColumns(
+        { onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete },
+        showProduct,
+        showOwner,
+      ),
+    [onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete, showProduct, showOwner],
   );
+  const STICKY_OFFSET = stickyOffsets(showOwner);
 
   const table = useReactTable({ data: leads, columns, getCoreRowModel: getCoreRowModel() });
   const ids = table.getAllLeafColumns().map((c) => c.id);
@@ -614,8 +630,9 @@ export function LeadTable({
 
         {!isLoading && leads.length === 0 && (
           <TableRow className="hover:bg-transparent border-b-0">
-            <TableCell colSpan={columns.length} className="h-40 text-center text-muted-foreground text-sm">
-              {emptyMessage}
+            <TableCell colSpan={columns.length} className="h-40 text-muted-foreground text-sm">
+              {/* Pinned to the middle of what is visible, however far the grid is scrolled. */}
+              <div className="sticky left-1/2 w-max -translate-x-1/2">{emptyMessage}</div>
             </TableCell>
           </TableRow>
         )}

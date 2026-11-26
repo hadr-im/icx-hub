@@ -67,7 +67,7 @@ function departmentNav(role: string | undefined, dept: DepartmentCode | null): N
   }
   if (!dept) return [];
   const items: NavEntry[] = [
-    { to: `/crm/${dept.toLowerCase()}`, icon: Users, label: 'Department CRM' },
+    { to: `/crm/${dept.toLowerCase()}`, icon: Users, label: 'Team CRM' },
     { to: '/team/dashboard', icon: Users2, label: 'Team Dashboard' },
   ];
   if (isVpLevel(role as never)) {

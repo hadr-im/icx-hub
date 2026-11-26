@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { FilterSelect } from '@/components/filters/FilterSelect';
-import { LEAD_FIELDS, LEAD_STATUSES } from '@/lib/leadOptions';
+import { ADDRESSES, LEAD_FIELDS, LEAD_STATUSES } from '@/lib/leadOptions';
 import type { LeadField, LeadFilters as Filters, LeadOwner, LeadStatus } from '@/types/lead';
 import { cn } from '@/lib/utils';
 
@@ -19,6 +19,7 @@ const VALIDATION = [
 ];
 
 const LEFT = '__left__';
+const FILTER_KEYS = ['search', 'status', 'field', 'validated', 'ownerId', 'ownerLeft', 'address'];
 
 interface LeadFiltersProps {
   onFiltersChange: (filters: Filters) => void;
@@ -36,6 +37,7 @@ export function LeadFilters({ onFiltersChange, owners }: LeadFiltersProps) {
   const search = params.get('search') ?? undefined;
   const ownerId = params.get('ownerId') ?? undefined;
   const ownerLeft = params.get('ownerLeft') === 'true' ? ('true' as const) : undefined;
+  const address = params.get('address') ?? undefined;
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -50,7 +52,7 @@ export function LeadFilters({ onFiltersChange, owners }: LeadFiltersProps) {
   }, [searchInput, setParams]);
 
   useEffect(() => {
-    onFiltersChange({ search, status, field, validated, ownerId, ownerLeft });
+    onFiltersChange({ search, status, field, validated, ownerId, ownerLeft, address });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.toString()]);
 
@@ -63,7 +65,18 @@ export function LeadFilters({ onFiltersChange, owners }: LeadFiltersProps) {
     });
   }
 
-  const hasActive = !!(search || status || field || validated || ownerId || ownerLeft);
+  const hasActive = !!(search || status || field || validated || ownerId || ownerLeft || address);
+
+  // Clears this bar's own keys only: the page may keep others in the URL
+  // (Team CRM's chosen member).
+  function clearFilters() {
+    setSearchInput('');
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      FILTER_KEYS.forEach((k) => next.delete(k));
+      return next;
+    });
+  }
 
   const leavers = owners?.filter((o) => o.isDisabled) ?? [];
   const ownerOptions = owners
@@ -98,6 +111,7 @@ export function LeadFilters({ onFiltersChange, owners }: LeadFiltersProps) {
       <FilterSelect value={status} onChange={(v) => setParam('status', v)} options={LEAD_STATUSES} allLabel="All statuses" className="w-auto min-w-36 border-0" />
       <FilterSelect value={field} onChange={(v) => setParam('field', v)} options={LEAD_FIELDS} allLabel="All fields" className="w-auto min-w-32 border-0" />
       <FilterSelect value={validated} onChange={(v) => setParam('validated', v)} options={VALIDATION} allLabel="Any validation" className="w-auto min-w-36 border-0" />
+      <FilterSelect value={address} onChange={(v) => setParam('address', v)} options={ADDRESSES} allLabel="All addresses" className="w-auto min-w-36 border-0" />
       <div
         className={cn(
           'transition-all duration-300 ease-in-out overflow-hidden flex items-center',
@@ -107,7 +121,7 @@ export function LeadFilters({ onFiltersChange, owners }: LeadFiltersProps) {
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => { setSearchInput(''); setParams({}); }}
+          onClick={clearFilters}
           className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
           title="Clear filters"
           tabIndex={hasActive ? 0 : -1}
