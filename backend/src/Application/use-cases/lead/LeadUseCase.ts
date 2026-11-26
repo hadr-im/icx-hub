@@ -127,7 +127,11 @@ export class LeadUseCase {
     // A lead that shares a contact is already listed; naming it again as
     // "similar" would only repeat it.
     const sharing = new Set(contacts.map((c) => c.leadId));
-    return { contacts, similar: similar.filter((s) => !sharing.has(s.leadId)) };
+    return {
+      // Same contact and same name: the very same lead, said as such.
+      contacts: contacts.map((c) => ({ ...c, sameName: key.length >= 2 && nameKey(c.customerName) === key })),
+      similar: similar.filter((s) => !sharing.has(s.leadId)),
+    };
   }
 
   // ─── Reading ──────────────────────────────────────────────────────────────

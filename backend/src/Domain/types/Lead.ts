@@ -58,6 +58,9 @@ export interface ContactConflict {
   departmentCode: DepartmentCode;
   ownerId: string;
   ownerName: string;
+  ownerRole: UserRole;
+  /** The name being entered is the same as this lead's (set by the check). */
+  sameName?: boolean;
 }
 
 /** A lead whose name is the same as, or close to, the one being entered. */
@@ -67,6 +70,7 @@ export interface SimilarLead {
   departmentCode: DepartmentCode;
   ownerId: string;
   ownerName: string;
+  ownerRole: UserRole;
   identical: boolean;
 }
 

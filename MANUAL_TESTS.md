@@ -500,3 +500,11 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 
 - [ ] Form errors (sign-up, login, OTP, profile, add lead, manual applicant) are red and a bit larger than before
 - [ ] Duplicate warnings in Add lead and the phone/email editor are red too (still with Add anyway / Save anyway)
+
+## Specific duplicate messages
+
+- [ ] amira, phone 98 111 222 + new name → "A lead with the same phone number already exists in your CRM."
+- [ ] amira, name "Café Délice" + its phone → "This lead already exists in your CRM."
+- [ ] yasmine, same phone + email → "A lead with the same phone number and email exists in Amira Haddad’s CRM (Member, IGV)."
+- [ ] yasmine, "cafe delice" + its phone → "This lead already exists in Amira Haddad’s CRM (Member, IGV)."
+- [ ] yasmine, name "Cafe Delices" only → "A lead with a similar name exists in …"

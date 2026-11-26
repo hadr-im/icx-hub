@@ -188,7 +188,9 @@ and can choose **Add anyway** / **Save anyway**.
 | Any phone number | digits only, with a leading `216` dropped: `+216 98 779 977` = `98 779 977` = `98779977` |
 | Any email | case ignored |
 
-Message: *"This lead belongs to **{member}** in **{department}** Department."* — or *"This lead already exists in your CRM."* when it is the person's own lead.
+Messages, one per matching lead:
+- same name and a shared contact: *"This lead already exists in **your CRM** / **{member}'s CRM ({position}, {department})**."*
+- shared contact only: *"A lead with the same **phone number / email / phone number and email** (already) exists in …"*
 
 **Similar name: also a warning.** The name matches an existing lead, but **none** of the
 phones or emails do.
@@ -198,8 +200,8 @@ phones or emails do.
   `pg_trgm`; the threshold gets tuned on real names once there's data), e.g. *"Ecole X"* and
   *"École X Sousse"*
 
-Shown as one plain line per lead: *"A similar lead, “{name}”, belongs to **{member}** in
-**{department}** Department."* (or *"…is already in your CRM."*), then **Add anyway**.
+Shown as one plain line per lead: *"A lead with the same / a similar name exists in **{member}'s CRM
+({position}, {department})**."* (or *"…already exists in your CRM."*), then **Add anyway**.
 
 A name is never enough to block on its own. Generic names repeat (there are plenty of
 *"Ecole Primaire Al Amal"*), while a phone number or an email belongs to one customer.

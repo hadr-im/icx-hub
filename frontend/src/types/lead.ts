@@ -129,6 +129,9 @@ export interface ContactConflict {
   departmentCode: DepartmentCode;
   ownerId: string;
   ownerName: string;
+  ownerRole: string;
+  // The name being entered is this lead's too.
+  sameName?: boolean;
 }
 
 export interface SimilarLead {
@@ -137,6 +140,7 @@ export interface SimilarLead {
   departmentCode: DepartmentCode;
   ownerId: string;
   ownerName: string;
+  ownerRole: string;
   identical: boolean;
 }
 

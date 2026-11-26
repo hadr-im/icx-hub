@@ -163,7 +163,7 @@ export class LeadRepository implements ILeadRepository {
             id: true,
             customerName: true,
             department: { select: { code: true } },
-            owner: { select: { id: true, fullName: true } },
+            owner: { select: { id: true, fullName: true, role: true } },
           },
         },
       },
@@ -177,6 +177,7 @@ export class LeadRepository implements ILeadRepository {
       departmentCode: r.lead.department.code as DepartmentCode,
       ownerId: r.lead.owner.id,
       ownerName: r.lead.owner.fullName,
+      ownerRole: r.lead.owner.role as UserRole,
     }));
   }
 
@@ -190,9 +191,9 @@ export class LeadRepository implements ILeadRepository {
     const pattern = `%${key.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
 
     const rows = await this.db.$queryRaw<
-      { id: string; customerName: string; code: string; ownerId: string; ownerName: string; identical: boolean }[]
+      { id: string; customerName: string; code: string; ownerId: string; ownerName: string; ownerRole: string; identical: boolean }[]
     >`
-      SELECT l."id", l."customerName", d."code", u."id" AS "ownerId", u."fullName" AS "ownerName",
+      SELECT l."id", l."customerName", d."code", u."id" AS "ownerId", u."fullName" AS "ownerName", u."role"::text AS "ownerRole",
              (l."nameKey" = ${key}) AS "identical"
       FROM "Lead" l
       JOIN "Department" d ON d."id" = l."departmentId"
@@ -214,6 +215,7 @@ export class LeadRepository implements ILeadRepository {
       departmentCode: r.code as DepartmentCode,
       ownerId: r.ownerId,
       ownerName: r.ownerName,
+      ownerRole: r.ownerRole as UserRole,
       identical: r.identical,
     }));
   }
