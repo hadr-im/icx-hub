@@ -3,18 +3,19 @@
 
 /*
   A yellow triangle in the top-left corner of the name cell, holding the
-  number of comments — the spreadsheet's "this cell has notes" mark. Sits in
-  the cell's corner: the wrapper it is placed in must be `relative`.
+  number of comments — the spreadsheet's "this cell has notes" mark. It is
+  placed against the nearest positioned ancestor, which for the frozen name
+  column is the cell itself, so it sits flush in the cell's corner.
 */
 export function CommentCorner({ count }: { count: number }) {
   if (!count) return null;
   return (
     <span
-      className="pointer-events-none absolute -left-2 -top-2 h-7 w-7 bg-amber-400 text-[10px] font-bold leading-none text-amber-950"
+      className="pointer-events-none absolute left-0 top-0 h-6 w-6 bg-amber-300 text-[11px] font-bold leading-none text-amber-950"
       style={{ clipPath: 'polygon(0 0, 100% 0, 0 100%)' }}
       aria-label={`${count} comment${count === 1 ? '' : 's'}`}
     >
-      <span className="absolute left-[3px] top-[3px]">{count > 9 ? '9+' : count}</span>
+      <span className="absolute left-[2px] top-[1px]">{count > 9 ? '9+' : count}</span>
     </span>
   );
 }

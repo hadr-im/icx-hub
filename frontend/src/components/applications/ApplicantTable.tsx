@@ -69,7 +69,7 @@ export function ApplicantTable(props: ApplicantTableProps) {
       col.accessor('fullName', {
         header: 'Full Name',
         cell: ({ row }) => (
-          <div className="relative flex w-full justify-center">
+          <div className="flex w-full justify-center">
             <CommentCorner count={row.original.commentCount} />
             <TruncatedText value={row.original.fullName} className="text-sm font-semibold truncate max-w-44 block" />
           </div>
