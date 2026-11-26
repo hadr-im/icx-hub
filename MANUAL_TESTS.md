@@ -481,3 +481,7 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 - [ ] As youssef (BD): the VP's lead shows "—" for validation, cannot be validated, but can be commented on; it is not in the Waiting count
 - [ ] Team CRM (LCP picks the VP): no validation column/filter, no Waiting card
 - [ ] Delete manual applicant → one short line "This can’t be undone."
+
+## Closing status options
+
+- [ ] Closing status dropdown shows only Closed won, Closed lost, Closing without continuing the process

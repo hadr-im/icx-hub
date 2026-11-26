@@ -155,8 +155,7 @@ Sidi Bou Ali — **plus free text** when the place isn't listed.
 **Important Note:** Responsible not there · Unsure (needs another meeting) · Wrong number ·
 No budget · Did not pick up · Not interested
 
-**Closing Status:** Closed won · Closed lost · Closing without continuing the process ·
-Form Sent · Form Filled
+**Closing Status:** Closed won · Closed lost · Closing without continuing the process
 
 **Product (IGT only):** GTa · GTe — one per lead.
 

@@ -61,7 +61,7 @@ const LEADS = [
     { validate: 'ines', daysAgo: 15, patch: { coldCall: true, coldEmail: true, status: 'INTERESTED', meetingDates: [-5], importantNote: 'UNSURE_NEEDS_ANOTHER_MEETING' } }],
   ['amira', { customerName: 'Sahloul Fitness', field: 'GYM', address: 'Sahloul', phones: ['98 111 444'] }, { daysAgo: 3 }],
   ['omar', { customerName: 'Pixel Agency', field: 'AGENCY', address: 'Sousse Ville', emails: ['hello@pixel.tn'] },
-    { validate: 'youssef', daysAgo: 18, patch: { linkedin: true, status: 'CONTACTED', closingStatus: 'FORM_SENT' } }],
+    { validate: 'youssef', daysAgo: 18, patch: { linkedin: true, status: 'CONTACTED' } }],
   ['omar', { customerName: 'Green Earth NGO', field: 'NGO', address: 'Kalaa Kebira', phones: ['98 222 111'] },
     { validate: 'salma', daysAgo: 30, patch: { coldCall: true, status: 'REJECTED', importantNote: 'NO_BUDGET', closingStatus: 'CLOSED_LOST' } }],
   ['omar', { customerName: 'Startup Hub Sousse', field: 'STARTUP', address: 'Novation city', phones: ['98 222 333'] }, { daysAgo: 1 }],

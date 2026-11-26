@@ -186,8 +186,6 @@ enum ClosingStatus {
   CLOSED_WON
   CLOSED_LOST
   CLOSING_WITHOUT_CONTINUING
-  FORM_SENT
-  FORM_FILLED
 }
 
 enum ContactKind {

@@ -42,8 +42,6 @@ export const CLOSING_COLOR: Record<string, string> = {
   CLOSED_WON: CHART_COLORS.emerald,
   CLOSED_LOST: CHART_COLORS.rose,
   CLOSING_WITHOUT_CONTINUING: CHART_COLORS.muted,
-  FORM_SENT: CHART_COLORS.blue,
-  FORM_FILLED: CHART_COLORS.violet,
 };
 
 // Product colours match the brand tokens 1:1.

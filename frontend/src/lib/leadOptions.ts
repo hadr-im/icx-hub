@@ -58,8 +58,6 @@ export const CLOSING_STATUSES: ToneOption<ClosingStatus>[] = [
   { value: 'CLOSED_WON', label: 'Closed won', tone: 'green' },
   { value: 'CLOSED_LOST', label: 'Closed lost', tone: 'red' },
   { value: 'CLOSING_WITHOUT_CONTINUING', label: 'Closing without continuing the process', tone: 'neutral' },
-  { value: 'FORM_SENT', label: 'Form Sent', tone: 'blue' },
-  { value: 'FORM_FILLED', label: 'Form Filled', tone: 'bd' },
 ];
 
 // IGT only; an IGV lead is always GV and never asks.

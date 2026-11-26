@@ -12,7 +12,7 @@ export type ImportantNote =
   | 'RESPONSIBLE_NOT_THERE' | 'UNSURE_NEEDS_ANOTHER_MEETING' | 'WRONG_NUMBER' | 'NO_BUDGET'
   | 'DID_NOT_PICK_UP' | 'NOT_INTERESTED';
 
-export type ClosingStatus = 'CLOSED_WON' | 'CLOSED_LOST' | 'CLOSING_WITHOUT_CONTINUING' | 'FORM_SENT' | 'FORM_FILLED';
+export type ClosingStatus = 'CLOSED_WON' | 'CLOSED_LOST' | 'CLOSING_WITHOUT_CONTINUING';
 
 export type LeadProduct = 'GV' | 'GTA' | 'GTE';
 
