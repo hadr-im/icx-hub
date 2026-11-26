@@ -82,6 +82,7 @@ export class LeadUseCase {
     const department = viewer.departmentCode!;
     const product = this.productFor(department, dto.product);
     const { phones, emails } = this.prepareContacts(dto.phones ?? [], dto.emails ?? []);
+    await this.assertNotSameLead(caller.id, nameKey(dto.customerName), phones, emails);
 
     const record = await this.leads.create({
         departmentId: caller.departmentId!,
@@ -230,6 +231,17 @@ export class LeadUseCase {
     this.applyContacts(lead, dto, changes);
     this.applyTracking(lead, dto, changes);
     this.assertOpeningsForClosedWon(lead, changes);
+
+    // A rename or new contacts must not turn it into another lead.
+    if (changes.nameKey !== undefined || changes.phones || changes.emails) {
+      await this.assertNotSameLead(
+        lead.owner.id,
+        changes.nameKey ?? lead.nameKey,
+        changes.phones ?? lead.phones.map((v) => ({ value: v, normalized: normalizePhone(v) })),
+        changes.emails ?? lead.emails.map((v) => ({ value: v, normalized: normalizeEmail(v) })),
+        lead.id,
+      );
+    }
 
     if (Object.keys(changes).length === 0) return LeadMapper.toResponse(lead, viewer);
 
@@ -547,6 +559,36 @@ export class LeadUseCase {
   private dedupe(contacts: ContactInput[]): ContactInput[] {
     const seen = new Set<string>();
     return contacts.filter((c) => (seen.has(c.normalized) ? false : (seen.add(c.normalized), true)));
+  }
+
+  /*
+    The one hard duplicate (spec 7.5): same name AND at least one shared
+    phone or email is the same lead, so it can't be added twice. A shared
+    contact alone, or a similar name alone, is only a warning (one person can
+    own two businesses).
+  */
+  private async assertNotSameLead(
+    actorId: string,
+    key: string,
+    phones: ContactInput[],
+    emails: ContactInput[],
+    excludeLeadId?: string,
+  ): Promise<void> {
+    if (!phones.length && !emails.length) return;
+    const conflicts = await this.leads.findContactConflicts(
+      phones.map((p) => p.normalized),
+      emails.map((e) => e.normalized),
+      excludeLeadId,
+    );
+    const same = conflicts.find((c) => nameKey(c.customerName) === key);
+    if (!same) return;
+    const position: Record<string, string> = { VP: 'VP', TEAM_LEADER: 'Team Leader', MEMBER: 'Member' };
+    throw new AppError(
+      same.ownerId === actorId
+        ? 'This lead already exists in your CRM.'
+        : `This lead already exists in ${same.ownerName}’s CRM (${position[same.ownerRole] ?? same.ownerRole}, ${same.departmentCode}).`,
+      409,
+    );
   }
 
   private cleanText(value: string | null | undefined): string | null {

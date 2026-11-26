@@ -26,7 +26,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCreateLead, useDuplicateCheck } from '@/hooks/useLeads';
 import { useAuth } from '@/hooks/useAuth';
-import { duplicateWarnings } from '@/lib/duplicateWarnings';
+import { duplicateFindings } from '@/lib/duplicateWarnings';
 import { ADDRESSES, contactErrors, IGT_PRODUCTS, LEAD_FIELDS } from '@/lib/leadOptions';
 import { DEPARTMENT_BRAND, type DepartmentCode } from '@/lib/departmentBrand';
 import { ProductPill } from './cells/LeadCells';
@@ -53,7 +53,9 @@ const EMPTY: FormState = { customerName: '', field: '', product: '', address: ''
 export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps) {
   const { user } = useAuth();
   const [form, setForm] = useState<FormState>(EMPTY);
-  // What the duplicate check found; set means "Add anyway" is next.
+  // What the duplicate check found. Errors block; warnings make the
+  // button "Add anyway".
+  const [blocked, setBlocked] = useState<string[]>([]);
   const [warnings, setWarnings] = useState<string[] | null>(null);
   const [showErrors, setShowErrors] = useState(false);
 
@@ -63,6 +65,7 @@ export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps)
 
   function close() {
     setForm(EMPTY);
+    setBlocked([]);
     setWarnings(null);
     setShowErrors(false);
     onClose();
@@ -71,6 +74,7 @@ export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps)
   // Any edit makes an earlier check stale.
   function patch(next: Partial<FormState>) {
     setForm((f) => ({ ...f, ...next }));
+    setBlocked([]);
     setWarnings(null);
   }
 
@@ -105,7 +109,12 @@ export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps)
     setShowErrors(true);
     if (!valid) return;
     const result = await check({ customerName: form.customerName.trim(), phones, emails });
-    const found = duplicateWarnings(result, user?.id);
+    const { errors: same, warnings: found } = duplicateFindings(result, user?.id);
+    if (same.length) {
+      setBlocked(same);
+      setWarnings(null);
+      return;
+    }
     if (found.length) {
       setWarnings(found);
       return;
@@ -203,6 +212,10 @@ export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps)
           />
           {showErrors && errors.contacts && <p className="-mt-1 text-[13px] text-destructive">{errors.contacts}</p>}
 
+          {/* The same lead: can't be added. */}
+          {blocked.map((b) => (
+            <p key={b} className="-mt-1 text-[13px] font-medium text-destructive">{b}</p>
+          ))}
           {/* Plain lines; "Add anyway" below goes ahead. */}
           {warnings?.map((w) => (
             <p key={w} className="-mt-1 text-[13px] text-destructive">{w}</p>
@@ -219,7 +232,7 @@ export function AddLeadDialog({ open, onClose, department }: AddLeadDialogProps)
               Add anyway
             </Button>
           ) : (
-            <Button onClick={submit} disabled={busy}>
+            <Button onClick={submit} disabled={busy || blocked.length > 0}>
               {busy && <Loader2 className="animate-spin" />}
               Add lead
             </Button>

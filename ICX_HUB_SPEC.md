@@ -179,6 +179,11 @@ the app, in every department. There are two strengths of match.
 
 Three things identify a lead: **name, phone numbers, emails.** The address is **not** used.
 
+**Same lead: refused.** The same name (ignoring case, accents, punctuation) **and** at least one
+shared phone or email. *"This lead already exists in **your CRM** / **{member}'s CRM ({position},
+{department})**."* — no "Add anyway". Also refused when an edit (rename, new contact) would make a
+lead identical to another.
+
 **Same contact: a warning.** A phone or an email already belongs to another lead. One person
 can own two businesses with the same contacts, so this does not block: the user sees who has it
 and can choose **Add anyway** / **Save anyway**.
@@ -189,7 +194,6 @@ and can choose **Add anyway** / **Save anyway**.
 | Any email | case ignored |
 
 Messages, one per matching lead:
-- same name and a shared contact: *"This lead already exists in **your CRM** / **{member}'s CRM ({position}, {department})**."*
 - shared contact only: *"A lead with the same **phone number / email / phone number and email** (already) exists in …"*
 
 **Similar name: also a warning.** The name matches an existing lead, but **none** of the

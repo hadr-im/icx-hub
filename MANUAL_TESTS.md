@@ -525,3 +525,10 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 ## Phone cards: validation at the top
 
 - [ ] Phone width CRM: a lead card shows Waiting / Validated next to the status badge at the top; validators can still tap it; the footer keeps Delete and Comments on the right
+
+## Same lead is refused
+
+- [ ] As amira, add "cafe délice" with phone 98 111 222 → red "This lead already exists in your CRM."; Add lead is disabled (no Add anyway); editing a field clears it
+- [ ] As yasmine, "Café Delice" + contact@cafedelice.tn → "This lead already exists in Amira Haddad’s CRM (Member, IGV)." and blocked
+- [ ] Same phone with a different name → still a warning with Add anyway
+- [ ] Renaming a lead in the table to the name of another lead that shares its phone → refused with the same message

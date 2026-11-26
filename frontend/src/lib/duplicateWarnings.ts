@@ -8,6 +8,9 @@
     same or similar name    "A lead with a similar name exists in …"
 
   "…" is "your CRM", or "Amira Haddad's CRM (Member, IGV)".
+
+  The first is an error (the server refuses it: it's the same lead); the
+  rest are warnings the user may go past with "Add anyway".
 */
 import type { DuplicateCheckResult } from '@/types/lead';
 
@@ -25,7 +28,15 @@ const whose = (o: Owner, myId: string | undefined) =>
     ? 'your CRM'
     : `${o.ownerName}’s CRM (${POSITION[o.ownerRole] ?? o.ownerRole}, ${o.departmentCode})`;
 
-export function duplicateWarnings(result: DuplicateCheckResult, myId: string | undefined): string[] {
+export interface DuplicateFindings {
+  // Same name and a shared contact: can't be added.
+  errors: string[];
+  // Anything else: may go ahead.
+  warnings: string[];
+}
+
+export function duplicateFindings(result: DuplicateCheckResult, myId: string | undefined): DuplicateFindings {
+  const errors: string[] = [];
   const lines: string[] = [];
 
   // One line per lead, saying which of its contacts matched.
@@ -41,7 +52,7 @@ export function duplicateWarnings(result: DuplicateCheckResult, myId: string | u
     const mine = owner.ownerId === myId;
     const where = whose(owner, myId);
     if (sameName) {
-      lines.push(`This lead already exists in ${where}.`);
+      errors.push(`This lead already exists in ${where}.`);
       continue;
     }
     const what = phone && email ? 'phone number and email' : phone ? 'phone number' : 'email';
@@ -55,5 +66,5 @@ export function duplicateWarnings(result: DuplicateCheckResult, myId: string | u
       `A lead with ${s.identical ? 'the same' : 'a similar'} name ${mine ? 'already exists' : 'exists'} in ${whose(s, myId)}.`,
     );
   }
-  return lines;
+  return { errors, warnings: lines };
 }

@@ -19,7 +19,7 @@ import {
   useUpdateLead,
 } from '@/hooks/useLeads';
 import { useAuth } from '@/hooks/useAuth';
-import { duplicateWarnings } from '@/lib/duplicateWarnings';
+import { duplicateFindings } from '@/lib/duplicateWarnings';
 import type { Lead, LeadOwner, LeadPage, SimilarLead, UpdateLeadPayload } from '@/types/lead';
 
 interface LeadWorkspaceProps {
@@ -82,7 +82,8 @@ export function LeadWorkspace({
         ...(kind === 'phone' ? { phones: values } : { emails: values }),
         excludeLeadId: lead.id,
       });
-      return duplicateWarnings({ contacts: result.contacts, similar: [] }, user?.id);
+      // Contacts alone are never the same lead (that needs the name too).
+      return duplicateFindings({ contacts: result.contacts, similar: [] }, user?.id).warnings;
     },
     [checkDuplicates, user?.id],
   );
