@@ -28,6 +28,7 @@ import { RouteFallback }      from './components/layout/RouteFallback.tsx'
 const ProfilePage            = lazy(() => import('./pages/ProfilePage.tsx'))
 const ApprovalsPage          = lazy(() => import('./pages/ApprovalsPage.tsx'))
 const MembersPage            = lazy(() => import('./pages/MembersPage.tsx'))
+const MyCrmPage              = lazy(() => import('./pages/MyCrmPage.tsx'))
 // Delivered by later build steps (spec §14); the routes are real already.
 const ComingSoonPage         = lazy(() => import('./pages/ComingSoonPage.tsx'))
 
@@ -114,7 +115,7 @@ createRoot(document.getElementById('root')!).render(
                   IGT. The server refuses anyone else; the sidebar never offers it.
                 */}
                 <Route element={<RoleRoute allowed={['MEMBER', 'TEAM_LEADER', 'VP']} />}>
-                  <Route path="/crm"       element={<ComingSoonPage title="My CRM" subtitle="Your sales leads" step="step 2" />} />
+                  <Route path="/crm"       element={<MyCrmPage />} />
                   <Route path="/dashboard" element={<ComingSoonPage title="My Dashboard" subtitle="Your own figures" step="step 4" />} />
                 </Route>
 

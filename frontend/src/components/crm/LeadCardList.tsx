@@ -1,0 +1,307 @@
+// LeadCardList — the CRM on a phone (spec §12): the outgoing app's
+// expandable cards, with the same cells the table uses so every rule holds
+// on both.
+
+import { Briefcase, CalendarDays, Lock, MessageSquare, PhoneCall, Target } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { SoftBadge } from '@/components/ui/soft-badge';
+import { MobileCard, CardBlockRow, CardInfoRow, CardSection } from './MobileCard';
+import { DateCell } from './cells/DateCell';
+import { EditableTextCell } from './cells/EditableTextCell';
+import {
+  AddressCell,
+  MeetingDatesCell,
+  MultiValueCell,
+  OpeningsCell,
+  PillSelectCell,
+  ProductPill,
+  ToggleCell,
+  ValidationCell,
+} from './cells/LeadCells';
+import {
+  CLOSING_STATUSES,
+  IGT_PRODUCTS,
+  IMPORTANT_NOTES,
+  LEAD_FIELDS,
+  LEAD_STATUSES,
+  labelOf,
+  toneOf,
+} from '@/lib/leadOptions';
+import type { LeadTableHandlers } from './LeadTable';
+import type { Lead } from '@/types/lead';
+
+interface LeadCardListProps extends LeadTableHandlers {
+  leads: Lead[];
+  isLoading: boolean;
+  showProduct: boolean;
+  emptyMessage?: string;
+}
+
+export function LeadCardList({ leads, isLoading, emptyMessage = 'No leads yet. Add your first one.', ...rest }: LeadCardListProps) {
+  if (isLoading) {
+    return (
+      <div className="space-y-3">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="rounded-xl border bg-card px-4 py-3 flex items-center gap-3">
+            <Skeleton className="h-10 w-10 rounded-full shrink-0" />
+            <div className="flex-1 space-y-1.5">
+              <Skeleton className="h-4 w-36" />
+              <Skeleton className="h-3 w-24" />
+            </div>
+            <Skeleton className="h-5 w-16 rounded" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (leads.length === 0) {
+    return <p className="py-16 text-center text-sm text-muted-foreground">{emptyMessage}</p>;
+  }
+
+  return (
+    <ul className="space-y-3">
+      {leads.map((lead) => (
+        <LeadCard key={lead.id} lead={lead} {...rest} />
+      ))}
+    </ul>
+  );
+}
+
+function LeadCard({
+  lead,
+  showProduct,
+  onUpdate,
+  onRename,
+  onValidate,
+  onCommentClick,
+  onCloseWon,
+}: { lead: Lead; showProduct: boolean } & LeadTableHandlers) {
+  const canEdit = lead.permissions.canEdit;
+  const canTrack = canEdit && lead.validated;
+
+  return (
+    <MobileCard
+      fullName={lead.customerName}
+      subline={
+        <span className="inline-flex items-center gap-1.5">
+          {labelOf(LEAD_FIELDS, lead.field)}
+          {showProduct && (
+            <ProductPill product={lead.product} label={labelOf(IGT_PRODUCTS, lead.product as 'GTA') ?? lead.product} />
+          )}
+          <span>·</span>
+          <DateCell value={lead.createdAt} />
+        </span>
+      }
+      headerRight={
+        <SoftBadge tone={toneOf(LEAD_STATUSES, lead.status)}>{labelOf(LEAD_STATUSES, lead.status)}</SoftBadge>
+      }
+      footer={
+        <div className="flex items-center justify-between gap-2">
+          <ValidationCell
+            validated={lead.validated}
+            validatedBy={lead.validatedBy}
+            validatedAt={lead.validatedAt}
+            canValidate={lead.permissions.canValidate}
+            onChange={(v) => onValidate(lead, v)}
+          />
+          <button
+            type="button"
+            onClick={() => onCommentClick(lead)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:text-aiesec-blue"
+          >
+            <MessageSquare size={13} /> Comments
+            {lead.commentCount > 0 && (
+              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-500 px-1 text-[9px] font-bold text-white">
+                {lead.commentCount > 9 ? '9+' : lead.commentCount}
+              </span>
+            )}
+          </button>
+        </div>
+      }
+    >
+      <CardSection label="Customer data" icon={Briefcase}>
+        {canEdit && (
+          <CardInfoRow
+            label="Name"
+            value={
+              <EditableTextCell
+                id={lead.id}
+                field="customerName"
+                value={lead.customerName}
+                isPending={false}
+                onUpdate={(_i, _f, v) => { if (v && v !== lead.customerName) onRename(lead, v); }}
+              />
+            }
+          />
+        )}
+        <CardInfoRow
+          label="Field"
+          value={
+            <PillSelectCell
+              value={lead.field}
+              options={LEAD_FIELDS}
+              placeholder="set field"
+              plain
+              clearable={false}
+              disabled={!canEdit}
+              onChange={(v) => v && onUpdate(lead, { field: v as Lead['field'] })}
+            />
+          }
+        />
+        {showProduct && canEdit && (
+          <CardInfoRow
+            label="Product"
+            value={
+              <PillSelectCell
+                value={lead.product}
+                options={IGT_PRODUCTS}
+                placeholder="set product"
+                clearable={false}
+                renderOption={(o) => <ProductPill product={o.value as Lead['product']} label={o.label} />}
+                onChange={(v) => v && onUpdate(lead, { product: v as Lead['product'] })}
+              />
+            }
+          />
+        )}
+        <CardInfoRow
+          label="Address"
+          value={<AddressCell value={lead.address} disabled={!canEdit} onChange={(address) => onUpdate(lead, { address })} />}
+        />
+        <CardInfoRow
+          label="Phones"
+          copyValue={lead.phones[0]}
+          value={<MultiValueCell kind="phone" values={lead.phones} disabled={!canEdit} onChange={(phones) => onUpdate(lead, { phones })} />}
+        />
+        <CardInfoRow
+          label="Emails"
+          copyValue={lead.emails[0]}
+          value={<MultiValueCell kind="email" values={lead.emails} disabled={!canEdit} onChange={(emails) => onUpdate(lead, { emails })} />}
+        />
+      </CardSection>
+
+      {!lead.validated && (
+        <p className="my-1 flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1.5 text-[11px] text-muted-foreground">
+          <Lock size={11} /> Tracking unlocks once BD, your VP or the LCP validates this lead.
+        </p>
+      )}
+
+      <div className={lead.validated ? '' : 'opacity-45 pointer-events-none select-none'}>
+        <CardSection label="Sales" icon={PhoneCall}>
+          <CardInfoRow
+            label="Status"
+            value={
+              <PillSelectCell
+                value={lead.status}
+                options={LEAD_STATUSES}
+                placeholder="set status"
+                clearable={false}
+                disabled={!canTrack}
+                onChange={(v) => v && onUpdate(lead, { status: v as Lead['status'] })}
+              />
+            }
+          />
+          <CardInfoRow label="First contact" value={lead.firstContactAt ? <DateCell value={lead.firstContactAt} /> : null} />
+          <CardInfoRow
+            label="Cold call"
+            value={<ToggleCell label="Cold call" oneWay value={lead.coldCall} disabled={!canTrack} onChange={(v) => onUpdate(lead, { coldCall: v })} />}
+          />
+          <CardInfoRow
+            label="Cold email"
+            value={<ToggleCell label="Cold email" value={lead.coldEmail} disabled={!canTrack} onChange={(v) => onUpdate(lead, { coldEmail: v })} />}
+          />
+          <CardInfoRow
+            label="Contacted via LinkedIn"
+            value={<ToggleCell label="LinkedIn" value={lead.linkedin} disabled={!canTrack} onChange={(v) => onUpdate(lead, { linkedin: v })} />}
+          />
+        </CardSection>
+
+        <CardSection label="Meetings" icon={CalendarDays}>
+          <CardInfoRow
+            label="Dates"
+            value={<MeetingDatesCell dates={lead.meetingDates} disabled={!canTrack} onChange={(meetingDates) => onUpdate(lead, { meetingDates })} />}
+          />
+          <CardInfoRow label="Number of meetings" value={lead.meetingsCount || null} />
+          <CardBlockRow
+            label="Output"
+            value={
+              canTrack ? (
+                <EditableTextCell
+                  id={lead.id}
+                  field="meetingsOutput"
+                  value={lead.meetingsOutput}
+                  isPending={false}
+                  multiline
+                  placeholder="Add output…"
+                  onUpdate={(_i, _f, v) => onUpdate(lead, { meetingsOutput: v })}
+                />
+              ) : (
+                lead.meetingsOutput
+              )
+            }
+          />
+        </CardSection>
+
+        <CardSection label="Notes & closing" icon={Target}>
+          <CardInfoRow
+            label="Important note"
+            value={
+              <PillSelectCell
+                value={lead.importantNote}
+                options={IMPORTANT_NOTES}
+                placeholder="set note"
+                disabled={!canTrack}
+                onChange={(v) => onUpdate(lead, { importantNote: v as Lead['importantNote'] })}
+              />
+            }
+          />
+          <CardBlockRow
+            label="Notes"
+            value={
+              canTrack ? (
+                <EditableTextCell
+                  id={lead.id}
+                  field="notes"
+                  value={lead.notes}
+                  isPending={false}
+                  multiline
+                  placeholder="Add note…"
+                  onUpdate={(_i, _f, v) => onUpdate(lead, { notes: v })}
+                />
+              ) : (
+                lead.notes
+              )
+            }
+          />
+          <CardInfoRow
+            label="Closing status"
+            value={
+              <PillSelectCell
+                value={lead.closingStatus}
+                options={CLOSING_STATUSES}
+                placeholder="set closing"
+                disabled={!canTrack}
+                onChange={(v) => {
+                  if (v === 'CLOSED_WON' && !lead.openings) onCloseWon(lead);
+                  else onUpdate(lead, { closingStatus: v as Lead['closingStatus'] });
+                }}
+              />
+            }
+          />
+          <CardInfoRow label="Closing date" value={lead.closingDate ? <DateCell value={lead.closingDate} /> : null} />
+          <CardInfoRow
+            label="Number of openings"
+            value={
+              <OpeningsCell
+                value={lead.openings}
+                disabled={!canTrack}
+                required={lead.closingStatus === 'CLOSED_WON'}
+                onChange={(openings) => onUpdate(lead, { openings })}
+              />
+            }
+          />
+        </CardSection>
+      </div>
+    </MobileCard>
+  );
+}

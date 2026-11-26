@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import axios, { type AxiosResponse } from 'axios';
 
 import {
   setTokenGetter,
@@ -22,6 +22,9 @@ import { useQueryClient } from '@tanstack/react-query';
 
 // Constants
 const TOKEN_KEY = 'eps_access_token';
+
+// The one session-restore request of this page load (see tryRestoreSession).
+let restoreRequest: Promise<AxiosResponse<{ accessToken: string }>> | null = null;
 
 
 // Context shape
@@ -120,12 +123,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     async function tryRestoreSession(): Promise<void> {
       try {
-        // Raw axios call — bypasses the apiClient interceptor to avoid a loop
-        const { data } = await axios.post<{ accessToken: string }>(
+        // Raw axios call — bypasses the apiClient interceptor to avoid a loop.
+        // Shared: StrictMode runs this effect twice in dev, and two refreshes
+        // with one cookie lose the race to rotation — the second is refused
+        // and the session drops on every reload.
+        restoreRequest ??= axios.post<{ accessToken: string }>(
           `${import.meta.env.VITE_API_BASE_URL as string}/auth/refresh`,
           {},
           { withCredentials: true },
         );
+        const { data } = await restoreRequest;
 
         const newToken = data.accessToken;
         const storedUser = localStorage.getItem(`${TOKEN_KEY}_user`);

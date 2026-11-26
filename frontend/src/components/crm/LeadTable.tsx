@@ -1,0 +1,579 @@
+// LeadTable: the desktop CRM grid (spec §7.1, §12).
+// - Member Name and Customer Name are frozen on the left
+// - Columns sit under the sheet's header bands
+// - Identity cells edit whenever the viewer owns the lead; tracking cells
+//   only once it is validated, and show dimmed with a lock until then
+
+import { useMemo } from 'react';
+import {
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+  type ColumnDef,
+} from '@tanstack/react-table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Skeleton } from '@/components/ui/skeleton';
+import { BAND_CLASS, bandStyle, TABLE_CONTAINER_CLASS, type BandTone } from '@/components/ui/data-table';
+import { EditableTextCell } from './cells/EditableTextCell';
+import { TruncatedText } from './cells/TruncatedText';
+import {
+  AddressCell,
+  AutoDateCell,
+  CountCell,
+  Locked,
+  MeetingDatesCell,
+  MultiValueCell,
+  OpeningsCell,
+  PillSelectCell,
+  ProductPill,
+  ToggleCell,
+  ValidationCell,
+} from './cells/LeadCells';
+import {
+  CLOSING_STATUSES,
+  IGT_PRODUCTS,
+  IMPORTANT_NOTES,
+  LEAD_FIELDS,
+  LEAD_STATUSES,
+} from '@/lib/leadOptions';
+import type { Lead, UpdateLeadPayload } from '@/types/lead';
+
+export interface LeadTableHandlers {
+  onUpdate: (lead: Lead, payload: UpdateLeadPayload) => void;
+  // Renames go through the similar-name check first (spec §7.5).
+  onRename: (lead: Lead, name: string) => void;
+  onValidate: (lead: Lead, validated: boolean) => void;
+  onCommentClick: (lead: Lead) => void;
+  // Closed won needs the number of openings before it can be saved (spec §7.2).
+  onCloseWon: (lead: Lead) => void;
+}
+
+interface LeadTableProps extends LeadTableHandlers {
+  leads: Lead[];
+  isLoading: boolean;
+  /** The IGT CRM's extra column (spec §7.1, 5b). */
+  showProduct: boolean;
+  emptyMessage?: string;
+}
+
+// ─── Bands ─────────────────────────────────────────────────────────────────
+
+interface ColumnGroup {
+  label: string;
+  tone: BandTone;
+  columnIds: string[];
+  sticky?: boolean;
+}
+
+// The sheet's groups, in the sheet's order (spec §12).
+const COLUMN_GROUPS: ColumnGroup[] = [
+  { label: 'Member Data', tone: 1, columnIds: ['member'], sticky: true },
+  { label: 'Customer', tone: 2, columnIds: ['customerName'], sticky: true },
+  { label: 'Sales', tone: 3, columnIds: ['validated', 'status'] },
+  { label: 'Customer Data', tone: 1, columnIds: ['field', 'product', 'address', 'phones', 'emails'] },
+  { label: 'First Contact', tone: 2, columnIds: ['firstContactAt'] },
+  { label: 'Virtual Sales', tone: 4, columnIds: ['coldCall', 'coldEmail', 'linkedin'] },
+  { label: 'Meetings', tone: 3, columnIds: ['meetingDates', 'meetingsOutput', 'meetingsCount'] },
+  { label: 'Notes', tone: 5, columnIds: ['importantNote', 'notes'] },
+  { label: 'Closing', tone: 2, columnIds: ['closingDate', 'closingStatus', 'openings'] },
+  { label: 'Comments', tone: 4, columnIds: ['comments'] },
+];
+
+const MEMBER_WIDTH = 150;
+const CUSTOMER_WIDTH = 200;
+const STICKY_OFFSET: Record<string, number> = { member: 0, customerName: MEMBER_WIDTH };
+
+const col = createColumnHelper<Lead>();
+
+// A tracking cell: live once validated and owned, locked before validation.
+function tracking(lead: Lead, node: (editable: boolean) => React.ReactNode) {
+  if (!lead.validated) return <Locked>{node(false)}</Locked>;
+  return node(lead.permissions.canEdit);
+}
+
+function buildColumns(h: LeadTableHandlers, showProduct: boolean): ColumnDef<Lead, any>[] {
+  const { onUpdate, onRename, onValidate, onCommentClick, onCloseWon } = h;
+
+  return [
+    // ── Frozen ──
+    col.display({
+      id: 'member',
+      header: 'Member Name',
+      cell: ({ row }) => (
+        <span className="text-xs font-medium whitespace-nowrap truncate max-w-34 block" title={row.original.owner.fullName}>
+          {row.original.owner.fullName}
+        </span>
+      ),
+      meta: { sticky: 'left', minWidth: MEMBER_WIDTH },
+    }),
+    col.accessor('customerName', {
+      id: 'customerName',
+      header: 'Customer Name',
+      cell: ({ row }) => {
+        const lead = row.original;
+        return lead.permissions.canEdit ? (
+          <EditableTextCell
+            id={lead.id}
+            field="customerName"
+            value={lead.customerName}
+            isPending={false}
+            truncate
+            onUpdate={(_id, _f, v) => { if (v && v !== lead.customerName) onRename(lead, v); }}
+          />
+        ) : (
+          <TruncatedText value={lead.customerName} className="text-sm font-semibold truncate max-w-44 block" />
+        );
+      },
+      meta: { sticky: 'left', minWidth: CUSTOMER_WIDTH },
+    }),
+
+    // ── Sales ──
+    col.display({
+      id: 'validated',
+      header: 'Suspect validation',
+      cell: ({ row }) => {
+        const lead = row.original;
+        return (
+          <ValidationCell
+            validated={lead.validated}
+            validatedBy={lead.validatedBy}
+            validatedAt={lead.validatedAt}
+            canValidate={lead.permissions.canValidate}
+            onChange={(v) => onValidate(lead, v)}
+          />
+        );
+      },
+      meta: { minWidth: 140 },
+    }),
+    col.display({
+      id: 'status',
+      header: 'Status',
+      cell: ({ row }) =>
+        tracking(row.original, (editable) => (
+          <PillSelectCell
+            value={row.original.status}
+            options={LEAD_STATUSES}
+            placeholder="set status"
+            clearable={false}
+            disabled={!editable}
+            onChange={(v) => v && onUpdate(row.original, { status: v as Lead['status'] })}
+          />
+        )),
+      meta: { minWidth: 150 },
+    }),
+
+    // ── Customer Data (identity) ──
+    col.display({
+      id: 'field',
+      header: 'Field',
+      cell: ({ row }) => (
+        <PillSelectCell
+          value={row.original.field}
+          options={LEAD_FIELDS}
+          placeholder="set field"
+          plain
+          clearable={false}
+          disabled={!row.original.permissions.canEdit}
+          onChange={(v) => v && onUpdate(row.original, { field: v as Lead['field'] })}
+        />
+      ),
+      meta: { minWidth: 150 },
+    }),
+    ...(showProduct
+      ? [
+          col.display({
+            id: 'product',
+            header: 'Product',
+            cell: ({ row }) => (
+              <PillSelectCell
+                value={row.original.product}
+                options={IGT_PRODUCTS}
+                placeholder="set product"
+                clearable={false}
+                renderOption={(o) => <ProductPill product={o.value as Lead['product']} label={o.label} />}
+                disabled={!row.original.permissions.canEdit}
+                onChange={(v) => v && onUpdate(row.original, { product: v as Lead['product'] })}
+              />
+            ),
+            meta: { minWidth: 110 },
+          }),
+        ]
+      : []),
+    col.display({
+      id: 'address',
+      header: 'Address',
+      cell: ({ row }) => (
+        <AddressCell
+          value={row.original.address}
+          disabled={!row.original.permissions.canEdit}
+          onChange={(v) => onUpdate(row.original, { address: v })}
+        />
+      ),
+      meta: { minWidth: 150 },
+    }),
+    col.display({
+      id: 'phones',
+      header: 'Phone Number(s)',
+      cell: ({ row }) => (
+        <MultiValueCell
+          kind="phone"
+          values={row.original.phones}
+          disabled={!row.original.permissions.canEdit}
+          onChange={(phones) => onUpdate(row.original, { phones })}
+        />
+      ),
+      meta: { minWidth: 160 },
+    }),
+    col.display({
+      id: 'emails',
+      header: 'Email(s)',
+      cell: ({ row }) => (
+        <MultiValueCell
+          kind="email"
+          values={row.original.emails}
+          disabled={!row.original.permissions.canEdit}
+          onChange={(emails) => onUpdate(row.original, { emails })}
+        />
+      ),
+      meta: { minWidth: 190 },
+    }),
+
+    // ── First contact (auto) ──
+    col.display({
+      id: 'firstContactAt',
+      header: 'First Contact Date',
+      cell: ({ row }) => <AutoDateCell value={row.original.firstContactAt} />,
+      meta: { minWidth: 140 },
+    }),
+
+    // ── Virtual Sales ──
+    col.display({
+      id: 'coldCall',
+      header: 'Cold Call',
+      cell: ({ row }) =>
+        tracking(row.original, (editable) => (
+          <ToggleCell
+            label="Cold call"
+            oneWay
+            value={row.original.coldCall}
+            disabled={!editable}
+            onChange={(v) => onUpdate(row.original, { coldCall: v })}
+          />
+        )),
+      meta: { minWidth: 90 },
+    }),
+    col.display({
+      id: 'coldEmail',
+      header: 'Cold Email',
+      cell: ({ row }) =>
+        tracking(row.original, (editable) => (
+          <ToggleCell
+            label="Cold email"
+            value={row.original.coldEmail}
+            disabled={!editable}
+            onChange={(v) => onUpdate(row.original, { coldEmail: v })}
+          />
+        )),
+      meta: { minWidth: 95 },
+    }),
+    col.display({
+      id: 'linkedin',
+      header: 'Contacted via LinkedIn',
+      cell: ({ row }) =>
+        tracking(row.original, (editable) => (
+          <ToggleCell
+            label="Contacted via LinkedIn"
+            value={row.original.linkedin}
+            disabled={!editable}
+            onChange={(v) => onUpdate(row.original, { linkedin: v })}
+          />
+        )),
+      meta: { minWidth: 175 },
+    }),
+
+    // ── Meetings ──
+    col.display({
+      id: 'meetingDates',
+      header: 'Meeting Dates',
+      cell: ({ row }) =>
+        tracking(row.original, (editable) => (
+          <MeetingDatesCell
+            dates={row.original.meetingDates}
+            disabled={!editable}
+            onChange={(meetingDates) => onUpdate(row.original, { meetingDates })}
+          />
+        )),
+      meta: { minWidth: 150 },
+    }),
+    col.display({
+      id: 'meetingsOutput',
+      header: 'Meetings Output',
+      cell: ({ row }) =>
+        tracking(row.original, (editable) =>
+          editable ? (
+            <div className="w-full max-w-50 mx-auto">
+              <EditableTextCell
+                id={row.original.id}
+                field="meetingsOutput"
+                value={row.original.meetingsOutput}
+                isPending={false}
+                multiline
+                truncate
+                placeholder="Add output…"
+                onUpdate={(_id, _f, v) => onUpdate(row.original, { meetingsOutput: v })}
+              />
+            </div>
+          ) : (
+            <TruncatedText value={row.original.meetingsOutput} />
+          ),
+        ),
+      meta: { minWidth: 200 },
+    }),
+    col.display({
+      id: 'meetingsCount',
+      header: 'Nb of Meetings',
+      cell: ({ row }) => <CountCell value={row.original.meetingsCount} />,
+      meta: { minWidth: 120 },
+    }),
+
+    // ── Notes ──
+    col.display({
+      id: 'importantNote',
+      header: 'Important Note',
+      cell: ({ row }) =>
+        tracking(row.original, (editable) => (
+          <PillSelectCell
+            value={row.original.importantNote}
+            options={IMPORTANT_NOTES}
+            placeholder="set note"
+            disabled={!editable}
+            onChange={(v) => onUpdate(row.original, { importantNote: v as Lead['importantNote'] })}
+          />
+        )),
+      meta: { minWidth: 210 },
+    }),
+    col.display({
+      id: 'notes',
+      header: 'Notes',
+      cell: ({ row }) =>
+        tracking(row.original, (editable) =>
+          editable ? (
+            <div className="w-full max-w-50 mx-auto">
+              <EditableTextCell
+                id={row.original.id}
+                field="notes"
+                value={row.original.notes}
+                isPending={false}
+                multiline
+                truncate
+                placeholder="Add note…"
+                onUpdate={(_id, _f, v) => onUpdate(row.original, { notes: v })}
+              />
+            </div>
+          ) : (
+            <TruncatedText value={row.original.notes} />
+          ),
+        ),
+      meta: { minWidth: 200 },
+    }),
+
+    // ── Closing ──
+    col.display({
+      id: 'closingDate',
+      header: 'Closing Date',
+      cell: ({ row }) => <AutoDateCell value={row.original.closingDate} />,
+      meta: { minWidth: 120 },
+    }),
+    col.display({
+      id: 'closingStatus',
+      header: 'Closing Status',
+      cell: ({ row }) =>
+        tracking(row.original, (editable) => (
+          <PillSelectCell
+            value={row.original.closingStatus}
+            options={CLOSING_STATUSES}
+            placeholder="set closing"
+            disabled={!editable}
+            onChange={(v) => {
+              const lead = row.original;
+              // Closed won can't be saved without its openings: ask first.
+              if (v === 'CLOSED_WON' && !lead.openings) onCloseWon(lead);
+              else onUpdate(lead, { closingStatus: v as Lead['closingStatus'] });
+            }}
+          />
+        )),
+      meta: { minWidth: 240 },
+    }),
+    col.display({
+      id: 'openings',
+      header: 'Nb of Openings',
+      cell: ({ row }) =>
+        tracking(row.original, (editable) => (
+          <OpeningsCell
+            value={row.original.openings}
+            disabled={!editable}
+            required={row.original.closingStatus === 'CLOSED_WON'}
+            onChange={(openings) => onUpdate(row.original, { openings })}
+          />
+        )),
+      meta: { minWidth: 120 },
+    }),
+
+    // ── Comments ──
+    col.display({
+      id: 'comments',
+      header: 'Comments',
+      cell: ({ row }) => {
+        const lead = row.original;
+        return (
+          <button
+            type="button"
+            onClick={() => onCommentClick(lead)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold underline text-foreground hover:text-aiesec-blue transition-colors"
+            aria-label={`View comments for ${lead.customerName}`}
+          >
+            View comments
+            {lead.commentCount > 0 && (
+              <span className="no-underline inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-500 px-1 text-[9px] font-bold text-white">
+                {lead.commentCount > 9 ? '9+' : lead.commentCount}
+              </span>
+            )}
+          </button>
+        );
+      },
+      meta: { minWidth: 130 },
+    }),
+  ];
+}
+
+// ─── Component ─────────────────────────────────────────────────────────────
+
+export function LeadTable({
+  leads,
+  isLoading,
+  showProduct,
+  emptyMessage = 'No leads yet. Add your first one.',
+  onUpdate,
+  onRename,
+  onValidate,
+  onCommentClick,
+  onCloseWon,
+}: LeadTableProps) {
+  const columns = useMemo(
+    () => buildColumns({ onUpdate, onRename, onValidate, onCommentClick, onCloseWon }, showProduct),
+    [onUpdate, onRename, onValidate, onCommentClick, onCloseWon, showProduct],
+  );
+
+  const table = useReactTable({ data: leads, columns, getCoreRowModel: getCoreRowModel() });
+  const ids = table.getAllLeafColumns().map((c) => c.id);
+  const bands = COLUMN_GROUPS.map((g) => ({ ...g, span: g.columnIds.filter((id) => ids.includes(id)).length })).filter(
+    (g) => g.span > 0,
+  );
+
+  return (
+    <Table
+      className="w-max min-w-full table-fixed border-separate border-spacing-0"
+      containerClassName={TABLE_CONTAINER_CLASS}
+    >
+      <TableHeader className="sticky top-0 z-40 bg-card">
+        <TableRow className="border-b-0">
+          {bands.map((g) => {
+            const stickyLeft = g.sticky ? STICKY_OFFSET[g.columnIds[0]!] : undefined;
+            return (
+              <TableHead
+                key={g.label}
+                colSpan={g.span}
+                className={`${BAND_CLASS} border-l border-black/5`}
+                style={{
+                  ...bandStyle(g.tone),
+                  ...(stickyLeft !== undefined ? { position: 'sticky', left: stickyLeft, zIndex: 30 } : {}),
+                }}
+              >
+                {g.label}
+              </TableHead>
+            );
+          })}
+        </TableRow>
+
+        {table.getHeaderGroups().map((headerGroup) => (
+          <TableRow key={headerGroup.id} className="bg-muted">
+            {headerGroup.headers.map((header) => {
+              const meta = header.column.columnDef.meta ?? {};
+              const isSticky = meta.sticky === 'left';
+              return (
+                <TableHead
+                  key={header.id}
+                  style={{
+                    minWidth: meta.minWidth ?? 90,
+                    width: meta.minWidth ?? 90,
+                    ...(isSticky ? { position: 'sticky', left: STICKY_OFFSET[header.id] ?? 0, zIndex: 20 } : {}),
+                  }}
+                  className="whitespace-nowrap text-center align-middle text-[11px] font-semibold uppercase tracking-wide text-muted-foreground border-r border-b border-border last:border-r-0 bg-muted"
+                >
+                  {flexRender(header.column.columnDef.header, header.getContext())}
+                </TableHead>
+              );
+            })}
+          </TableRow>
+        ))}
+      </TableHeader>
+
+      <TableBody>
+        {isLoading &&
+          Array.from({ length: 6 }).map((_, i) => (
+            <TableRow key={`skel-${i}`}>
+              {columns.map((_, ci) => (
+                <TableCell key={ci} className="border-r border-border last:border-r-0 py-2">
+                  <Skeleton className="h-4 w-full rounded" />
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+
+        {!isLoading &&
+          table.getRowModel().rows.map((row) => {
+            const unvalidated = !row.original.validated;
+            return (
+              <TableRow
+                key={row.id}
+                className={`hover:bg-muted/60 transition-colors group ${unvalidated ? 'bg-muted/35' : ''}`}
+              >
+                {row.getVisibleCells().map((cell) => {
+                  const meta = cell.column.columnDef.meta ?? {};
+                  const isSticky = meta.sticky === 'left';
+                  return (
+                    <TableCell
+                      key={cell.id}
+                      style={{
+                        minWidth: meta.minWidth ?? 90,
+                        width: meta.minWidth ?? 90,
+                        ...(isSticky ? { position: 'sticky', left: STICKY_OFFSET[cell.column.id] ?? 0, zIndex: 10 } : {}),
+                      }}
+                      className={`border-r last:border-r-0 py-2 text-center align-middle ${
+                        isSticky
+                          ? 'bg-card group-hover:bg-[color-mix(in_srgb,var(--muted)_60%,var(--card))] transition-colors shadow-[1px_0_0_0_var(--border)]'
+                          : ''
+                      }`}
+                    >
+                      <div className="flex items-center justify-center w-full h-full">
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </div>
+                    </TableCell>
+                  );
+                })}
+              </TableRow>
+            );
+          })}
+
+        {!isLoading && leads.length === 0 && (
+          <TableRow className="hover:bg-transparent border-b-0">
+            <TableCell colSpan={columns.length} className="h-40 text-center text-muted-foreground text-sm">
+              {emptyMessage}
+            </TableCell>
+          </TableRow>
+        )}
+      </TableBody>
+    </Table>
+  );
+}
