@@ -532,3 +532,9 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 - [ ] As yasmine, "Café Delice" + contact@cafedelice.tn → "This lead already exists in Amira Haddad’s CRM (Member, IGV)." and blocked
 - [ ] Same phone with a different name → still a warning with Add anyway
 - [ ] Renaming a lead in the table to the name of another lead that shares its phone → refused with the same message
+
+## Members: My Applicants only
+
+- [ ] As amira (member): sidebar Personal = My CRM, My Applicants, My Dashboard, Approved EPs; no Applicants / Manual Applicants
+- [ ] Typing /applicants or /manual-applicants sends a member home
+- [ ] My Applicants still loads with its filters; tracking and comments on own applicants work

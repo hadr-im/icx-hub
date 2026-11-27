@@ -102,7 +102,7 @@ export class ApplicationUseCase {
     from then on they are on the Approved page.
   */
   async listMine(caller: ApplicationCaller, code: string, o: ApplicationListOptions): Promise<ApplicationPage> {
-    const departmentId = await this.department(caller, code, 'applicants');
+    const departmentId = await this.department(caller, code, 'mine');
     return this.page(departmentId, o, {
       excludeStatuses: APPROVED_STATUSES,
       assignedMemberId: caller.id,
@@ -150,7 +150,8 @@ export class ApplicationUseCase {
 
   /** The Country / LC / Project choices for one of the two pages. */
   async filterOptions(caller: ApplicationCaller, code: string, page: 'applicants' | 'approved') {
-    const departmentId = await this.department(caller, code, page);
+    // My Applicants uses the applicants' choices, so members may read them.
+    const departmentId = await this.department(caller, code, page === 'approved' ? 'approved' : 'mine');
     return page === 'approved'
       ? this.repo.filterOptions({ departmentId, statuses: APPROVED_STATUSES })
       : this.repo.filterOptions({ departmentId, excludeStatuses: APPROVED_STATUSES });
@@ -456,14 +457,23 @@ export class ApplicationUseCase {
     return new Date(value + (edge === 'start' ? 'T00:00:00.000Z' : 'T23:59:59.999Z'));
   }
 
-  private async department(caller: ApplicationCaller, code: string, page: 'applicants' | 'approved'): Promise<string> {
+  /*
+    Which department's page the caller may open. 'mine' is My Applicants
+    (and its filter choices): anyone in the department. Applicants and
+    Manual Applicants are for TLs and VPs; members only have My Applicants,
+    plus Approved EPs read-only.
+  */
+  private async department(caller: ApplicationCaller, code: string, page: 'applicants' | 'approved' | 'mine'): Promise<string> {
     const upper = code.toUpperCase() as DepartmentCode;
     if (!CRM_DEPARTMENTS.includes(upper)) throw new AppError('Only IGV and IGT have applicants', 404);
 
     if (!canSwitchDepartment(caller.role)) {
       const own = caller.departmentId ? await this.auth.findDepartmentCode(caller.departmentId) : null;
       // Members see Approved too, read-only: assigning stays with TLs and VPs.
-      if (own !== upper) throw new AppError(`You can't view ${upper}'s ${page}`, 403);
+      if (own !== upper) throw new AppError(`You can't view ${upper}'s ${page === 'mine' ? 'applicants' : page}`, 403);
+      if (page === 'applicants' && caller.role === UserRole.MEMBER) {
+        throw new AppError('Applicants are for team leaders and VPs; yours are in My Applicants', 403);
+      }
     }
     const id = await this.auth.findDepartmentIdByCode(upper);
     if (!id) throw new AppError('That department does not exist', 404);
@@ -478,6 +488,12 @@ export class ApplicationUseCase {
     const app = await this.repo.findById(id);
     if (!app) throw new AppError('Application not found', 404);
     const approved = (APPROVED_STATUSES as readonly string[]).includes(app.status);
+    // A member opens only their own applicants (My Applicants), and approved EPs.
+    if (!approved && caller.role === UserRole.MEMBER) {
+      await this.department(caller, app.departmentCode, 'mine');
+      if (app.assignedMember?.id !== caller.id) throw new AppError('You can only open the applicants assigned to you', 403);
+      return app;
+    }
     await this.department(caller, app.departmentCode, approved ? 'approved' : 'applicants');
     return app;
   }

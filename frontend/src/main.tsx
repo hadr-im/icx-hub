@@ -139,8 +139,11 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="/bd/dashboard" element={<BdDashboardPage />} />
 
                 {/* EXPA (spec §11). The pages send BD and anyone without IGV/IGT home. */}
-                <Route path="/applicants" element={<ApplicantsPage />} />
-                <Route path="/manual-applicants" element={<ManualApplicantsPage />} />
+                {/* Members have My Applicants instead. */}
+                <Route element={<RoleRoute allowed={['TEAM_LEADER', 'VP', 'LCP', 'ADMIN']} />}>
+                  <Route path="/applicants" element={<ApplicantsPage />} />
+                  <Route path="/manual-applicants" element={<ManualApplicantsPage />} />
+                </Route>
                 {/* Members too, read-only: the page offers them no assigning. */}
                 <Route path="/approved" element={<ApprovedPage />} />
                 <Route element={<RoleRoute allowed={['TEAM_LEADER', 'VP', 'LCP', 'ADMIN']} />}>

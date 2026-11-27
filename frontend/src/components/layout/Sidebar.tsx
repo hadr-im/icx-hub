@@ -369,14 +369,10 @@ export function SidebarBody({ collapsed, onNavClick }: SidebarBodyProps) {
               {personalNav().map((item) => (
                 <NavItem key={item.to} {...item} collapsed={collapsed} onClick={onNavClick} />
               ))}
-              {/* Members see EXPA applicants here; from TL up, under Department. */}
+              {/* Members: their own applicants only (above), and Approved EPs
+                  read-only. Applicants and Manual Applicants are from TL up. */}
               {!isTeam && (
-                <>
-                  <NavItem to="/applicants" icon={Inbox} label="Applicants" collapsed={collapsed} onClick={onNavClick} />
-                  <NavItem to="/manual-applicants" icon={UserRoundPlus} label="Manual Applicants" collapsed={collapsed} onClick={onNavClick} />
-                  {/* Read-only for members. */}
-                  <NavItem to="/approved" icon={BadgeCheck} label="Approved EPs" collapsed={collapsed} onClick={onNavClick} />
-                </>
+                <NavItem to="/approved" icon={BadgeCheck} label="Approved EPs" collapsed={collapsed} onClick={onNavClick} />
               )}
             </>
           )}
