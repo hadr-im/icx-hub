@@ -14,7 +14,6 @@ import {
   Users2,
   LogOut,
   LayoutDashboard,
-  Building2,
   ShieldCheck,
   UserCheck,
   UserCog,
