@@ -187,14 +187,13 @@ export function ValidationCell({ validated, validatedBy, validatedAt, canValidat
       />
     );
   }
+  // Suspect validation, as the sheet has it: True or False.
   return validated ? (
     <span title={who}>
-      <SoftBadge tone="green">
-        <Check size={11} strokeWidth={3} /> Validated
-      </SoftBadge>
+      <SoftBadge tone="green">True</SoftBadge>
     </span>
   ) : (
-    <SoftBadge tone="amber">Waiting</SoftBadge>
+    <SoftBadge tone="amber">False</SoftBadge>
   );
 }
 

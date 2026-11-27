@@ -538,3 +538,9 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 - [ ] As amira (member): sidebar Personal = My CRM, My Applicants, My Dashboard, Approved EPs; no Applicants / Manual Applicants
 - [ ] Typing /applicants or /manual-applicants sends a member home
 - [ ] My Applicants still loads with its filters; tracking and comments on own applicants work
+
+## Validation display, Waiting card, BD department dropdown
+
+- [ ] Suspect validation shows True (green) / False (amber) for people who cannot tick it; validators still get the checkbox
+- [ ] Team CRM (VP/LCP) and BD review: "WAITING FOR VALIDATION 5/12" with an amber bar; clicking filters to the waiting ones and back
+- [ ] BD Dashboard: department is a dropdown (Both / IGV / IGT)

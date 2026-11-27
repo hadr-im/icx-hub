@@ -27,13 +27,21 @@ export function useDepartmentLeads(code: string, filters: LeadFilters, page: num
 }
 
 // One number for the header: how many leads wait — the department's, or one member's.
+/*
+  Leads waiting for validation, and how many need validation at all (waiting
+  + validated; a VP's own leads are in neither), for the Waiting card's bar.
+*/
 export function useWaitingCount(code: string | null, ownerId?: string | null) {
   return useQuery({
     queryKey: ['leads', 'department', code, 'waiting', ownerId ?? 'all'],
-    queryFn: () =>
-      leadService
-        .listDepartment(code!, { validated: 'false', ...(ownerId ? { ownerId } : {}) }, 1)
-        .then((p) => p.total),
+    queryFn: async () => {
+      const owner = ownerId ? { ownerId } : {};
+      const [waiting, validated] = await Promise.all([
+        leadService.listDepartment(code!, { validated: 'false', ...owner }, 1).then((p) => p.total),
+        leadService.listDepartment(code!, { validated: 'true', ...owner }, 1).then((p) => p.total),
+      ]);
+      return { waiting, total: waiting + validated };
+    },
     enabled: !!code,
   });
 }

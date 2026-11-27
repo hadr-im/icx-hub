@@ -9,7 +9,7 @@
 
 import { useCallback, useState } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { ShieldCheck, UserRoundCog, Users } from 'lucide-react';
+import { UserRoundCog, Users } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { LeadFilters } from '@/components/crm/LeadFilters';
@@ -61,23 +61,41 @@ function usePagedFilters() {
   return { filters, page, setPage, changeFilters };
 }
 
-function WaitingCard({ count, active, onToggle }: { count: number; active: boolean; onToggle: () => void }) {
+/*
+  "Waiting for validation 5/12" with a bar, like "Leads contacted". A button:
+  it filters the list to the waiting ones and back.
+*/
+function WaitingCard({
+  count,
+  total,
+  active,
+  onToggle,
+}: {
+  count: number;
+  total: number;
+  active: boolean;
+  onToggle: () => void;
+}) {
+  const pct = total > 0 ? (count / total) * 100 : 0;
   return (
     <button
       type="button"
       onClick={onToggle}
       className={cn(
-        'flex items-center gap-2.5 rounded-lg border bg-card px-3.5 py-2 text-left transition-colors hover:bg-muted/60',
+        'flex min-w-52 flex-col gap-1.5 rounded-lg border bg-card px-3.5 py-2 text-left transition-colors hover:bg-muted/60',
         active && 'border-amber-500/50 bg-amber-500/5',
       )}
       title={active ? 'Show every lead' : 'Show only leads waiting for validation'}
     >
-      <ShieldCheck size={18} className={count ? 'text-amber-600' : 'text-emerald-600'} />
-      <span className="flex flex-col">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-          Waiting for validation
+      <span className="flex items-baseline justify-between gap-3">
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Waiting for validation</span>
+        <span className="text-xs font-bold tabular-nums">
+          {count}
+          <span className="font-medium text-muted-foreground">/{total}</span>
         </span>
-        <span className="text-sm font-bold tabular-nums">{count}</span>
+      </span>
+      <span className="block h-1.5 w-full overflow-hidden rounded-full bg-muted">
+        <span className="block h-full rounded-full bg-amber-500 transition-all duration-300" style={{ width: `${pct}%` }} />
       </span>
     </button>
   );
@@ -140,7 +158,7 @@ function TeamCrm({ code }: { code: DepartmentCode }) {
           ready ? (
             <div className="flex items-center gap-2">
               {validates && selected?.position !== 'VP' && waiting !== undefined && (
-                <WaitingCard count={waiting} active={showingWaiting} onToggle={toggleWaiting} />
+                <WaitingCard count={waiting.waiting} total={waiting.total} active={showingWaiting} onToggle={toggleWaiting} />
               )}
               {data && <ContactedBadge contacted={data.contacted} total={data.total} />}
             </div>
@@ -235,7 +253,11 @@ function ReviewCrm({ code }: { code: DepartmentCode }) {
       <PageHeader
         title={`${brand.label} CRM`}
         subtitle={brand.fullName}
-        actions={waiting !== undefined ? <WaitingCard count={waiting} active={showingWaiting} onToggle={toggleWaiting} /> : null}
+        actions={
+          waiting !== undefined ? (
+            <WaitingCard count={waiting.waiting} total={waiting.total} active={showingWaiting} onToggle={toggleWaiting} />
+          ) : null
+        }
       />
 
       <div className="shrink-0 px-4 md:px-6 py-3 bg-background border-b border-border/60">

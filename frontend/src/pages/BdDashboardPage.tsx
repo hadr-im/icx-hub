@@ -4,6 +4,7 @@
 // For BD, the LCP and the Admin.
 
 import { useState } from 'react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Navigate } from 'react-router-dom';
 import { AlertCircle, Building2, CheckCheck, Hourglass, PenLine, UserCheck } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -51,23 +52,16 @@ function BdDashboard() {
         subtitle="Leads awaiting validation, and how the validated ones move"
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1" role="tablist" aria-label="Department">
-              {(['all', 'igv', 'igt'] as Scope[]).map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  role="tab"
-                  aria-selected={scope === k}
-                  onClick={() => setScope(k)}
-                  className={cn(
-                    'rounded-md px-3 py-1 text-xs font-medium transition-colors',
-                    scope === k ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  {k === 'all' ? 'Both' : k.toUpperCase()}
-                </button>
-              ))}
-            </div>
+            <Select value={scope} onValueChange={(v) => setScope(v as Scope)}>
+              <SelectTrigger className="h-9 w-36 rounded-lg border border-border bg-card text-xs font-medium" aria-label="Department">
+                <SelectValue>{(v) => (v === 'all' ? 'Both' : String(v).toUpperCase())}</SelectValue>
+              </SelectTrigger>
+              <SelectContent className="text-xs">
+                <SelectItem value="all" label="Both">Both</SelectItem>
+                <SelectItem value="igv" label="IGV">IGV</SelectItem>
+                <SelectItem value="igt" label="IGT">IGT</SelectItem>
+              </SelectContent>
+            </Select>
             <DateRangePresetFilter
               value={period}
               onChange={setPeriod}
