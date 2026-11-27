@@ -1,5 +1,5 @@
 // MemberPicker — choose whose CRM (and, later, whose dashboard) to look at.
-// The outgoing app's picker, with each person's position beside their name
+// The outgoing app's picker: names, with leavers flagged
 // and leavers marked, since their leads are the ones waiting to be handed on.
 
 import { useState } from 'react';
@@ -74,11 +74,8 @@ export function MemberPicker({
           <SelectItem key={m.id} value={m.id} label={m.fullName}>
             <span className="flex w-full items-center justify-between gap-3">
               <span className={cn(m.left && 'text-muted-foreground')}>{m.fullName}</span>
-              {m.left ? (
-                <SoftBadge tone="amber" className="text-[10px] px-1.5">Left</SoftBadge>
-              ) : (
-                <span className="text-[11px] text-muted-foreground">{m.position}</span>
-              )}
+              {/* Names only; a leaver is still flagged, it's who to reassign. */}
+              {m.left && <SoftBadge tone="amber" className="text-[10px] px-1.5">Left</SoftBadge>}
             </span>
           </SelectItem>
         ))}

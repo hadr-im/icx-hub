@@ -557,3 +557,7 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 
 - [ ] As firas (LCP) or your Admin: Team CRM → Karim (left) → tick column and "Reassign" (no icon) appear and work
 - [ ] LCP/Admin sidebar Departments: "Business Development" has no icon (name still lines up with IGV/IGT); collapsed shows "BD"
+
+## Member pickers: names only
+
+- [ ] Team Dashboard and Team CRM member dropdowns show names only (no VP / TL / Member); a leaver still shows the "Left" badge
