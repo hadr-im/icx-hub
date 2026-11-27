@@ -552,3 +552,8 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 - [ ] Phone width: each card has a "Select" tick box in its footer
 - [ ] Team CRM of an active member: no tick column, no Reassign button
 - [ ] BD review: card reads "LEADS VALIDATED 8/12" with a blue bar; clicking still shows the waiting ones
+
+## Reassign for LCP/Admin; small tweaks
+
+- [ ] As firas (LCP) or your Admin: Team CRM → Karim (left) → tick column and "Reassign" (no icon) appear and work
+- [ ] LCP/Admin sidebar Departments: "Business Development" has no icon (name still lines up with IGV/IGT); collapsed shows "BD"

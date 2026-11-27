@@ -183,9 +183,12 @@ function DepartmentItem({
     >
       {brand?.logo ? (
         <img src={brand.logo} alt="" className="h-[18px] w-[18px] shrink-0 object-contain" />
+      ) : collapsed ? (
+        // BD has no artwork and no icon: collapsed, its code stands in.
+        <span className="text-[11px] font-bold" style={{ color: brand?.color }}>{code}</span>
       ) : (
-        // BD has no product artwork.
-        <Building2 size={18} className="shrink-0" style={{ color: brand?.color }} />
+        // Keeps its name aligned with the others'.
+        <span className="w-[18px] shrink-0" aria-hidden />
       )}
       {!collapsed && <span className="truncate">{label}</span>}
     </button>

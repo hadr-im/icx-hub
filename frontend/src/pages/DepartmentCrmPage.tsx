@@ -9,7 +9,7 @@
 
 import { useCallback, useState } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { UserRoundCog, Users } from 'lucide-react';
+import { Users } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { LeadFilters } from '@/components/crm/LeadFilters';
@@ -151,10 +151,11 @@ function TeamCrm({ code }: { code: DepartmentCode }) {
   const toggleWaiting = useToggleWaiting(showingWaiting);
 
   // A leaver's leads are handed on from here, all at once or one by one.
+  // TLs and VP of this department, the LCP and the Admin (any department).
   const canReassign =
     !!selected?.left &&
-    (user?.role === 'TEAM_LEADER' || user?.role === 'VP') &&
-    codeFromDepartmentId(user.departmentId) === code;
+    (canSwitchDepartment(user?.role) ||
+      ((user?.role === 'TEAM_LEADER' || user?.role === 'VP') && codeFromDepartmentId(user.departmentId) === code));
   const [reassigning, setReassigning] = useState(false);
   const { mutate: reassignMany, isPending: isReassigning } = useReassignLeads();
   // Ticked leads (a leaver's CRM only), cleared on a new member, filter or page.
@@ -214,7 +215,7 @@ function TeamCrm({ code }: { code: DepartmentCode }) {
               actions={
                 canReassign ? (
                   <Button onClick={() => setReassigning(true)} disabled={picked.length === 0} className="h-8 gap-1.5 text-xs">
-                    <UserRoundCog size={14} /> Reassign{picked.length ? ` (${picked.length})` : ''}
+                    Reassign{picked.length ? ` (${picked.length})` : ''}
                   </Button>
                 ) : undefined
               }

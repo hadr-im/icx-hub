@@ -74,12 +74,13 @@ export const LeadAccessPolicy = {
   },
 
   /*
-    Only a lead whose owner has left, and only by that department's TL or VP
-    (spec §7.6). A lead with an active owner stays theirs: reassignment is
-    for continuity, not for moving work around.
+    Only a lead whose owner has left (spec §7.6), by that department's TL or
+    VP, or by the LCP or Admin (any department). A lead with an active owner
+    stays theirs: reassignment is for continuity, not for moving work around.
   */
   canReassign(v: LeadViewer, lead: LeadRecord): boolean {
     if (!lead.owner.isDisabled) return false;
+    if (v.role === UserRole.LCP || v.role === UserRole.ADMIN) return true;
     return sameDepartment(v, lead) && (v.role === UserRole.TEAM_LEADER || v.role === UserRole.VP);
   },
 
