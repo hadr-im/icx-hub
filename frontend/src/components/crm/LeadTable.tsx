@@ -5,6 +5,8 @@
 //   only once it is validated, and show dimmed with a lock until then
 
 import { CommentCorner, CommentsLink } from '@/components/comments/CommentMarks';
+import { Checkbox } from '@/components/ui/checkbox';
+import type { LeadSelection } from './leadSelection';
 import { useMemo } from 'react';
 import { Trash2, UserRoundCog } from 'lucide-react';
 import { SoftBadge } from '@/components/ui/soft-badge';
@@ -71,6 +73,8 @@ interface LeadTableProps extends LeadTableHandlers {
   */
   showOwner?: boolean;
   emptyMessage?: string;
+  // A leaver's Team CRM: a tick box per lead, for bulk reassigning.
+  selection?: LeadSelection;
 }
 
 // ─── Bands ─────────────────────────────────────────────────────────────────
@@ -84,6 +88,7 @@ interface ColumnGroup {
 
 // The sheet's groups, in the sheet's order (spec §12).
 const COLUMN_GROUPS: ColumnGroup[] = [
+  { label: '', tone: 2, columnIds: ['select'], sticky: true },
   { label: 'Member Data', tone: 1, columnIds: ['member'], sticky: true },
   { label: 'Customer', tone: 2, columnIds: ['customerName'], sticky: true },
   { label: 'Sales', tone: 3, columnIds: ['validated', 'status'] },
@@ -98,8 +103,54 @@ const COLUMN_GROUPS: ColumnGroup[] = [
 
 const MEMBER_WIDTH = 150;
 const CUSTOMER_WIDTH = 200;
-const stickyOffsets = (showOwner: boolean): Record<string, number> =>
-  showOwner ? { member: 0, customerName: MEMBER_WIDTH } : { customerName: 0 };
+const SELECT_WIDTH = 48;
+const stickyOffsets = (showOwner: boolean, selectable: boolean): Record<string, number> => {
+  const start = selectable ? SELECT_WIDTH : 0;
+  return {
+    ...(selectable ? { select: 0 } : {}),
+    ...(showOwner ? { member: start, customerName: start + MEMBER_WIDTH } : { customerName: start }),
+  };
+};
+
+/*
+  The tick column. Reads the selection from the table's meta rather than
+  from the columns, so ticking doesn't rebuild every column.
+*/
+function selectColumn(): ColumnDef<Lead, any> {
+  return col.display({
+    id: 'select',
+    header: ({ table }) => {
+      const sel = (table.options.meta as { selection?: LeadSelection } | undefined)?.selection;
+      const ids = table.getRowModel().rows.map((r) => r.original.id);
+      const all = ids.length > 0 && ids.every((id) => sel?.selectedIds.includes(id));
+      return (
+        <div className="flex justify-center">
+          <Checkbox
+            checked={all}
+            onCheckedChange={(c) =>
+              sel?.setSelectedIds((prev) => (c ? [...new Set([...prev, ...ids])] : prev.filter((id) => !ids.includes(id))))
+            }
+            aria-label="Select every lead on this page"
+          />
+        </div>
+      );
+    },
+    cell: ({ row, table }) => {
+      const sel = (table.options.meta as { selection?: LeadSelection } | undefined)?.selection;
+      const id = row.original.id;
+      return (
+        <div className="flex justify-center">
+          <Checkbox
+            checked={!!sel?.selectedIds.includes(id)}
+            onCheckedChange={(c) => sel?.setSelectedIds((prev) => (c ? [...prev, id] : prev.filter((x) => x !== id)))}
+            aria-label={`Select ${row.original.customerName}`}
+          />
+        </div>
+      );
+    },
+    meta: { sticky: 'left', minWidth: SELECT_WIDTH },
+  });
+}
 
 const col = createColumnHelper<Lead>();
 
@@ -517,6 +568,7 @@ export function LeadTable({
   showOwner = false,
   showValidation = true,
   emptyMessage = 'No leads yet. Add your first one.',
+  selection,
   onUpdate,
   onRename,
   onValidate,
@@ -526,19 +578,22 @@ export function LeadTable({
   onDelete,
   onCheckContacts,
 }: LeadTableProps) {
+  const selectable = !!selection;
   const columns = useMemo(
-    () =>
-      buildColumns(
+    () => [
+      ...(selectable ? [selectColumn()] : []),
+      ...buildColumns(
         { onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete, onCheckContacts },
         showProduct,
         showOwner,
         showValidation,
       ),
-    [onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete, onCheckContacts, showProduct, showOwner, showValidation],
+    ],
+    [onUpdate, onRename, onValidate, onCommentClick, onCloseWon, onReassign, onDelete, onCheckContacts, showProduct, showOwner, showValidation, selectable],
   );
-  const STICKY_OFFSET = stickyOffsets(showOwner);
+  const STICKY_OFFSET = stickyOffsets(showOwner, selectable);
 
-  const table = useReactTable({ data: leads, columns, getCoreRowModel: getCoreRowModel() });
+  const table = useReactTable({ data: leads, columns, getCoreRowModel: getCoreRowModel(), meta: { selection } });
   const ids = table.getAllLeafColumns().map((c) => c.id);
   const bands = COLUMN_GROUPS.map((g) => ({ ...g, span: g.columnIds.filter((id) => ids.includes(id)).length })).filter(
     (g) => g.span > 0,
@@ -555,7 +610,7 @@ export function LeadTable({
             const stickyLeft = g.sticky ? STICKY_OFFSET[g.columnIds[0]!] : undefined;
             return (
               <TableHead
-                key={g.label}
+                key={g.columnIds[0]}
                 colSpan={g.span}
                 className={`${BAND_CLASS} border-l border-black/5`}
                 style={{

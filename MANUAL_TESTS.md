@@ -544,3 +544,11 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 - [ ] Suspect validation shows True (green) / False (amber) for people who cannot tick it; validators still get the checkbox
 - [ ] Team CRM (VP/LCP) and BD review: "WAITING FOR VALIDATION 5/12" with an amber bar; clicking filters to the waiting ones and back
 - [ ] BD Dashboard: department is a dropdown (Both / IGV / IGT)
+
+## Bulk reassign from a leaver’s CRM; BD "Leads validated"
+
+- [ ] As ines (VP IGV) or sami/leila (TL): Team CRM → pick Karim (left) → a tick column on the left and a black "Reassign" button in the search row (disabled until something is ticked)
+- [ ] Tick one or both leads (header box ticks the whole page) → Reassign (n) → choose a member → Reassign: toast "n leads moved to …", they disappear from Karim’s CRM and show in the new owner’s
+- [ ] Phone width: each card has a "Select" tick box in its footer
+- [ ] Team CRM of an active member: no tick column, no Reassign button
+- [ ] BD review: card reads "LEADS VALIDATED 8/12" with a blue bar; clicking still shows the waiting ones

@@ -88,6 +88,15 @@ export class LeadController {
     }
   }
 
+  // POST /leads/reassign
+  static async reassignMany(req: Request, res: Response): Promise<void> {
+    try {
+      res.status(200).json(await leadUseCase.reassignMany(req.user!, req.body));
+    } catch (err) {
+      handleError(res, err);
+    }
+  }
+
   // DELETE /leads/:id
   static async delete(req: Request, res: Response): Promise<void> {
     try {

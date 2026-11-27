@@ -304,7 +304,51 @@ export class LeadUseCase {
       );
     }
 
-    const target = await this.auth.findById(dto.toOwnerId);
+    const target = await this.reassignTarget(dto.toOwnerId, lead);
+
+    const ids = dto.allOfOwner ? await this.leads.findIdsByOwner(lead.owner.id, lead.departmentId) : [lead.id];
+    const moved = await this.leads.reassign(ids, target.id);
+    const updated = (await this.leads.findById(lead.id))!;
+    return { moved, lead: LeadMapper.toResponse(updated, viewer) };
+  }
+
+  /*
+    The leads ticked in a leaver's Team CRM, all to one person. Same rules as
+    one at a time: each must be reassignable by the caller (owner has left,
+    caller is that department's TL or VP), all in one department, and the
+    new owner an active member, TL or VP there.
+  */
+  async reassignMany(
+    caller: LeadCaller,
+    dto: { leadIds: string[]; toOwnerId: string },
+  ): Promise<{ moved: number; toOwnerName: string }> {
+    const viewer = await this.viewer(caller);
+    const ids = [...new Set(dto.leadIds)];
+    const leads = await Promise.all(ids.map((id) => this.loadVisible(viewer, id)));
+
+    for (const lead of leads) {
+      if (!LeadAccessPolicy.canReassign(viewer, lead)) {
+        throw new AppError(
+          lead.owner.isDisabled
+            ? "Only this department's team leaders and VP can reassign its leads"
+            : `“${lead.customerName}” can't be reassigned: its owner hasn't left`,
+          403,
+        );
+      }
+    }
+    const first = leads[0]!;
+    if (leads.some((l) => l.departmentId !== first.departmentId)) {
+      throw new AppError('Reassign leads of one department at a time', 400);
+    }
+
+    const target = await this.reassignTarget(dto.toOwnerId, first);
+    const moved = await this.leads.reassign(ids, target.id);
+    return { moved, toOwnerName: target.fullName };
+  }
+
+  // Who may take over a lead: an active member, TL or VP of its department.
+  private async reassignTarget(toOwnerId: string, lead: LeadRecord) {
+    const target = await this.auth.findById(toOwnerId);
     const keepsCrm = (r: UserRole) => r === UserRole.MEMBER || r === UserRole.TEAM_LEADER || r === UserRole.VP;
     if (
       !target ||
@@ -315,11 +359,7 @@ export class LeadUseCase {
     ) {
       throw new AppError(`Choose an active member of ${lead.departmentCode}`, 400);
     }
-
-    const ids = dto.allOfOwner ? await this.leads.findIdsByOwner(lead.owner.id, lead.departmentId) : [lead.id];
-    const moved = await this.leads.reassign(ids, target.id);
-    const updated = (await this.leads.findById(lead.id))!;
-    return { moved, lead: LeadMapper.toResponse(updated, viewer) };
+    return target;
   }
 
   /*

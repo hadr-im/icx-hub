@@ -39,6 +39,11 @@ export const leadService = {
     return data;
   },
 
+  async reassignMany(leadIds: string[], toOwnerId: string): Promise<{ moved: number; toOwnerName: string }> {
+    const { data } = await apiClient.post<{ moved: number; toOwnerName: string }>('/leads/reassign', { leadIds, toOwnerId });
+    return data;
+  },
+
   async remove(id: string): Promise<void> {
     await apiClient.delete(`/leads/${id}`);
   },

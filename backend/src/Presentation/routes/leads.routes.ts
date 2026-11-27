@@ -6,6 +6,7 @@ import {
   AddCommentDto,
   CreateLeadDto,
   DuplicateCheckDto,
+  ReassignLeadsDto,
   ReassignLeadDto,
   SetValidationDto,
   UpdateLeadDto,
@@ -80,6 +81,17 @@ router.get('/department/:code/owners', authMiddleware, LeadController.listOwners
  *     security: [{ bearerAuth: [] }]
  */
 router.post('/duplicate-check', authMiddleware, validateDto(DuplicateCheckDto), LeadController.checkDuplicates);
+
+/**
+ * @openapi
+ * /leads/reassign:
+ *   post:
+ *     tags: [Leads]
+ *     summary: Reassign several of a leaver's leads to one person (department TL or VP)
+ *     description: "`{ leadIds: string[], toOwnerId }`"
+ *     security: [{ bearerAuth: [] }]
+ */
+router.post('/reassign', authMiddleware, validateDto(ReassignLeadsDto), LeadController.reassignMany);
 
 /**
  * @openapi

@@ -9,6 +9,7 @@ import { useCallback, useState } from 'react';
 import { PaginationBar } from '@/components/ui/pagination-bar';
 import { LeadTable, type LeadTableHandlers } from './LeadTable';
 import { LeadCardList } from './LeadCardList';
+import type { LeadSelection } from './leadSelection';
 import { LeadCommentPanel } from './LeadCommentPanel';
 import { ClosedWonDialog, DeleteLeadDialog, ReassignDialog, SimilarNameDialog } from './LeadDialogs';
 import {
@@ -29,6 +30,8 @@ interface LeadWorkspaceProps {
   showOwner?: boolean;
   // Off for a VP's own CRM: their leads skip validation.
   showValidation?: boolean;
+  // A leaver's Team CRM: tick boxes for bulk reassigning.
+  selection?: LeadSelection;
   emptyMessage: string;
   onPageChange: (page: number) => void;
   // Department views: how many leads each owner has, for "move all N".
@@ -41,6 +44,7 @@ export function LeadWorkspace({
   showProduct,
   showOwner = false,
   showValidation = true,
+  selection,
   emptyMessage,
   onPageChange,
   owners = [],
@@ -120,13 +124,21 @@ export function LeadWorkspace({
           showProduct={showProduct}
           showOwner={showOwner}
           showValidation={showValidation}
+          selection={selection}
           emptyMessage={emptyMessage}
           {...handlers}
         />
       </div>
 
       <div className="md:hidden flex-1 overflow-auto px-4 py-4">
-        <LeadCardList leads={leads} isLoading={isLoading} showProduct={showProduct} emptyMessage={emptyMessage} {...handlers} />
+        <LeadCardList
+          leads={leads}
+          isLoading={isLoading}
+          showProduct={showProduct}
+          emptyMessage={emptyMessage}
+          selection={selection}
+          {...handlers}
+        />
       </div>
 
       <PaginationBar

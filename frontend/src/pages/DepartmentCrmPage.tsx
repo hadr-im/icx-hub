@@ -15,9 +15,9 @@ import { Button } from '@/components/ui/button';
 import { LeadFilters } from '@/components/crm/LeadFilters';
 import { LeadWorkspace } from '@/components/crm/LeadWorkspace';
 import { ContactedBadge } from '@/components/crm/ContactedBadge';
-import { ReassignDialog } from '@/components/crm/LeadDialogs';
+import { BulkReassignDialog } from '@/components/crm/LeadDialogs';
 import { MemberPicker } from '@/components/team/MemberPicker';
-import { useDepartmentLeads, useLeadOwners, useReassignLead, useWaitingCount } from '@/hooks/useLeads';
+import { useDepartmentLeads, useLeadOwners, useReassignLeads, useWaitingCount } from '@/hooks/useLeads';
 import { useTeamPickerMembers } from '@/hooks/useTeamPickerMembers';
 import { useAuth } from '@/hooks/useAuth';
 import { canSwitchDepartment } from '@/types/auth';
@@ -70,13 +70,17 @@ function WaitingCard({
   total,
   active,
   onToggle,
+  validatedView = false,
 }: {
   count: number;
   total: number;
   active: boolean;
   onToggle: () => void;
+  // BD: the same card, counting the validated ones instead.
+  validatedView?: boolean;
 }) {
-  const pct = total > 0 ? (count / total) * 100 : 0;
+  const shown = validatedView ? total - count : count;
+  const pct = total > 0 ? (shown / total) * 100 : 0;
   return (
     <button
       type="button"
@@ -88,14 +92,19 @@ function WaitingCard({
       title={active ? 'Show every lead' : 'Show only leads waiting for validation'}
     >
       <span className="flex items-baseline justify-between gap-3">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Waiting for validation</span>
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          {validatedView ? 'Leads validated' : 'Waiting for validation'}
+        </span>
         <span className="text-xs font-bold tabular-nums">
-          {count}
+          {shown}
           <span className="font-medium text-muted-foreground">/{total}</span>
         </span>
       </span>
       <span className="block h-1.5 w-full overflow-hidden rounded-full bg-muted">
-        <span className="block h-full rounded-full bg-amber-500 transition-all duration-300" style={{ width: `${pct}%` }} />
+        <span
+          className={cn('block h-full rounded-full transition-all duration-300', validatedView ? 'bg-aiesec-blue' : 'bg-amber-500')}
+          style={{ width: `${pct}%` }}
+        />
       </span>
     </button>
   );
@@ -128,6 +137,7 @@ function TeamCrm({ code }: { code: DepartmentCode }) {
   function select(id: string) {
     // A new member: their own CRM, unfiltered.
     setParams({ member: id });
+    setPicked([]);
   }
 
   const { filters, page, setPage, changeFilters } = usePagedFilters();
@@ -146,8 +156,10 @@ function TeamCrm({ code }: { code: DepartmentCode }) {
     (user?.role === 'TEAM_LEADER' || user?.role === 'VP') &&
     codeFromDepartmentId(user.departmentId) === code;
   const [reassigning, setReassigning] = useState(false);
-  const { mutate: reassign, isPending: isReassigning } = useReassignLead();
-  const firstLead = data?.data[0] ?? null;
+  const { mutate: reassignMany, isPending: isReassigning } = useReassignLeads();
+  // Ticked leads (a leaver's CRM only), cleared on a new member, filter or page.
+  const [picked, setPicked] = useState<string[]>([]);
+  const selection = canReassign ? { selectedIds: picked, setSelectedIds: setPicked } : undefined;
 
   return (
     <div className="flex flex-col h-full">
@@ -177,11 +189,6 @@ function TeamCrm({ code }: { code: DepartmentCode }) {
             {data.total} lead{data.total !== 1 ? 's' : ''}
           </span>
         )}
-        {canReassign && firstLead && (
-          <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setReassigning(true)}>
-            <UserRoundCog size={14} /> Reassign their leads
-          </Button>
-        )}
       </div>
 
       {!ready && !membersLoading && (
@@ -197,7 +204,21 @@ function TeamCrm({ code }: { code: DepartmentCode }) {
         <>
           <div className="shrink-0 px-4 md:px-6 py-3 bg-background border-b border-border/60">
             {/* Keyed: a new member starts with an empty filter bar. */}
-            <LeadFilters key={selected.id} onFiltersChange={changeFilters} showValidation={selected.position !== 'VP'} />
+            <LeadFilters
+              key={selected.id}
+              onFiltersChange={(f) => {
+                changeFilters(f);
+                setPicked([]);
+              }}
+              showValidation={selected.position !== 'VP'}
+              actions={
+                canReassign ? (
+                  <Button onClick={() => setReassigning(true)} disabled={picked.length === 0} className="h-8 gap-1.5 text-xs">
+                    <UserRoundCog size={14} /> Reassign{picked.length ? ` (${picked.length})` : ''}
+                  </Button>
+                ) : undefined
+              }
+            />
           </div>
           <LeadWorkspace
             showValidation={selected.position !== 'VP'}
@@ -205,32 +226,39 @@ function TeamCrm({ code }: { code: DepartmentCode }) {
             isLoading={isLoading}
             showProduct={code === 'IGT'}
             emptyMessage={`No leads match for ${selected.fullName}.`}
-            onPageChange={setPage}
+            onPageChange={(p) => {
+              setPage(p);
+              setPicked([]);
+            }}
+            selection={selection}
             owners={owners}
           />
         </>
       )}
 
-      <ReassignDialog
-        key={`reassign-${reassigning ? firstLead?.id : 'none'}`}
-        lead={reassigning ? firstLead : null}
-        otherLeadCount={owners.find((o) => o.id === selected?.id)?.leadCount ?? 1}
-        isPending={isReassigning}
-        onCancel={() => setReassigning(false)}
-        onConfirm={(toOwnerId, allOfOwner) => {
-          if (!firstLead) return;
-          reassign(
-            { id: firstLead.id, toOwnerId, allOfOwner },
-            {
-              onSuccess: () => {
-                setReassigning(false);
-                // Follow the leads to their new owner.
-                if (allOfOwner) setParams({ member: toOwnerId });
+      {selected && (
+        <BulkReassignDialog
+          key={reassigning ? 'open' : 'closed'}
+          open={reassigning}
+          count={picked.length}
+          leaverId={selected.id}
+          leaverName={selected.fullName}
+          departmentCode={code}
+          isPending={isReassigning}
+          onCancel={() => setReassigning(false)}
+          onConfirm={(toOwnerId) =>
+            reassignMany(
+              { leadIds: picked, toOwnerId },
+              {
+                onSuccess: () => {
+                  setReassigning(false);
+                  setPicked([]);
+                },
               },
-            },
-          );
-        }}
-      />
+            )
+          }
+        />
+      )}
     </div>
   );
 }
@@ -255,7 +283,13 @@ function ReviewCrm({ code }: { code: DepartmentCode }) {
         subtitle={brand.fullName}
         actions={
           waiting !== undefined ? (
-            <WaitingCard count={waiting.waiting} total={waiting.total} active={showingWaiting} onToggle={toggleWaiting} />
+            <WaitingCard
+              count={waiting.waiting}
+              total={waiting.total}
+              active={showingWaiting}
+              onToggle={toggleWaiting}
+              validatedView
+            />
           ) : null
         }
       />

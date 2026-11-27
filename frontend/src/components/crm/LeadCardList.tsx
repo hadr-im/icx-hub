@@ -5,6 +5,8 @@
 import { Briefcase, CalendarDays, Lock, PhoneCall, Target, Trash2, UserRound } from 'lucide-react';
 import { CommentsLink } from '@/components/comments/CommentMarks';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Checkbox } from '@/components/ui/checkbox';
+import type { LeadSelection } from './leadSelection';
 import { SoftBadge } from '@/components/ui/soft-badge';
 import { MobileCard, CardBlockRow, CardInfoRow, CardSection } from './MobileCard';
 import { DateCell } from './cells/DateCell';
@@ -36,9 +38,11 @@ interface LeadCardListProps extends LeadTableHandlers {
   isLoading: boolean;
   showProduct: boolean;
   emptyMessage?: string;
+  // A leaver's Team CRM: a tick box per card, for bulk reassigning.
+  selection?: LeadSelection;
 }
 
-export function LeadCardList({ leads, isLoading, emptyMessage = 'No leads yet. Add your first one.', ...rest }: LeadCardListProps) {
+export function LeadCardList({ leads, isLoading, emptyMessage = 'No leads yet. Add your first one.', selection, ...rest }: LeadCardListProps) {
   if (isLoading) {
     return (
       <div className="space-y-3">
@@ -63,7 +67,7 @@ export function LeadCardList({ leads, isLoading, emptyMessage = 'No leads yet. A
   return (
     <ul className="space-y-3">
       {leads.map((lead) => (
-        <LeadCard key={lead.id} lead={lead} {...rest} />
+        <LeadCard key={lead.id} lead={lead} selection={selection} {...rest} />
       ))}
     </ul>
   );
@@ -80,7 +84,8 @@ function LeadCard({
   onReassign,
   onDelete,
   onCheckContacts,
-}: { lead: Lead; showProduct: boolean } & LeadTableHandlers) {
+  selection,
+}: { lead: Lead; showProduct: boolean; selection?: LeadSelection } & LeadTableHandlers) {
   const canEdit = lead.permissions.canEdit;
   const canTrack = canEdit && lead.trackingOpen;
 
@@ -114,6 +119,18 @@ function LeadCard({
       }
       footer={
         <div className="flex items-center justify-end gap-3">
+          {selection && (
+            <label className="mr-auto inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <Checkbox
+                checked={selection.selectedIds.includes(lead.id)}
+                onCheckedChange={(c) =>
+                  selection.setSelectedIds((prev) => (c ? [...prev, lead.id] : prev.filter((x) => x !== lead.id)))
+                }
+                aria-label={`Select ${lead.customerName}`}
+              />
+              Select
+            </label>
+          )}
           {lead.owner.isDisabled && <OwnerCell lead={lead} onReassign={onReassign} />}
           {lead.permissions.canDelete && (
             <button

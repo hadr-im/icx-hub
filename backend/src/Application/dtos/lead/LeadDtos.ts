@@ -1,16 +1,4 @@
-import {
-  ArrayMaxSize,
-  IsArray,
-  IsBoolean,
-  IsDateString,
-  IsEnum,
-  IsInt,
-  IsOptional,
-  IsString,
-  MaxLength,
-  Min,
-  MinLength,
-} from 'class-validator';
+import { ArrayMaxSize, IsArray, IsBoolean, IsDateString, IsEnum, IsInt, IsOptional, IsString, MaxLength, Min, MinLength, ArrayMinSize } from 'class-validator';
 import { Product } from '../../../Domain/enums/Department';
 import { ClosingStatus, ImportantNote, LeadField, LeadStatus } from '../../../Domain/enums/Lead';
 
@@ -181,6 +169,19 @@ export class ReassignLeadDto {
   @IsOptional()
   @IsBoolean()
   allOfOwner?: boolean;
+}
+
+/** Several of a leaver's leads at once, ticked in their Team CRM. */
+export class ReassignLeadsDto {
+  @IsArray()
+  @ArrayMinSize(1, { message: 'Tick at least one lead' })
+  @ArrayMaxSize(500)
+  @IsString({ each: true })
+  leadIds!: string[];
+
+  @IsString()
+  @MinLength(1, { message: 'Choose who takes the leads over' })
+  toOwnerId!: string;
 }
 
 export class AddCommentDto {

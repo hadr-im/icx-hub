@@ -171,6 +171,69 @@ export function ReassignDialog({
 }
 
 /*
+  The ticked leads of someone who has left, to one person of the department.
+  They leave the leaver's CRM and land in the new owner's, with their
+  validation, tracking and comments.
+*/
+export function BulkReassignDialog({
+  open,
+  count,
+  leaverId,
+  leaverName,
+  departmentCode,
+  isPending,
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean;
+  count: number;
+  leaverId: string;
+  leaverName: string;
+  departmentCode: string;
+  isPending: boolean;
+  onConfirm: (toOwnerId: string) => void;
+  onCancel: () => void;
+}) {
+  const [to, setTo] = useState('');
+  const { data: members = [], isLoading } = useDepartmentMembers(open ? `dpt-${departmentCode.toLowerCase()}` : null);
+  const candidates = members.filter((m) => m.id !== leaverId && ['MEMBER', 'TEAM_LEADER', 'VP'].includes(m.role));
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => { if (!o) onCancel(); }}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Reassign {count} lead{count === 1 ? '' : 's'}</DialogTitle>
+          <DialogDescription>From {leaverName} to someone in {departmentCode.toUpperCase()}.</DialogDescription>
+        </DialogHeader>
+
+        <Select value={to} onValueChange={(v) => setTo(String(v ?? ''))}>
+          <SelectTrigger className="w-full" aria-label="New owner">
+            <SelectValue placeholder={isLoading ? 'Loading…' : 'Choose who takes them over'}>
+              {(v) => candidates.find((m) => m.id === v)?.fullName ?? 'Choose who takes them over'}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent className="max-h-72">
+            {candidates.map((m) => (
+              <SelectItem key={m.id} value={m.id} label={m.fullName}>
+                {m.fullName}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <DialogFooter>
+          <Button variant="ghost" onClick={onCancel} disabled={isPending}>Cancel</Button>
+          <Button onClick={() => onConfirm(to)} disabled={!to || isPending}>
+            {isPending && <Loader2 className="animate-spin" />}
+            Reassign
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/*
   Closed won has to say how many openings it brought (spec §7.2), so the
   status and the number are saved together.
 */

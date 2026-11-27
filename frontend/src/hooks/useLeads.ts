@@ -68,6 +68,21 @@ export function useReassignLead() {
   });
 }
 
+// The leads ticked in a leaver's Team CRM, to one person.
+export function useReassignLeads() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ leadIds, toOwnerId }: { leadIds: string[]; toOwnerId: string }) =>
+      leadService.reassignMany(leadIds, toOwnerId),
+    onSuccess: ({ moved, toOwnerName }) => {
+      void queryClient.invalidateQueries({ queryKey: ['leads'] });
+      void queryClient.invalidateQueries({ queryKey: ['lead-owners'] });
+      toast.success(`${moved} lead${moved === 1 ? '' : 's'} moved to ${toOwnerName}`);
+    },
+    onError: (err) => toast.error(apiMessage(err, "We couldn't reassign the leads.")),
+  });
+}
+
 export function useDeleteLead() {
   const queryClient = useQueryClient();
   return useMutation({
