@@ -568,3 +568,7 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 - [ ] Each EXPA breakdown has an Applicants / Approvals dropdown; switching changes the chart and its subtitle
 - [ ] EXPA Trends: "Last 12 weeks, per week" by default; a long period switches to months
 - [ ] Team Dashboard: empty with "Pick a member above" until someone is picked; then their stats
+
+## Chart hover
+
+- [ ] Hovering a bar (Leaderboard, Sales Funnel) shows the same light grey band as the EPs Tracking Tool, no border
