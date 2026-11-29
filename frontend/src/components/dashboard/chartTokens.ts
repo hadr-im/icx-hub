@@ -64,3 +64,6 @@ export const TOOLTIP_STYLE: React.CSSProperties = {
 // Highlight used by Bar/Area hover and the axis cursor, so tables and charts
 // share the same soft interaction feel.
 export const CHART_HOVER_FILL = 'var(--chart-hover)';
+
+// The band behind a hovered bar: the hover fill, no border, softly rounded.
+export const BAR_CURSOR = { fill: CHART_HOVER_FILL, stroke: 'none', radius: 6 };

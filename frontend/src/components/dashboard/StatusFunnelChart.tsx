@@ -16,7 +16,7 @@ import { BarChart3 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { FunnelStage, KeyCount } from '@/types/dashboard';
-import { TOOLTIP_STYLE, CHART_HOVER_FILL, STATUS_COLOR } from './chartTokens';
+import { TOOLTIP_STYLE, STATUS_COLOR, BAR_CURSOR } from './chartTokens';
 
 /*
   Over all time the stages are cumulative — a signed lead was contacted and
@@ -107,7 +107,7 @@ export function StatusFunnelChart({ data, isLoading, isPeriod = false }: StatusF
                 tickLine={false}
               />
               <Tooltip
-                cursor={{ fill: CHART_HOVER_FILL }}
+                cursor={BAR_CURSOR}
                 contentStyle={TOOLTIP_STYLE}
                 formatter={(value, _name, item) => {
                   const n = Number(value ?? 0);

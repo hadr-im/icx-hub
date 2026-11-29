@@ -26,7 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { TOOLTIP_STYLE, CHART_HOVER_FILL, CHART_COLORS } from './chartTokens';
+import { TOOLTIP_STYLE, CHART_COLORS, BAR_CURSOR } from './chartTokens';
 
 /*
   Which measure the leaderboard ranks on. Cold calls by default: early in a
@@ -140,7 +140,7 @@ export function LeaderboardChart({ data, isLoading, onMemberClick }: Leaderboard
                 tickLine={false}
               />
               <Tooltip
-                cursor={{ fill: CHART_HOVER_FILL }}
+                cursor={BAR_CURSOR}
                 contentStyle={TOOLTIP_STYLE}
                 formatter={(value) => [value, active.label]}
                 labelFormatter={(_, payload) =>
