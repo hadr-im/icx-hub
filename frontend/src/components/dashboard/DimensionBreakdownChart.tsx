@@ -55,6 +55,8 @@ interface DimensionBreakdownChartProps {
   emptyMessage?: string;
   // Caption under the title; the count line is used when this is absent.
   subtitle?: string;
+  // Right of the title, e.g. a small select switching what is counted.
+  action?: React.ReactNode;
   /*
     A colour for a given label, where the set of labels is known in advance
     and fixed — tracking phases, for instance. Positional assignment is right
@@ -104,6 +106,7 @@ export function DimensionBreakdownChart({
   emptyMessage = 'Nothing recorded yet.',
   subtitle,
   colorFor,
+  action,
 }: DimensionBreakdownChartProps) {
   if (isLoading) {
     return (
@@ -151,10 +154,13 @@ export function DimensionBreakdownChart({
   return (
     <Card className="border">
       <CardHeader className="pb-2">
-        <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-          <Icon size={15} className="text-muted-foreground" />
-          {title}
-        </CardTitle>
+        <div className="flex items-center justify-between gap-3">
+          <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+            <Icon size={15} className="text-muted-foreground" />
+            {title}
+          </CardTitle>
+          {action}
+        </div>
         {!isEmpty && (
           <p className="text-[11px] text-muted-foreground">
             {subtitle ?? `${rows.length} in total across ${total} leads`}

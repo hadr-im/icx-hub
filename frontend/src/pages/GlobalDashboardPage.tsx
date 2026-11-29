@@ -8,6 +8,7 @@ import { DateRangePresetFilter } from '@/components/dashboard/DateRangePresetFil
 import { LeadStatsView } from '@/components/dashboard/LeadStatsView';
 import { LeaderboardChart } from '@/components/dashboard/LeaderboardChart';
 import { ExpaSection } from '@/components/dashboard/ExpaSection';
+import { TrendsChart } from '@/components/dashboard/TrendsChart';
 import { useDepartmentDashboard } from '@/hooks/useDashboards';
 import { usePeriod } from '@/hooks/usePeriod';
 import { useAuth } from '@/hooks/useAuth';
@@ -44,10 +45,15 @@ function GlobalDashboard({ code }: { code: 'IGV' | 'IGT' }) {
         isLoading={isLoading}
         isError={isError}
         isPeriod={isPeriod}
+        // As in the EPs Tracking Tool: leaderboard and trends side by side under the cards.
+        highlight={
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <LeaderboardChart data={data?.leaderboard} isLoading={isLoading} />
+            <TrendsChart data={data?.expa?.trends} isLoading={isLoading} isPeriod={isPeriod} />
+          </div>
+        }
         footer={<ExpaSection expa={data?.expa} isLoading={isLoading} isPeriod={isPeriod} showBackgrounds={code === 'IGT'} />}
-      >
-        <LeaderboardChart data={data?.leaderboard} isLoading={isLoading} />
-      </LeadStatsView>
+      />
     </div>
   );
 }

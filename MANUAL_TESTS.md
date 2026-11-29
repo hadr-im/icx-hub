@@ -561,3 +561,10 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 ## Member pickers: names only
 
 - [ ] Team Dashboard and Team CRM member dropdowns show names only (no VP / TL / Member); a leaver still shows the "Left" badge
+
+## Dashboards in the EPs layout
+
+- [ ] Global (IGV/IGT): stat cards → Member Leaderboard and EXPA Trends side by side → funnel + conversion rates → breakdowns → EXPA cards (Applicants, Approvals, Realisations, Countries, LCs; no "EXPA" title) → Home MC / Home LC (+ Backgrounds for IGT)
+- [ ] Each EXPA breakdown has an Applicants / Approvals dropdown; switching changes the chart and its subtitle
+- [ ] EXPA Trends: "Last 12 weeks, per week" by default; a long period switches to months
+- [ ] Team Dashboard: empty with "Pick a member above" until someone is picked; then their stats

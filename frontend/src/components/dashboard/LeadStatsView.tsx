@@ -26,9 +26,11 @@ interface LeadStatsViewProps {
   children?: ReactNode;
   // After everything else (the department's EXPA figures).
   footer?: ReactNode;
+  // Right under the stat cards, as in the EPs Tracking Tool (leaderboard + trends).
+  highlight?: ReactNode;
 }
 
-export function LeadStatsView({ stats, isLoading, isError, isPeriod, children, footer }: LeadStatsViewProps) {
+export function LeadStatsView({ stats, isLoading, isError, isPeriod, children, footer, highlight }: LeadStatsViewProps) {
   const props = { stats, isLoading, isPeriod };
   return (
     <div className="flex-1 overflow-auto px-4 md:px-6 py-6 space-y-6">
@@ -40,6 +42,8 @@ export function LeadStatsView({ stats, isLoading, isError, isPeriod, children, f
       )}
 
       <SummaryCards summary={stats?.summary} isLoading={isLoading} isPeriod={isPeriod} />
+
+      {highlight}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <StatusFunnelChart data={stats?.funnel} isLoading={isLoading} isPeriod={isPeriod} />

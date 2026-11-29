@@ -52,9 +52,24 @@ export interface ExpaStats {
   applicants: number;
   approvals: number;
   realizations: number;
+  countries: number;
+  lcs: number;
   homeMcs: KeyCount[];
   homeLcs: KeyCount[];
   backgrounds: KeyCount[];
+  approvedHomeMcs: KeyCount[];
+  approvedHomeLcs: KeyCount[];
+  approvedBackgrounds: KeyCount[];
+  trends: ExpaTrendPoint[];
+}
+
+/** One week or month of EXPA activity. */
+export interface ExpaTrendPoint {
+  date: string;
+  unit: 'week' | 'month';
+  applicants: number;
+  approvals: number;
+  realizations: number;
 }
 
 export interface DepartmentDashboard extends LeadStats {

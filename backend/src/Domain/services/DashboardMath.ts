@@ -257,9 +257,28 @@ export interface ExpaStats {
   applicants: number;
   approvals: number;
   realizations: number;
+  // Distinct home countries / LCs among the applicants in scope.
+  countries: number;
+  lcs: number;
+  // Who applied in scope…
   homeMcs: Count[];
   homeLcs: Count[];
   backgrounds: Count[];
+  // …and who was approved in scope (each breakdown's "Approvals" view).
+  approvedHomeMcs: Count[];
+  approvedHomeLcs: Count[];
+  approvedBackgrounds: Count[];
+  trends: ExpaTrendPoint[];
+}
+
+/** One week or month of EXPA activity, for the Trends chart. */
+export interface ExpaTrendPoint {
+  /** First day of the bucket, YYYY-MM-DD (UTC). */
+  date: string;
+  unit: 'week' | 'month';
+  applicants: number;
+  approvals: number;
+  realizations: number;
 }
 
 const APPROVED_OR_BEYOND = new Set(['approved', 'realized', 'finished', 'completed']);
@@ -270,14 +289,66 @@ const REALIZED_OR_BEYOND = new Set(['realized', 'finished', 'completed']);
   own dates, counting only those that still stand (a broken approval drops
   out). The breakdowns describe the applicants in scope.
 */
-export function computeExpaStats(rows: DashboardApplicationRow[], w?: DateWindow): ExpaStats {
+export function computeExpaStats(rows: DashboardApplicationRow[], w?: DateWindow, now = new Date()): ExpaStats {
   const applied = rows.filter((r) => within(r.appliedAt, w));
+  const approved = rows.filter((r) => APPROVED_OR_BEYOND.has(r.status) && within(r.dateApproved, w));
+  const homeMcs = tally(applied.map((r) => r.homeMc));
+  const homeLcs = tally(applied.map((r) => r.homeLc));
   return {
     applicants: applied.length,
-    approvals: rows.filter((r) => APPROVED_OR_BEYOND.has(r.status) && within(r.dateApproved, w)).length,
+    approvals: approved.length,
     realizations: rows.filter((r) => REALIZED_OR_BEYOND.has(r.status) && within(r.dateRealized, w)).length,
-    homeMcs: tally(applied.map((r) => r.homeMc)),
-    homeLcs: tally(applied.map((r) => r.homeLc)),
+    countries: homeMcs.length,
+    lcs: homeLcs.length,
+    homeMcs,
+    homeLcs,
     backgrounds: tally(applied.flatMap((r) => r.backgrounds)),
+    approvedHomeMcs: tally(approved.map((r) => r.homeMc)),
+    approvedHomeLcs: tally(approved.map((r) => r.homeLc)),
+    approvedBackgrounds: tally(approved.flatMap((r) => r.backgrounds)),
+    trends: computeExpaTrends(rows, w, now),
   };
+}
+
+const DAY = 86_400_000;
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+const startOfWeek = (d: Date) => {
+  const day = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  return new Date(day.getTime() - ((day.getUTCDay() + 6) % 7) * DAY); // Monday
+};
+const startOfMonth = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
+
+/*
+  Applications, approvals and realisations per week (per month past half a
+  year), across the period, or the last 12 weeks when there is none. All
+  time starts at the first application, not at 1970.
+*/
+export function computeExpaTrends(rows: DashboardApplicationRow[], w?: DateWindow, now = new Date()): ExpaTrendPoint[] {
+  const earliest = rows.reduce<Date | null>((min, r) => (!min || r.appliedAt < min ? r.appliedAt : min), null);
+  if (!earliest) return [];
+  const to = w && w.to < now ? w.to : now;
+  let from = w ? w.from : new Date(now.getTime() - 83 * DAY);
+  if (from < earliest) from = earliest;
+  if (from > to) return [];
+
+  const unit: 'week' | 'month' = to.getTime() - from.getTime() > 183 * DAY ? 'month' : 'week';
+  const bucketOf = unit === 'week' ? startOfWeek : startOfMonth;
+  const next = (d: Date) =>
+    unit === 'week' ? new Date(d.getTime() + 7 * DAY) : new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
+
+  const points = new Map<string, ExpaTrendPoint>();
+  for (let b = bucketOf(from); b <= to; b = next(b)) {
+    points.set(isoDay(b), { date: isoDay(b), unit, applicants: 0, approvals: 0, realizations: 0 });
+  }
+  const inRange = (d: Date | null): d is Date => !!d && d >= from && d <= to;
+  const add = (d: Date, key: 'applicants' | 'approvals' | 'realizations') => {
+    const p = points.get(isoDay(bucketOf(d)));
+    if (p) p[key]++;
+  };
+  for (const r of rows) {
+    if (inRange(r.appliedAt)) add(r.appliedAt, 'applicants');
+    if (APPROVED_OR_BEYOND.has(r.status) && inRange(r.dateApproved)) add(r.dateApproved, 'approvals');
+    if (REALIZED_OR_BEYOND.has(r.status) && inRange(r.dateRealized)) add(r.dateRealized, 'realizations');
+  }
+  return [...points.values()];
 }
