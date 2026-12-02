@@ -210,7 +210,8 @@ model Lead {
   field        LeadField
   /// GV for every IGV lead; GTA or GTE for an IGT lead, which is the one
   /// CRM that shows the column.
-  product      Product
+  /// GV for IGV, GTa or GTe for IGT; none for BD's own sales leads.
+  product      Product?
   /// One of the listed places, or free text when it isn't listed.
   address      String?
   contacts     LeadContact[]

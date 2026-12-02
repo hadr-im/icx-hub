@@ -74,12 +74,13 @@ export function nameKey(name: string): string {
   so nobody vets their leads. BD and the others still see them and can
   comment, but there is nothing to validate.
 */
-export function needsValidation(lead: { owner: { role: string } }): boolean {
-  return lead.owner.role !== 'VP';
+export function needsValidation(lead: { owner: { role: string }; departmentCode?: string }): boolean {
+  // BD's own sales leads skip it too: BD are the validators.
+  return lead.owner.role !== 'VP' && lead.departmentCode !== 'BD';
 }
 
 /** Whether a lead's tracking fields can be filled in. */
-export function isTrackingOpen(lead: { validated: boolean; owner: { role: string } }): boolean {
+export function isTrackingOpen(lead: { validated: boolean; owner: { role: string }; departmentCode?: string }): boolean {
   return lead.validated || !needsValidation(lead);
 }
 

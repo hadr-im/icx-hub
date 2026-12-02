@@ -61,7 +61,7 @@ export class DashboardRepository implements IDashboardRepository {
       ownerId: r.ownerId,
       ownerName: r.owner.fullName,
       ownerDisabled: r.owner.isDisabled,
-      needsValidation: r.owner.role !== 'VP',
+      needsValidation: r.owner.role !== 'VP' && r.department.code !== 'BD',
       departmentCode: r.department.code as DepartmentCode,
       field: r.field,
       address: r.address,

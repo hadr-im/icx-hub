@@ -53,7 +53,7 @@ export class DashboardUseCase {
   async mine(caller: DashboardCaller, q: PeriodQuery): Promise<LeadStats> {
     const viewer = await this.viewer(caller);
     if (!LeadAccessPolicy.canCreate(viewer) || !caller.departmentId) {
-      throw new AppError('Only members, team leaders and VPs of IGV and IGT keep a CRM', 403);
+      throw new AppError('Only members, team leaders and VPs of IGV, IGT and BD keep a CRM', 403);
     }
     const rows = await this.repo.findLeadRows({ departmentIds: [caller.departmentId], ownerId: caller.id });
     return computeLeadStats(rows, this.window(q));

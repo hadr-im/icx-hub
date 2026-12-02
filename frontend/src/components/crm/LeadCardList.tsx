@@ -31,7 +31,7 @@ import {
   toneOf,
 } from '@/lib/leadOptions';
 import { OwnerCell, type LeadTableHandlers } from './LeadTable';
-import type { Lead } from '@/types/lead';
+import type { Lead, LeadProduct } from '@/types/lead';
 
 interface LeadCardListProps extends LeadTableHandlers {
   leads: Lead[];
@@ -95,7 +95,7 @@ function LeadCard({
       subline={
         <span className="inline-flex items-center gap-1.5">
           {labelOf(LEAD_FIELDS, lead.field)}
-          {showProduct && (
+          {showProduct && lead.product && (
             <ProductPill product={lead.product} label={labelOf(IGT_PRODUCTS, lead.product as 'GTA') ?? lead.product} />
           )}
           <span>·</span>
@@ -188,8 +188,8 @@ function LeadCard({
                 options={IGT_PRODUCTS}
                 placeholder="set product"
                 clearable={false}
-                renderOption={(o) => <ProductPill product={o.value as Lead['product']} label={o.label} />}
-                onChange={(v) => v && onUpdate(lead, { product: v as Lead['product'] })}
+                renderOption={(o) => <ProductPill product={o.value as LeadProduct} label={o.label} />}
+                onChange={(v) => v && onUpdate(lead, { product: v as LeadProduct })}
               />
             }
           />

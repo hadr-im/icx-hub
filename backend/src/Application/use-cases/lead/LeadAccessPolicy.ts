@@ -1,5 +1,5 @@
 import { UserRole, canSwitchDepartment } from '../../../Domain/enums/UserRole';
-import { DepartmentCode, CRM_DEPARTMENTS } from '../../../Domain/enums/Department';
+import { DepartmentCode, CRM_DEPARTMENTS, SALES_DEPARTMENTS } from '../../../Domain/enums/Department';
 import { LeadRecord } from '../../../Domain/types/Lead';
 import { needsValidation } from '../../../Domain/services/LeadRules';
 
@@ -42,9 +42,9 @@ const sameDepartment = (v: LeadViewer, lead: LeadRecord) => v.departmentCode ===
 const isOwner = (v: LeadViewer, lead: LeadRecord) => v.id === lead.owner.id;
 
 export const LeadAccessPolicy = {
-  /** Members, team leaders and VPs of a department that keeps a CRM. */
+  /** Members, team leaders and VPs of IGV, IGT and BD: each keeps their own CRM. */
   canCreate(v: LeadViewer): boolean {
-    if (!v.departmentCode || !CRM_DEPARTMENTS.includes(v.departmentCode)) return false;
+    if (!v.departmentCode || !SALES_DEPARTMENTS.includes(v.departmentCode)) return false;
     return (
       v.role === UserRole.MEMBER || v.role === UserRole.TEAM_LEADER || v.role === UserRole.VP
     );

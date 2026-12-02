@@ -76,7 +76,7 @@ export class LeadUseCase {
   async create(caller: LeadCaller, dto: CreateLeadDto): Promise<LeadResponse> {
     const viewer = await this.viewer(caller);
     if (!LeadAccessPolicy.canCreate(viewer)) {
-      throw new AppError('Only members, team leaders and VPs of IGV and IGT add leads', 403);
+      throw new AppError('Only members, team leaders and VPs of IGV, IGT and BD add leads', 403);
     }
 
     const department = viewer.departmentCode!;
@@ -141,7 +141,7 @@ export class LeadUseCase {
   async listMine(caller: LeadCaller, options: LeadListOptions): Promise<LeadPageResponse> {
     const viewer = await this.viewer(caller);
     if (!LeadAccessPolicy.canCreate(viewer)) {
-      throw new AppError('Only members, team leaders and VPs of IGV and IGT keep a CRM', 403);
+      throw new AppError('Only members, team leaders and VPs of IGV, IGT and BD keep a CRM', 403);
     }
 
     const page = Math.max(1, options.page ?? 1);
@@ -551,7 +551,9 @@ export class LeadUseCase {
     form does not ask; an IGT lead must say GTa or GTe, which is the one
     column the IGT CRM has and the IGV one does not.
   */
-  private productFor(department: DepartmentCode, requested: Product | undefined): Product {
+  private productFor(department: DepartmentCode, requested: Product | undefined): Product | null {
+    // BD's own sales leads have no product (for now).
+    if (department === DepartmentCode.BD) return null;
     if (department === DepartmentCode.IGV) return Product.GV;
     if (requested !== Product.GTA && requested !== Product.GTE) {
       throw new AppError('Choose the product: GTa or GTe', 400);

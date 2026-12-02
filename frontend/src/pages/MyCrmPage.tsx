@@ -27,8 +27,8 @@ export default function MyCrmPage() {
   }, []);
 
   const { data, isLoading } = useMyLeads(filters, page);
-  // A VP's leads skip validation: no column, no filter.
-  const isVp = user?.role === 'VP';
+  // A VP's leads, and BD's, skip validation: no column, no filter.
+  const isVp = user?.role === 'VP' || department === 'BD';
   const [adding, setAdding] = useState(false);
 
   return (

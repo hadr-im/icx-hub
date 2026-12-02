@@ -572,3 +572,10 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 ## Chart hover
 
 - [ ] Hovering a bar (Leaderboard, Sales Funnel) shows the same light grey band as the EPs Tracking Tool, no border
+
+## BD keeps a sales CRM
+
+- [ ] Log in as a BD manager or the BD VP: sidebar shows Personal → My CRM, My Dashboard (no My Applicants, no Approved EPs), then Review as before
+- [ ] Add lead: no product field; dialog says "You can track it straight away"; tracking works immediately; no validation column or filter
+- [ ] My Dashboard shows the BD person’s own figures
+- [ ] IGV/IGT unchanged: products still required for IGT, leads still wait for validation

@@ -23,7 +23,8 @@ export interface Lead {
 
   customerName: string;
   field: LeadField;
-  product: LeadProduct;
+  // None for BD's own sales leads.
+  product: LeadProduct | null;
   address: string | null;
   phones: string[];
   emails: string[];

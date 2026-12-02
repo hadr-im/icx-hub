@@ -26,6 +26,13 @@ export const DEPARTMENT_PRODUCTS: Record<DepartmentCode, readonly Product[]> = {
 /** Departments that own a CRM of their own. */
 export const CRM_DEPARTMENTS: readonly DepartmentCode[] = [DepartmentCode.IGV, DepartmentCode.IGT];
 
+/*
+  Departments whose people keep a personal sales CRM (My CRM, My Dashboard).
+  BD too, though BD has no department CRM, applicants or validation queue:
+  CRM_DEPARTMENTS still governs those.
+*/
+export const SALES_DEPARTMENTS: readonly DepartmentCode[] = [DepartmentCode.IGV, DepartmentCode.IGT, DepartmentCode.BD];
+
 /** Display names, seeded into the Department table. */
 export const DEPARTMENT_NAMES: Record<DepartmentCode, string> = {
   [DepartmentCode.IGV]: 'Incoming Global Volunteer',

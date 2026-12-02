@@ -14,7 +14,7 @@ export interface LeadResponse {
 
   customerName: string;
   field: string;
-  product: string;
+  product: string | null;
   address: string | null;
   phones: string[];
   emails: string[];

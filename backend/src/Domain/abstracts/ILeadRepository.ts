@@ -14,7 +14,7 @@ export interface NewLead {
   customerName: string;
   nameKey: string;
   field: LeadField;
-  product: Product;
+  product: Product | null;
   address: string | null;
   phones: ContactInput[];
   emails: ContactInput[];
@@ -30,7 +30,7 @@ export interface LeadChanges {
   customerName?: string;
   nameKey?: string;
   field?: LeadField;
-  product?: Product;
+  product?: Product | null;
   address?: string | null;
   // When present, the lead's contacts of that kind are replaced wholesale.
   phones?: ContactInput[];

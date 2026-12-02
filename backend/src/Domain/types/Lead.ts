@@ -21,7 +21,7 @@ export interface LeadRecord {
   customerName: string;
   nameKey: string;
   field: LeadField;
-  product: Product;
+  product: Product | null;
   address: string | null;
   // In display order, as the member typed them.
   phones: string[];

@@ -42,7 +42,7 @@ import {
   LEAD_FIELDS,
   LEAD_STATUSES,
 } from '@/lib/leadOptions';
-import type { Lead, UpdateLeadPayload } from '@/types/lead';
+import type { Lead, UpdateLeadPayload, LeadProduct } from '@/types/lead';
 
 export interface LeadTableHandlers {
   onUpdate: (lead: Lead, payload: UpdateLeadPayload) => void;
@@ -289,9 +289,9 @@ function buildColumns(
                 options={IGT_PRODUCTS}
                 placeholder="set product"
                 clearable={false}
-                renderOption={(o) => <ProductPill product={o.value as Lead['product']} label={o.label} />}
+                renderOption={(o) => <ProductPill product={o.value as LeadProduct} label={o.label} />}
                 disabled={!row.original.permissions.canEdit}
-                onChange={(v) => v && onUpdate(row.original, { product: v as Lead['product'] })}
+                onChange={(v) => v && onUpdate(row.original, { product: v as LeadProduct })}
               />
             ),
             meta: { minWidth: 110 },

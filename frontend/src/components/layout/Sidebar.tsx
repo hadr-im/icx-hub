@@ -52,11 +52,12 @@ interface NavEntry {
   decides what each of them may do there; the menu only decides what is
   offered.
 */
-function personalNav(): NavEntry[] {
+function personalNav(withApplicants: boolean): NavEntry[] {
   return [
     { to: '/crm', icon: LayoutGrid, label: 'My CRM' },
     // The applicants assigned to you, to track (spec §11).
-    { to: '/my-applicants', icon: ClipboardList, label: 'My Applicants' },
+    // IGV and IGT only: BD has no applicants.
+    ...(withApplicants ? [{ to: '/my-applicants', icon: ClipboardList, label: 'My Applicants' }] : []),
     { to: '/dashboard', icon: BarChart2, label: 'My Dashboard' },
   ];
 }
@@ -270,11 +271,11 @@ export function SidebarBody({ collapsed, onNavClick }: SidebarBodyProps) {
   const { mutate: switchDepartment, isPending: isSwitching } = useSwitchDepartment();
 
   /*
-    Who keeps a CRM of their own: members, team leaders and VPs of IGV and
-    IGT. Not BD, which reviews the other two, and not the LCP or Admin
-    (spec §6).
+    Who keeps a CRM of their own: members, team leaders and VPs of IGV, IGT
+    and BD (BD sells too, besides reviewing the other two). Not the LCP or
+    Admin (spec §6).
   */
-  const hasOwnCrm = !isLcp && !!brand?.hasCrm;
+  const hasOwnCrm = !isLcp && !!brand;
   const isTeam = user?.role === 'TEAM_LEADER' || isVpLevel(user?.role);
   // Requests and Members: the department's VP, and the LCP and Admin for the
   // department they have selected.
@@ -368,12 +369,12 @@ export function SidebarBody({ collapsed, onNavClick }: SidebarBodyProps) {
           {hasOwnCrm && (
             <>
               <SectionLabel label="Personal" collapsed={collapsed} />
-              {personalNav().map((item) => (
+              {personalNav(!!brand?.hasCrm).map((item) => (
                 <NavItem key={item.to} {...item} collapsed={collapsed} onClick={onNavClick} />
               ))}
               {/* Members: their own applicants only (above), and Approved EPs
                   read-only. Applicants and Manual Applicants are from TL up. */}
-              {!isTeam && (
+              {!isTeam && brand?.hasCrm && (
                 <NavItem to="/approved" icon={BadgeCheck} label="Approved EPs" collapsed={collapsed} onClick={onNavClick} />
               )}
             </>
