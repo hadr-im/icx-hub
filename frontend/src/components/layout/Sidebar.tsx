@@ -63,9 +63,11 @@ function personalNav(withApplicants: boolean): NavEntry[] {
 }
 
 function departmentNav(role: string | undefined, dept: DepartmentCode | null): NavEntry[] {
-  // BD reviews both CRMs instead of keeping one (spec §6).
+  // BD reviews both CRMs (spec §6). The LCP and Admin also open BD's Team CRM:
+  // its VP and managers each keep a sales CRM.
   if (dept === 'BD') {
     return [
+      ...(canSwitchDepartment(role as never) ? [{ to: '/crm/bd', icon: Users, label: 'Team CRM' }] : []),
       { to: '/crm/igv', icon: Users, label: 'IGV CRM' },
       { to: '/crm/igt', icon: Users, label: 'IGT CRM' },
       { to: '/bd/dashboard', icon: PieChart, label: 'BD Dashboard' },

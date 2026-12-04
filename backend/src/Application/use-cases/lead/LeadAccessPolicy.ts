@@ -63,10 +63,14 @@ export const LeadAccessPolicy = {
     return isOwner(v, lead);
   },
 
-  /** A whole department's CRM: its TLs and VP, BD for IGV and IGT, the LCP and Admin. */
+  /*
+    A whole department's CRM: its TLs and VP, BD for IGV and IGT, the LCP and
+    Admin. BD's own (its people's sales CRMs) is for the LCP and Admin only.
+  */
   canViewDepartment(v: LeadViewer, department: DepartmentCode): boolean {
-    if (!CRM_DEPARTMENTS.includes(department)) return false;
+    if (!SALES_DEPARTMENTS.includes(department)) return false;
     if (canSwitchDepartment(v.role)) return true;
+    if (department === DepartmentCode.BD) return false;
     if (isBd(v)) return true;
     return (
       v.departmentCode === department && (v.role === UserRole.TEAM_LEADER || v.role === UserRole.VP)

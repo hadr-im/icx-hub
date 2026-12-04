@@ -579,3 +579,9 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 - [ ] Add lead: no product field; dialog says "You can track it straight away"; tracking works immediately; no validation column or filter
 - [ ] My Dashboard shows the BD person’s own figures
 - [ ] IGV/IGT unchanged: products still required for IGT, leads still wait for validation
+
+## BD Team CRM (LCP / Admin)
+
+- [ ] As LCP or Admin, select BD in the sidebar: Review now starts with "Team CRM"
+- [ ] Team CRM: pick the BD VP or a manager → their CRM, read-only, no product column, no validation column/filter, no Waiting card
+- [ ] BD VP / managers do not get this Team CRM (they keep IGV CRM, IGT CRM, BD Dashboard)

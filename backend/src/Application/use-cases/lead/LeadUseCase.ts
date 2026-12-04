@@ -5,7 +5,7 @@ import {
   LeadOwnerSummary,
 } from '../../../Domain/abstracts/ILeadRepository';
 import { IAuthRepository } from '../../../Domain/abstracts/IAuthRepository';
-import { CRM_DEPARTMENTS, DepartmentCode, Product } from '../../../Domain/enums/Department';
+import { CRM_DEPARTMENTS, DepartmentCode, Product, SALES_DEPARTMENTS } from '../../../Domain/enums/Department';
 import { AccountStatus } from '../../../Domain/enums/AccountStatus';
 import { ClosingStatus } from '../../../Domain/enums/Lead';
 import { UserRole } from '../../../Domain/enums/UserRole';
@@ -525,7 +525,7 @@ export class LeadUseCase {
     code: string,
   ): Promise<{ departmentId: string; code: DepartmentCode }> {
     const upper = code.toUpperCase() as DepartmentCode;
-    if (!CRM_DEPARTMENTS.includes(upper)) throw new AppError('Only IGV and IGT keep a CRM', 404);
+    if (!SALES_DEPARTMENTS.includes(upper)) throw new AppError('Only IGV, IGT and BD keep a CRM', 404);
     if (!LeadAccessPolicy.canViewDepartment(viewer, upper)) {
       throw new AppError(`You can't view the ${upper} CRM`, 403);
     }

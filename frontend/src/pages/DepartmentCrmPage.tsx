@@ -34,11 +34,13 @@ export default function DepartmentCrmPage() {
   const own = codeFromDepartmentId(user?.departmentId);
 
   const allowed =
-    CRM_CODES.includes(code) &&
     !!user &&
-    (canSwitchDepartment(user.role) ||
-      own === 'BD' ||
-      (own === code && (user.role === 'TEAM_LEADER' || user.role === 'VP')));
+    // BD's Team CRM (its people's sales CRMs): the LCP and Admin only.
+    ((code === 'BD' && canSwitchDepartment(user.role)) ||
+      (CRM_CODES.includes(code) &&
+        (canSwitchDepartment(user.role) ||
+          own === 'BD' ||
+          (own === code && (user.role === 'TEAM_LEADER' || user.role === 'VP')))));
 
   if (!allowed) return <Navigate to="/" replace />;
   // Keyed so switching IGV ↔ IGT starts fresh.
@@ -145,7 +147,10 @@ function TeamCrm({ code }: { code: DepartmentCode }) {
   const { data, isLoading } = useDepartmentLeads(lower, { ...filters, ownerId: selected?.id }, page, ready);
 
   // Validators (the VP of this department, the LCP) get the member's queue.
-  const validates = user?.role === 'LCP' || (user?.role === 'VP' && codeFromDepartmentId(user.departmentId) === code);
+  // BD leads need no validation, so BD's Team CRM has no queue at all.
+  const noValidation = code === 'BD';
+  const validates =
+    !noValidation && (user?.role === 'LCP' || (user?.role === 'VP' && codeFromDepartmentId(user.departmentId) === code));
   const { data: waiting } = useWaitingCount(validates && ready ? lower : null, selected?.id);
   const showingWaiting = filters.validated === 'false';
   const toggleWaiting = useToggleWaiting(showingWaiting);
@@ -211,7 +216,7 @@ function TeamCrm({ code }: { code: DepartmentCode }) {
                 changeFilters(f);
                 setPicked([]);
               }}
-              showValidation={selected.position !== 'VP'}
+              showValidation={selected.position !== 'VP' && !noValidation}
               actions={
                 canReassign ? (
                   <Button onClick={() => setReassigning(true)} disabled={picked.length === 0} className="h-8 gap-1.5 text-xs">
@@ -222,7 +227,7 @@ function TeamCrm({ code }: { code: DepartmentCode }) {
             />
           </div>
           <LeadWorkspace
-            showValidation={selected.position !== 'VP'}
+            showValidation={selected.position !== 'VP' && !noValidation}
             data={data}
             isLoading={isLoading}
             showProduct={code === 'IGT'}
