@@ -48,7 +48,7 @@ function BdDashboard() {
   return (
     <div className="flex flex-col h-full">
       <PageHeader
-        title="BD Dashboard"
+        title="Global Dashboard"
         subtitle="Leads awaiting validation, and how the validated ones move"
         actions={
           <div className="flex flex-wrap items-center gap-2">

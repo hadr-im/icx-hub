@@ -585,3 +585,10 @@ All accounts: `test.<name>@example.com`, password `IcxTest-2026`. Remove with `n
 - [ ] As LCP or Admin, select BD in the sidebar: Review now starts with "Team CRM"
 - [ ] Team CRM: pick the BD VP or a manager → their CRM, read-only, no product column, no validation column/filter, no Waiting card
 - [ ] BD VP / managers do not get this Team CRM (they keep IGV CRM, IGT CRM, BD Dashboard)
+
+## BD Team Dashboard (LCP/Admin); "Global Dashboard" for BD
+
+- [ ] As LCP or Admin with BD selected: Review shows Team CRM, Team Dashboard, IGV CRM, IGT CRM, Global Dashboard
+- [ ] Team Dashboard (BD): empty until you pick the VP or a manager, then their own figures
+- [ ] BD users: the sidebar item and the page title read "Global Dashboard" (was "BD Dashboard")
+- [ ] IGV/IGT: Team Dashboard for LCP/Admin unchanged

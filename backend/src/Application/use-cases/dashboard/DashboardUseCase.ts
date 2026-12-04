@@ -1,6 +1,6 @@
 import { IDashboardRepository } from '../../../Domain/abstracts/IDashboardRepository';
 import { IAuthRepository } from '../../../Domain/abstracts/IAuthRepository';
-import { CRM_DEPARTMENTS, DepartmentCode } from '../../../Domain/enums/Department';
+import { CRM_DEPARTMENTS, DepartmentCode, SALES_DEPARTMENTS } from '../../../Domain/enums/Department';
 import { canSwitchDepartment, UserRole } from '../../../Domain/enums/UserRole';
 import {
   computeLeaderboard,
@@ -67,7 +67,8 @@ export class DashboardUseCase {
   ): Promise<DepartmentDashboard> {
     const viewer = await this.viewer(caller);
     const upper = code.toUpperCase() as DepartmentCode;
-    if (!CRM_DEPARTMENTS.includes(upper)) throw new AppError('Only IGV and IGT keep a CRM', 404);
+    // BD too (its people's sales figures), for the LCP and Admin: the policy decides.
+    if (!SALES_DEPARTMENTS.includes(upper)) throw new AppError('Only IGV, IGT and BD keep a CRM', 404);
     if (!LeadAccessPolicy.canViewDepartment(viewer, upper)) {
       throw new AppError(`You can't view the ${upper} dashboards`, 403);
     }
@@ -75,7 +76,8 @@ export class DashboardUseCase {
     const w = this.window(q);
     const [rows, apps] = await Promise.all([
       this.repo.findLeadRows({ departmentIds: [departmentId], ownerId: q.ownerId }),
-      q.ownerId ? Promise.resolve(null) : this.repo.findApplicationRows([departmentId]),
+      // EXPA figures: IGV and IGT only, and only for the whole department.
+      q.ownerId || upper === DepartmentCode.BD ? Promise.resolve(null) : this.repo.findApplicationRows([departmentId]),
     ]);
     return {
       ...computeLeadStats(rows, w),

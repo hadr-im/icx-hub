@@ -67,10 +67,15 @@ function departmentNav(role: string | undefined, dept: DepartmentCode | null): N
   // its VP and managers each keep a sales CRM.
   if (dept === 'BD') {
     return [
-      ...(canSwitchDepartment(role as never) ? [{ to: '/crm/bd', icon: Users, label: 'Team CRM' }] : []),
+      ...(canSwitchDepartment(role as never)
+        ? [
+            { to: '/crm/bd', icon: Users, label: 'Team CRM' },
+            { to: '/team/dashboard', icon: Users2, label: 'Team Dashboard' },
+          ]
+        : []),
       { to: '/crm/igv', icon: Users, label: 'IGV CRM' },
       { to: '/crm/igt', icon: Users, label: 'IGT CRM' },
-      { to: '/bd/dashboard', icon: PieChart, label: 'BD Dashboard' },
+      { to: '/bd/dashboard', icon: PieChart, label: 'Global Dashboard' },
     ];
   }
   if (!dept) return [];

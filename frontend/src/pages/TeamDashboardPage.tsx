@@ -14,19 +14,21 @@ import { useDepartmentDashboard } from '@/hooks/useDashboards';
 import { useTeamPickerMembers } from '@/hooks/useTeamPickerMembers';
 import { usePeriod } from '@/hooks/usePeriod';
 import { useAuth } from '@/hooks/useAuth';
-import { codeFromDepartmentId, DEPARTMENT_BRAND } from '@/lib/departmentBrand';
+import { codeFromDepartmentId, DEPARTMENT_BRAND, type DepartmentCode } from '@/lib/departmentBrand';
+import { canSwitchDepartment } from '@/types/auth';
 import { cn } from '@/lib/utils';
 
 export default function TeamDashboardPage() {
   const { user } = useAuth();
   const code = codeFromDepartmentId(user?.departmentId);
-  // BD keeps no CRM; the LCP looking at BD belongs on BD's dashboard.
-  if (code === 'BD') return <Navigate to="/bd/dashboard" replace />;
+  // BD's Team Dashboard (its VP's and managers' own figures) is for the LCP
+  // and Admin; BD's own people use BD's Global Dashboard.
+  if (code === 'BD' && !canSwitchDepartment(user?.role)) return <Navigate to="/bd/dashboard" replace />;
   if (!code) return <Navigate to="/" replace />;
   return <TeamDashboard key={code} code={code} />;
 }
 
-function TeamDashboard({ code }: { code: 'IGV' | 'IGT' }) {
+function TeamDashboard({ code }: { code: DepartmentCode }) {
   const { period, setPeriod, window, isPeriod } = usePeriod();
   const { members, isLoading: membersLoading } = useTeamPickerMembers(code);
   const [memberId, setMemberId] = useState<string | null>(null);
