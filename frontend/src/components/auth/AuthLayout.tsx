@@ -102,7 +102,7 @@ export function BrandWordmark({ className }: { className?: string }) {
           "linear-gradient(100deg, var(--gv) 0%, var(--gte) 45%, var(--gta) 100%)",
       }}
     >
-      ICX Hub
+      BCX Hub
     </span>
   );
 }

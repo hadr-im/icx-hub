@@ -2,9 +2,9 @@ import { NewApplicantMail } from '../../Application/abstracts/IMailService';
 
 /*
   The new-applicant email, carried over from the Google Sheets script that
-  sent it before ICX Hub: same card, same fields, same EXPA button. Two
+  sent it before BCX Hub: same card, same fields, same EXPA button. Two
   changes — every value is escaped (a name can no longer break the markup),
-  and the closing note says the applicant is already in ICX Hub rather than
+  and the closing note says the applicant is already in BCX Hub rather than
   asking for them to be copied into a tracker by hand.
 */
 export function newApplicantHtml(a: NewApplicantMail, esc: (s: string) => string): string {
@@ -103,7 +103,7 @@ ${row('Opportunity Provider', a.organisation)}
   <tr>
     <td style="background:#f8f4ff;border:2px dashed #ddd0f8;border-radius:14px;padding:14px 18px;">
       <p style="margin:0;font-size:13px;color:#5b21b6;line-height:1.65;text-align:left;">
-        <strong>Already in ICX Hub:</strong> this applicant is on the
+        <strong>Already in BCX Hub:</strong> this applicant is on the
         <a href="${appUrl}" style="color:#6d28d9;font-weight:600;">Applicants</a> page.
       </p>
     </td>

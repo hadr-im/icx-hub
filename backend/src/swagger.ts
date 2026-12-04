@@ -4,7 +4,7 @@ export const swaggerSpec = swaggerJsdoc({
   definition: {
     openapi: '3.0.0',
     info: {
-      title: 'ICX Hub API',
+      title: 'BCX Hub API',
       version: '1.0.0',
       description: 'Sales-lead CRM for the incoming exchange departments.',
     },

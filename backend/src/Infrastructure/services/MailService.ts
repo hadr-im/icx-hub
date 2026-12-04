@@ -43,7 +43,7 @@ function layout(title: string, inner: string): string {
             <tr>
               <td style="padding:28px 32px 0 32px;">
                 <p style="margin:0;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:${COLORS.muted};">
-                  ICX Hub
+                  BCX Hub
                 </p>
               </td>
             </tr>
@@ -52,7 +52,7 @@ function layout(title: string, inner: string): string {
               <td style="padding:0 32px 28px 32px;">
                 <div style="height:1px;background-color:${COLORS.cardBorder};margin-bottom:16px;"></div>
                 <p style="margin:0;font-size:12px;line-height:18px;color:${COLORS.muted};">
-                  You are receiving this because you have an account on ICX Hub.
+                  You are receiving this because you have an account on BCX Hub.
                 </p>
               </td>
             </tr>
@@ -90,7 +90,7 @@ export class MailService implements IMailService {
   }
 
   private get from(): string {
-    return process.env.MAIL_FROM || process.env.SMTP_FROM || `"ICX Hub" <${process.env.SMTP_USER}>`;
+    return process.env.MAIL_FROM || process.env.SMTP_FROM || `"BCX Hub" <${process.env.SMTP_USER}>`;
   }
 
   private get appUrl(): string {

@@ -1,7 +1,7 @@
 // Per-product brand assets: the artwork and colour of an exchange product.
 // Keyed by the product code ('GV' | 'GTA' | 'GTE').
 //
-// Products are not departments in ICX Hub: IGT runs two of them and BD runs
+// Products are not departments in BCX Hub: IGT runs two of them and BD runs
 // none. Departments have their own branding in ./departmentBrand.ts; this is
 // for the product itself, e.g. the Product column of the IGT CRM.
 

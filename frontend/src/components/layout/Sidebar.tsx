@@ -332,7 +332,7 @@ export function SidebarBody({ collapsed, onNavClick }: SidebarBodyProps) {
                 className={cn('leading-none', collapsed ? 'text-lg' : 'text-2xl')}
                 style={{ fontFamily: 'var(--font-brand)', color: brand?.color ?? 'var(--aiesec-blue)' }}
               >
-                {collapsed ? 'ICX' : 'ICX Hub'}
+                {collapsed ? 'BCX' : 'BCX Hub'}
               </span>
               {!collapsed && brand && (
                 <span className="mt-1 truncate text-[10px] font-semibold uppercase tracking-wider text-sidebar-foreground/50">

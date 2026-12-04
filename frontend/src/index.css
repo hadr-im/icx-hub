@@ -5,7 +5,7 @@
 @import "@fontsource/poppins/500.css";
 @import "@fontsource/poppins/600.css";
 @import "@fontsource/poppins/700.css";
-/* Wordmark font, used only for the "ICX Hub" brand text */
+/* Wordmark font, used only for the "BCX Hub" brand text */
 @import "@fontsource/pacifico/400.css";
 
 @custom-variant dark (&:is(.dark *));

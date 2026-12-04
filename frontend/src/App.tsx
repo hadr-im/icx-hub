@@ -5,7 +5,7 @@
 export default function App() {
   return (
     <main className="flex min-h-screen items-center justify-center">
-      <h1 className="text-2xl font-semibold">ICX Hub</h1>
+      <h1 className="text-2xl font-semibold">BCX Hub</h1>
     </main>
   );
 }
